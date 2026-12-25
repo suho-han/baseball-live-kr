@@ -23,22 +23,38 @@ BaseballLiveKRApp/Shared/TeamBrandAssets/**/download__*
 /.gjc/
 /.omo/
 /.zcode/
+/.senpi/
+/.codegraph
+/.debug-journal.md
+/.claude/worktrees/
 /dist/
+/build/
 *.tar.gz
+*.tsbuildinfo
+coverage/
 
 # Swift
 .build/
 DerivedData/
 Package.resolved
+*.app/
+*.dmg
+*.xcarchive/
+*.xcresult/
+*.dSYM/
 
 # Xcode user data
-*.xcuserdata/
+xcuserdata/
 *.xcuserstate
 
 # Local env
 .env
 .env.*
 .connect/
+
+# Signing keys
+*.p8
+*.p12
 
 # Python
 __pycache__/
