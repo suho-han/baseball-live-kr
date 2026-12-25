@@ -151,6 +151,7 @@ npm run dump:players -- --kind pitching --write
 DB가 활성화된 일반 실행에서는 `raw_sources` table에도 `kbo-official-eng` source로 저장하고, leaders table을 parse해 `players`, `player_team_seasons`, batting/pitching season record table에 upsert합니다. 테스트 환경에서 DB 저장까지 확인하려면 `BASEBALL_LIVE_KR_DB_ENABLED=1`을 명시합니다.
 
 ## 검증 팁
+- `analysis`는 예정 경기에만 기록으로 만든 전망 문구를 담음. KBO 공식 글이 아니며 `origin: "rule"`로 구분함. 규칙은 `context/game-outlook-plan.md` 참고
 - 경기 전 시간대에는 `changedGames: 0`이 정상일 수 있음
 - 실제 live 검증은 경기 중 `events.ndjson`과 `changes/*.json`을 비교하면 됨
 - `current`, `bases`, `count`, `inning` 변화가 잘 잡히는지 우선 확인

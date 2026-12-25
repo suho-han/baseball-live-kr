@@ -69,16 +69,22 @@ export interface NormalizedGame {
     away: string[]
     home: string[]
   } | null
-  analysis: {
-    awaySummary: string | null
-    homeSummary: string | null
-    keyPoints: string[]
-  } | null
+  analysis: GameAnalysis | null
   sourceMeta: {
     rawStatusCode: string | null
     rawTopBottomCode: string | null
     fetchedAt: string
   }
+}
+
+export interface GameAnalysis {
+  awaySummary: string | null
+  homeSummary: string | null
+  keyPoints: string[]
+  /** How the text was made. `rule` is our own template text, not an official KBO article. */
+  origin?: 'rule'
+  /** Which season's records the text rests on. */
+  basis?: Array<'currentSeason' | 'previousSeason'>
 }
 
 export type StarterStatus = 'ready' | 'missing' | 'notDue'

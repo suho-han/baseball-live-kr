@@ -105,7 +105,9 @@ const normalizedGameSchema: z.ZodType<NormalizedGame> = z.object({
   analysis: z.object({
     awaySummary: z.string().nullable(),
     homeSummary: z.string().nullable(),
-    keyPoints: z.array(z.string())
+    keyPoints: z.array(z.string()),
+    origin: z.enum(['rule']).optional(),
+    basis: z.array(z.enum(['currentSeason', 'previousSeason'])).optional()
   }).nullable(),
   sourceMeta: z.object({
     rawStatusCode: z.string().nullable(),
