@@ -245,7 +245,7 @@ struct AppSettingsView: View {
                     }
                 }
             }
-            .padding(KboSpacingToken.xLarge)
+            .padding(KboSpacingToken.large)
         }
         .background(settingsBackground)
     }
@@ -291,7 +291,7 @@ struct AppSettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(20)
+            .padding(KboSpacingToken.large)
         }
         .background(settingsBackground)
     }
@@ -536,7 +536,7 @@ struct AppSettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(KboSpacingToken.xLarge)
+            .padding(KboSpacingToken.large)
         }
         .background(settingsBackground)
     }
