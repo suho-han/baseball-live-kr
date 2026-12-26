@@ -191,7 +191,7 @@ macOS 앱은 Sparkle 2로 자동 업데이트를 제공한다. `project.yml`의 
   - `SUFeedURL`: `https://github.com/suho-han/baseball-live-kr/releases/latest/download/appcast.xml` (latest 릴리즈의 appcast로 리다이렉트되는 안정 URL)
   - `SUPublicEDKey`: EdDSA 공개키
   - `SUScheduledCheckInterval`: 3600 (1시간)
-- EdDSA 사설키는 릴리즈 머신의 macOS keychain에만 존재한다(`generate_keys`가 저장). 저장소에 절대 기록하지 않는다.
+- EdDSA 사설키는 macOS keychain(`generate_keys`가 저장)과 GitHub `release` environment secret에만 둔다. 저장소에 절대 기록하지 않는다.
 
 키 생성(1회, Sparkle CLI 도구 필요):
 
@@ -203,16 +203,9 @@ CLI 도구가 없으면 Sparkle 릴리즈 아카이브(`Sparkle-<version>.tar.xz
 
 DMG 패키징 시 `scripts/package-macos-dmg.sh`가 자동으로 `sign_update`로 DMG를 서명하고 `.build/transfer/appcast.xml`을 생성한다. 버전은 패키징되는 앱의 Info.plist에서 자동으로 읽는다(`VERSION` 환경변수로 강제 지정 가능). `sign_update`를 찾지 못하면 스크립트가 실패한다.
 
-릴리즈에 업로드:
+정식 릴리즈는 GitHub Actions의 `Release` workflow가 승인 후에 공개한다. 버전 규칙과 절차는 `context/macos-release-operations.md` 8절을 따른다. 로컬에서 만든 DMG는 테스트용이다.
 
-```bash
-gh release upload v<version> \
-  .build/transfer/BaseballLiveKR-<version>-macOS.dmg \
-  .build/transfer/BaseballLiveKR-<version>-macOS.dmg.sha256 \
-  .build/transfer/appcast.xml --clobber
-```
-
-`appcast.xml`은 매 릴리즈마다 새로 생성해서 같은 이름으로 올린다. 앱의 `SUFeedURL`이 latest 릴리즈를 가리키므로 별도 호스팅은 필요 없다.
+`appcast.xml`은 릴리즈마다 새로 만들어 같은 이름으로 올라간다. 앱의 `SUFeedURL`이 latest 릴리즈를 가리키므로 별도 호스팅은 필요 없다.
 
 ### Sparkle 업데이트 테스트
 
@@ -273,8 +266,8 @@ GitHub Release를 기준으로 원격 backend 서버가 자동 배포하게 하�
 
 흐름:
 
-1. GitHub Release를 publish한다.
-2. `.github/workflows/backend-release.yml`이 `baseball-live-kr-backend-server.tar.gz` asset을 release에 업로드한다.
+1. `Release` workflow를 GitHub에서 승인한다.
+2. workflow가 `baseball-live-kr-backend-server.tar.gz`를 포함한 release를 공개한다.
 3. 원격 서버의 `systemd --user` timer가 GitHub latest release를 확인한다.
 4. 새 tag가 있으면 asset을 내려받아 `current` symlink를 바꾸고 `baseball-live-kr-backend.service`를 재시작한다.
 5. `HEALTH_URL` smoke가 통과하면 해당 tag를 배포 완료로 기록한다.

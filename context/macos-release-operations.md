@@ -62,7 +62,7 @@ archive 포함 항목:
 .build/transfer/appcast.xml
 ```
 
-`appcast.xml`은 `scripts/package-macos-dmg.sh`가 Sparkle `sign_update`로 DMG를 EdDSA 서명하면서 생성한다. DMG 버전은 패키징되는 앱 Info.plist에서 자동으로 읽는다. 앱은 `SUFeedURL`로 `releases/latest/download/appcast.xml`을 바라보므로 릴리즈마다 새 appcast를 같은 이름으로 업로드하면 된다. Sparkle EdDSA 사설키는 keychain에만 둔다.
+`appcast.xml`은 `scripts/package-macos-dmg.sh`가 Sparkle `sign_update`로 DMG를 EdDSA 서명하면서 생성한다. DMG 버전은 패키징되는 앱 Info.plist에서 자동으로 읽는다. 앱은 `SUFeedURL`로 `releases/latest/download/appcast.xml`을 바라보므로 릴리즈마다 새 appcast를 같은 이름으로 업로드하면 된다. Sparkle EdDSA 사설키는 keychain과 GitHub `release` environment secret에만 둔다.
 
 DMG 포함 항목:
 
@@ -224,20 +224,38 @@ Sparkle 자동 업데이트 채널은 채택했다 (2026-10-01):
 - macOS 앱에 Sparkle 2.10.0 (SPM, macOS 타깃 전용) 도입. `BaseballLiveKRmacOSApp`이 `SparkleUpdateModel`로 updater를 시작하고, 기존 자체 GitHub API 체커와 커스텀 알림은 macOS에서 제거했다 (iOS는 기존 체커 유지).
 - `SUFeedURL`은 `https://github.com/suho-han/baseball-live-kr/releases/latest/download/appcast.xml`, `SUPublicEDKey`는 Info.plist에 기록. 자동 확인 주기는 1시간.
 - Sparkle 업데이트는 EdDSA 서명으로 검증되므로 Developer ID/notarization 없이도 설치 후 업데이트는 Gatekeeper를 우회한다. 첫 설치 경고는 notarization 전까지 동일하다.
-- 백엔드처럼 CI로 DMG를 자동 업로드하려면 EdDSA 사설키를 GitHub Secrets에 두는 작업이 필요하다 (미결).
+- CI 릴리즈는 `release` environment secret의 EdDSA 사설키로 DMG를 서명한다. 절차는 8절에 있다.
 
-## 8. Versioning And Changelog
+## 8. Versioning And Release Approval
 
-현재 XcodeGen 기준:
+버전 규칙 (one-click-ai-tools와 같은 0.x 규칙):
 
-- `MARKETING_VERSION`: `0.1.1`
-- `CURRENT_PROJECT_VERSION`: `2`
+- 0.x에서는 `feat`, `fix`, `perf`, 호환성을 깨는 변경 모두 PATCH만 올린다 (`0.1.1` 다음은 `0.1.2`).
+- MINOR(`0.2.0`)는 큰 범위의 변경이 있을 때만 사람이 직접 지정한다. 자동으로 올리지 않는다.
+- `chore`, `docs`, `refactor`, `test`, `ci` 커밋만 있으면 릴리즈하지 않는다.
+- 앱과 backend는 같은 버전을 쓰고, build 번호(`CURRENT_PROJECT_VERSION`)는 릴리즈마다 올린다. Sparkle은 build 번호로 새 버전을 판단한다.
 
-권장 정책:
+```bash
+./scripts/next-version.sh        # 다음 버전 미리보기
+./scripts/set-version.sh auto    # PATCH 버전과 build 번호 올리기
+./scripts/set-version.sh 0.2.0   # 큰 변경일 때만 직접 지정
+```
 
-- 사용자 테스트 archive 생성 시 `CURRENT_PROJECT_VERSION`을 증가시킨다.
-- 기능 변경은 `feat`, 버그 수정은 `fix`, 운영 스크립트 변경은 `chore` prefix로 changelog 후보를 남긴다.
-- remote smoke를 통과한 archive만 공유 대상으로 삼는다.
+릴리즈 절차 (`.github/workflows/release.yml`):
+
+1. 버전을 올린 커밋이 `main`에 들어오면 테스트가 자동으로 실행된다. 이미 태그가 있는 버전이면 아무것도 하지 않는다.
+2. 테스트가 통과하면 GitHub Actions 실행 화면에서 승인을 기다린다. `Review deployments`에서 `release`를 선택하고 승인해야 진행된다.
+3. 승인하면 DMG를 만들어 서명하고, 앱과 backend 파일을 모두 올린 뒤 공개한다.
+
+공개된 최신 릴리즈는 앱 자동 업데이트와 production backend 자동 배포에 바로 쓰인다. 그래서 `gh release create`나 GitHub 화면으로 직접 공개하지 않는다.
+
+GitHub 설정 (Settings > Environments > `release`, 최초 1회):
+
+- Required reviewers: `suho-han`. `Prevent self-review`는 끈다. 켜면 직접 push한 릴리즈를 승인할 수 없다.
+- Deployment branches: `main`만 허용한다.
+- Environment secret `SPARKLE_PRIVATE_KEY`: `generate_keys -x <파일>`로 내보낸 EdDSA 사설키. 등록한 뒤 파일을 지운다. 승인 전에는 workflow가 읽을 수 없다.
+
+승인자가 설정되어 있지 않으면 workflow는 실패하고 아무것도 공개하지 않는다.
 
 ## 9. Pre-release Checklist
 

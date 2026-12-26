@@ -36,6 +36,12 @@
 - The Xcode project is generated from `project.yml`. If the project file is stale, regenerate it with the XcodeGen command documented in `docs/dev.md`.
 - Do not silently change default endpoints, data sources, bundle settings, or validation behavior. Record meaningful changes in the relevant docs or context file.
 
+## Versions And Releases
+
+- While the version is 0.x, every release bumps PATCH (`./scripts/set-version.sh auto`). Bump MINOR only for a large change that the owner asked for.
+- Production releases go out only through `.github/workflows/release.yml`, after the owner approves the run on GitHub. Do not publish a release or upload release files another way.
+- Rules and setup: `context/macos-release-operations.md`, section 8.
+
 ## Backend Spike
 
 - Backend prototype code lives in `backend-spike/`.
