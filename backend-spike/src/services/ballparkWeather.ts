@@ -1,6 +1,7 @@
 import { fetchCurrentConditions, OPEN_METEO_ATTRIBUTION } from '../clients/openMeteoClient.js'
 import { findBallparkLocation } from '../data/ballparkLocations.js'
 import { daylightAt } from '../utils/daylight.js'
+import { parseStartTime } from '../utils/date.js'
 import type { BallparkLocation } from '../data/ballparkLocations.js'
 import type { GameWeather, NormalizedGame, WeatherCondition } from '../models/normalizedGame.js'
 
@@ -27,7 +28,7 @@ function isWeatherDisabled(): boolean {
 }
 
 function openAirLocation(game: NormalizedGame, now: number): BallparkLocation | null {
-  const startTime = game.startTime === null ? Number.NaN : Date.parse(game.startTime)
+  const startTime = parseStartTime(game.startTime)?.getTime() ?? Number.NaN
   if (!(now >= startTime - LEAD_MS && now <= startTime + TAIL_MS)) {
     return null
   }

@@ -39,3 +39,21 @@ export function normalizeInputDate(input?: string, now: Date = new Date()): stri
 export function toKboDate(input?: string, now?: Date): string {
   return normalizeInputDate(input, now).replaceAll('-', '')
 }
+
+/** Game start times come as `2026-06-13T18:30:00+09:00` or, from KBO, `20260613T18:30:00+09:00`, which Date.parse rejects. */
+export function parseStartTime(value: string | null | undefined): Date | null {
+  const trimmed = value?.trim()
+  if (!trimmed) {
+    return null
+  }
+
+  const compactMatch = /^(\d{4})(\d{2})(\d{2})T(\d{2}:\d{2}:\d{2})([+-]\d{2}:\d{2})$/.exec(trimmed)
+  if (compactMatch) {
+    const [, year, month, day, time, offset] = compactMatch
+    const timestamp = Date.parse(`${year}-${month}-${day}T${time}${offset}`)
+    return Number.isNaN(timestamp) ? null : new Date(timestamp)
+  }
+
+  const timestamp = Date.parse(trimmed)
+  return Number.isNaN(timestamp) ? null : new Date(timestamp)
+}

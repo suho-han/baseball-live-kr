@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { conditionFromWeatherCode } from '../src/clients/openMeteoClient.js'
 import { ballparkLocations, findBallparkLocation } from '../src/data/ballparkLocations.js'
 import { makeTestLiveGame } from '../src/fixtures/testLiveGame.js'
+import { mapGame, mapScheduledGame } from '../src/mappers/gameMapper.js'
 import { attachBallparkWeather, clearBallparkWeatherForTests } from '../src/services/ballparkWeather.js'
 import { daylightAt, sunTimes } from '../src/utils/daylight.js'
 import type { NormalizedGame } from '../src/models/normalizedGame.js'
@@ -81,6 +82,38 @@ describe('ballpark weather', () => {
     attachBallparkWeather([game('광주')])
     await settle()
     expect(attachBallparkWeather([game('광주')])[0].weather?.condition).toBe('cloudy')
+  })
+
+  it('accepts the compact start time of games mapped from KBO data', async () => {
+    respondWith(current(63))
+    const scheduled = mapScheduledGame({
+      gameId: '20260613LGHH0',
+      date: '20260613',
+      awayTeam: { id: 'LG', name: 'LG' },
+      homeTeam: { id: 'HH', name: '한화' },
+      startTime: '20260613T18:30:00+09:00',
+      venue: '대전',
+      broadcastChannels: [],
+      note: null,
+      links: { gameCenter: null, preview: null, review: null, highlight: null },
+      statusHint: null
+    })
+    const live = mapGame({
+      G_ID: '20260613LGHH0',
+      G_DT: '20260613',
+      G_TM: '18:30',
+      S_NM: '대전',
+      AWAY_ID: 'LG',
+      HOME_ID: 'HH',
+      AWAY_NM: 'LG',
+      HOME_NM: '한화'
+    } as Parameters<typeof mapGame>[0])
+    expect(live.startTime).toBe('20260613T18:30:00+09:00')
+
+    attachBallparkWeather([live, scheduled])
+    await settle()
+
+    expect(attachBallparkWeather([live, scheduled]).map(({ weather }) => weather?.condition)).toEqual(['rain', 'rain'])
   })
 
   it('skips the dome, unknown venues, and games outside their time window', async () => {
