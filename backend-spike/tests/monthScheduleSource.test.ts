@@ -112,6 +112,22 @@ describe('monthScheduleSource', () => {
       expect(result.games[0]).toMatchObject({ gameId: TEST_GAME_ID, status: 'final', score: { away: 3, home: 5 } })
     })
 
+    it('stops reusing a live list once the stale limit passes', async () => {
+      const statusOfLiveDay = async () => (await loadKboMonthGameSource(TEST_DATE)).normalizedGames
+        .find((game) => game.gameId === nextGameId)?.status
+      expect(await statusOfLiveDay()).toBe('live')
+      mockGameList.mockImplementation(async (date) => {
+        if (date === TEST_NEXT_DATE) throw new Error('source down')
+        return buildMonthGameList(date, nextGameId)
+      })
+
+      vi.setSystemTime(Date.now() + 9 * 60 * 1000)
+      expect(await statusOfLiveDay()).toBe('live')
+
+      vi.setSystemTime(Date.now() + 2 * 60 * 1000)
+      expect(await statusOfLiveDay()).toBe('unknown')
+    })
+
     it('still serves the requested day when the schedule fails', async () => {
       mockScheduleList.mockRejectedValue(new Error('source down'))
 

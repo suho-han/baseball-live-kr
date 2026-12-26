@@ -1,5 +1,5 @@
 import { fetchKboTeamRankDailyPage } from '../clients/kboClient.js'
-import { canUseTestLiveGame, gameIdleTtlSeconds, gameLiveTtlSeconds } from '../config/runtimeConfig.js'
+import { canUseTestLiveGame, gameIdleTtlSeconds, gameLiveTtlSeconds, staleIfErrorSeconds } from '../config/runtimeConfig.js'
 import { makeTestLiveGame } from '../fixtures/testLiveGame.js'
 import { parseKboTeamRankDaily } from '../mappers/teamRankMapper.js'
 import { recordCacheHit, recordCacheMiss, recordCacheStale, recordSourceFailure, recordSourceSuccess } from '../observability/metrics.js'
@@ -49,10 +49,6 @@ function gameCacheTtlSeconds(games: NormalizedGame[]): number {
   }
 
   return gameIdleTtlSeconds()
-}
-
-function staleIfErrorSeconds(): number {
-  return envNumber('KBO_CACHE_STALE_IF_ERROR_SEC', 600)
 }
 
 function teamRankCacheTtlSeconds(): number {

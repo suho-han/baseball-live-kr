@@ -6,13 +6,22 @@ import type { RawKboGameListResponse } from '../dto/kboGameList.dto.js'
 import type { RawKboScheduleListResponse } from '../dto/kboScheduleList.dto.js'
 import type { NormalizedGame } from '../models/normalizedGame.js'
 import type { ScheduleGameInfo } from '../mappers/scheduleMapper.js'
-import { gameIdleTtlSeconds, gameLiveTtlSeconds } from '../config/runtimeConfig.js'
+import { gameIdleTtlSeconds, gameLiveTtlSeconds, staleIfErrorSeconds } from '../config/runtimeConfig.js'
 import { mapStatus } from '../mappers/statusMapper.js'
-import { toKboDate } from '../utils/date.js'
+import { parseStartTime, toKboDate } from '../utils/date.js'
 import { SourceCache } from './sourceCache.js'
 
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
+
+function isSettled(gameList: RawKboGameListResponse): boolean {
+  return gameList.game.every((game) => ['final', 'cancelled'].includes(mapStatus(game)))
+}
+
+/** A finished day's results stay true; an unfinished list, such as a live score, must not outlive an outage. */
+function gameListStaleMs(_date: string, gameList: RawKboGameListResponse): number {
+  return isSettled(gameList) ? Number.POSITIVE_INFINITY : staleIfErrorSeconds() * 1000
+}
 
 function gameListTtlMs(date: string, gameList: RawKboGameListResponse): number {
   const statuses = gameList.game.map((game) => mapStatus(game))
@@ -29,8 +38,7 @@ function gameListTtlMs(date: string, gameList: RawKboGameListResponse): number {
     return 30 * MINUTE_MS
   }
 
-  const isSettled = statuses.every((status) => status === 'final' || status === 'cancelled')
-  return isSettled ? 6 * HOUR_MS : 10 * MINUTE_MS
+  return isSettled(gameList) ? 6 * HOUR_MS : 10 * MINUTE_MS
 }
 
 const gameDateCache = new SourceCache<RawKboGameDateResponse>(100, () => 10 * MINUTE_MS)
@@ -38,7 +46,7 @@ const scheduleCache = new SourceCache<RawKboScheduleListResponse>(
   40,
   (month) => (month < toKboDate().slice(0, 6) ? 6 * HOUR_MS : 10 * MINUTE_MS)
 )
-const gameListCache = new SourceCache<RawKboGameListResponse>(400, gameListTtlMs)
+const gameListCache = new SourceCache<RawKboGameListResponse>(400, gameListTtlMs, gameListStaleMs)
 
 export interface MonthGameListSource {
   readonly date: string
@@ -68,7 +76,7 @@ function sortGames(games: Iterable<NormalizedGame>): NormalizedGame[] {
 
 /**
  * Only the requested day has to load. The rest of the month comes from the cache when it can,
- * and a day that fails falls back to its last list or to the schedule.
+ * and a day that fails falls back to its last list, for a limited time if unfinished, or to the schedule.
  */
 export async function loadKboMonthGameSource(kboDate: string): Promise<KboMonthGameSource> {
   const month = kboDate.slice(0, 6)
@@ -114,7 +122,8 @@ export async function loadKboMonthGameSource(kboDate: string): Promise<KboMonthG
     }
 
     const game = mapScheduledGame(scheduleGame)
-    const isResultMissing = unavailableDates.has(game.date) && game.date < today && game.status === 'scheduled'
+    const hasStarted = game.date < today || (parseStartTime(game.startTime)?.getTime() ?? Number.POSITIVE_INFINITY) <= Date.now()
+    const isResultMissing = unavailableDates.has(game.date) && hasStarted && game.status === 'scheduled'
     gamesById.set(game.gameId, isResultMissing ? { ...game, status: 'unknown' } : game)
   }
 

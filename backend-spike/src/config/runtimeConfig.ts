@@ -100,6 +100,10 @@ export function gameLiveTtlSeconds(): number {
   return readNonNegativeIntegerEnv('KBO_CACHE_TTL_GAME_LIVE_SEC', DEFAULT_KBO_CACHE_TTL_GAME_LIVE_SEC).value
 }
 
+export function staleIfErrorSeconds(): number {
+  return readNonNegativeIntegerEnv('KBO_CACHE_STALE_IF_ERROR_SEC', DEFAULT_KBO_CACHE_STALE_IF_ERROR_SEC).value
+}
+
 export function isProductionRuntime(): boolean {
   return process.env.NODE_ENV === 'production'
 }
