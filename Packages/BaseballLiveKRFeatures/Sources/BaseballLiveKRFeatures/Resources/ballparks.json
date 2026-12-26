@@ -867,7 +867,6 @@
    "venues": [
     "잠실"
    ],
-   "validUntil": "20261231",
    "homeSide": "first",
    "usesOpenStreetMap": false,
    "hasDay": true,
@@ -973,10 +972,7 @@
   },
   {
    "key": "jamsilmain",
-   "venues": [
-    "잠실"
-   ],
-   "validFrom": "20270101",
+   "venues": [],
    "homeSide": "first",
    "homeSideByTeam": {
     "LG": "third",

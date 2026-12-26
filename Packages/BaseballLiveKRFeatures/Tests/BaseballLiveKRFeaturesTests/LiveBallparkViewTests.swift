@@ -56,6 +56,12 @@ struct LiveBallparkViewTests {
         #expect(LiveBallparkArt.parkKey(forVenue: "잠실", date: "20270403", in: manifest) == "jamsilmain")
     }
 
+    @Test func jamsilGamesUseTheExistingBallparkInEverySeason() {
+        for date in ["20260614", "20270403"] {
+            #expect(LiveBallparkArt.parkKey(forVenue: "잠실", date: date) == "jamsil")
+        }
+    }
+
     /// Writes each game state to `LIVE_BALLPARK_SNAPSHOT_DIR` for design review. Skipped unless the variable is set.
     @Test func writesSnapshotsWhenRequested() async throws {
         guard let directory = ProcessInfo.processInfo.environment["LIVE_BALLPARK_SNAPSHOT_DIR"] else { return }
@@ -91,8 +97,6 @@ struct LiveBallparkViewTests {
             ("changwon-day", makeParkGame(.changwon, weather: weather(.clear, .day)), .none, 840),
             ("incheon", makeParkGame(.incheon, weather: weather(.clear, .night)), .none, 840),
             ("incheon-day", makeParkGame(.incheon, weather: weather(.clear, .day)), .none, 840),
-            ("jamsilmain", makeParkGame(.jamsilMain, weather: weather(.clear, .night)), .none, 840),
-            ("jamsilmain-day", makeParkGame(.jamsilMain, weather: weather(.clear, .day)), .none, 840),
             ("jamsil", makeParkGame(.jamsil, weather: weather(.clear, .night)), .none, 840),
             ("jamsil-day", makeParkGame(.jamsil, weather: weather(.clear, .day)), .none, 840),
             ("pohang", makeParkGame(.pohang, weather: weather(.clear, .night)), .none, 840),
@@ -190,14 +194,6 @@ struct LiveBallparkViewTests {
             batter: "최정", doubled: "박성한", walked: "최지훈",
             fielders: ["박세웅", "유강남", "나승엽", "고승민", "손호영", "전민재", "레이예스", "황성빈", "윤동희"], homeStarter: "김광현"
         )
-        /// 잠실 from 2027 is the converted main stadium; LG's home crowd sits on the third-base side there.
-        static let jamsilMain = ParkSample(
-            venue: "잠실", away: Team(id: "KT", name: "KT"), home: Team(id: "LG", name: "LG"),
-            batter: "오스틴", doubled: "문보경", walked: "홍창기",
-            fielders: ["고영표", "장성우", "황재균", "김상수", "허경민", "권동진", "김민혁", "배정대", "안현민"], homeStarter: "임찬규",
-            date: "20270403"
-        )
-        /// 잠실 through 2026 is the old ballpark.
         static let jamsil = ParkSample(
             venue: "잠실", away: Team(id: "KT", name: "KT"), home: Team(id: "OB", name: "두산"),
             batter: "양의지", doubled: "정수빈", walked: "케이브",

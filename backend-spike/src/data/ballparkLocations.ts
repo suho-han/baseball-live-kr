@@ -13,8 +13,8 @@ export interface BallparkLocation {
 
 export const ballparkLocations: readonly BallparkLocation[] = [
   {
-    // 2027년부터 "잠실"은 주경기장이다. 기존 야구장과 약 400m 거리라 2026년 경기에도 이 좌표를 쓴다.
-    key: 'jamsilmain',
+    // 좌표는 바로 옆 주경기장의 것이다. 야구장과 약 400m 거리라 날씨에는 차이가 없다.
+    key: 'jamsil',
     venues: ['잠실'],
     latitude: 37.515861,
     longitude: 127.072806,

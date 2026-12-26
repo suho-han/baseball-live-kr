@@ -13,7 +13,7 @@ Angles are degrees from straightaway center field: `-45` is the left-field foul 
 | `key` | File name and image name (`ballpark-<key>.jpg`). Lowercase ASCII. |
 | `name` | Short Korean name for people reading the file. |
 | `venues` | Venue strings the backend sends for this park (e.g. `["고척"]`). The app picks the image by these. |
-| `validFrom` / `validUntil` | Optional `yyyyMMdd` game dates (inclusive) when the same venue string means different parks over time, e.g. 잠실 from 2027. |
+| `validFrom` / `validUntil` | Optional `yyyyMMdd` game dates (inclusive) when the same venue string means different parks over time. No park uses them now. |
 | `fence.points` | `[[angle, distance], ...]` from the left pole to the right pole. At least both poles and center; add the alleys when known. |
 | `fence.interpolation` | `curve` (rounded fence) or `straight` (flat wall panels between the points, for angular outfields). |
 | `fence.height` | Outfield wall height. |
@@ -44,10 +44,11 @@ Updated: 2026-12-25
 
 아래 구장은 외야 거리(와 출처가 있는 담장 높이, 잔디 종류)만 실제 값이고, 관중석·좌석 색·담장 색·전광판·조명·주변 풍경은 조사하지 않은 일반형이다. 각 파일의 `approximate`에 같은 내용이 적혀 있다.
 
-- 이전·보조 구장: `jamsil`(2026년까지의 "잠실"), `daegusimin`, `dongdaemun`, `hanbat`, `masan`, `mudeung`, `sungui`, `mokdong`, `gunsan`, `jeju`
+- 이전·보조 구장: `jamsil`(앱의 "잠실" 경기에 쓰는 구장), `daegusimin`, `dongdaemun`, `hanbat`, `masan`, `mudeung`, `sungui`, `mokdong`, `gunsan`, `jeju`
 - 2군 구장: `bearspark`, `ganghwa`, `goyang`, `gyeongsan`, `hampyeong`, `seosan`, `sangdong`
 - `gudeok`은 좌우 폴 거리가 없어 그림을 만들지 않았다(`useGeneric`). 공통 그림 `generic`을 쓴다.
 - `jamsil` 외에는 `venues`가 비어 있어 앱에서 아직 선택되지 않는다. 경기 데이터의 구장 표기를 확인한 뒤 채운다.
+- 잠실 주경기장(`jamsilmain`)은 그림이 앱에 들어 있지만 `venues`를 비워 두어 아직 선택되지 않는다. 2027년 경기도 우선 `jamsil`로 보인다.
 - 낮 그림은 `jamsil`만 있다. 나머지는 밤 그림 하나만 렌더링했다.
 
 ### 앱에서 빼 둔 구장
