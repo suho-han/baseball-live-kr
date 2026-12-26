@@ -77,7 +77,7 @@ xcodebuild -scheme BaseballLiveKRiOS -project BaseballLiveKR.xcodeproj -destinat
 macOS 앱 기본 동작:
 
 - `BASEBALL_LIVE_KR_BASE_URL`을 지정하지 않으면 `Production` preset의 경기 데이터를 사용합니다.
-- 설정 화면에서 선택할 수 있는 preset은 `Production`뿐입니다. `Local`과 `Staging(Beta)`는 계정 기능이 준비되기 전까지 잠겨 있습니다.
+- 설정 화면에서 선택할 수 있는 preset은 `Production`뿐입니다. `Local`과 `Staging(Beta)`는 계정 기능이 준비되기 전까지 잠겨 있습니다. 선택 가능한 preset이 하나뿐인 동안에는 설정의 `서버` 탭에 preset 목록을 표시하지 않습니다.
 - 내장 `Staging` preset의 기본 URL은 `http://127.0.0.1:17361`입니다. 별도 staging backend를 운영해 preset 잠금을 해제할 때만 의미가 있습니다.
 - 현재 내장 `Production` preset의 기본 URL은 `https://api.baseball-live.kro.kr`입니다.
 - macOS 앱은 로컬 개발 backend 접속을 위해 HTTP loopback ATS 예외를 포함합니다.

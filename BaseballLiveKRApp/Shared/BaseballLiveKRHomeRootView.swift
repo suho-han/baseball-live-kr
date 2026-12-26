@@ -60,7 +60,7 @@ struct BaseballLiveKRHomeRootView: View {
         TodayGamesView(
             viewModel: viewModel,
             onOpenSettings: {
-                presentedSettingsTab = .backend
+                presentedSettingsTab = .team
             },
             onSelectTeam: {
                 presentedSettingsTab = .team
@@ -128,7 +128,9 @@ struct BaseballLiveKRHomeRootView: View {
                         }
                     }
                 }
-                .frame(minWidth: 420, minHeight: 320)
+#if os(macOS)
+                .frame(minWidth: 560, minHeight: 600)
+#endif
                 .preferredColorScheme(appearanceMode.preferredColorScheme)
             }
     }

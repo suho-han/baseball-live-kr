@@ -27,6 +27,7 @@
 		088D3A7DE9C501F6DF9578AA /* MenuBarDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 939FEF51317FF1A6114BCC21 /* MenuBarDashboardView.swift */; };
 		09126D7D685CA89571C888A5 /* ballpark-gocheok.heic in Resources */ = {isa = PBXBuildFile; fileRef = ED76DC840A6920572A6F0458 /* ballpark-gocheok.heic */; };
 		09535232807CBDB47F24FC27 /* KboStatusPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 929CB17B915E2E295695F44A /* KboStatusPill.swift */; };
+		097EEDCC9B91988F16F7A976 /* SettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7E8AB7F7A782046732F11A /* SettingsComponents.swift */; };
 		0A816AD437E3A9F38CB621C8 /* ballpark-suwon-seats-first.heic in Resources */ = {isa = PBXBuildFile; fileRef = 53325F62AE1E39BEA69DB21C /* ballpark-suwon-seats-first.heic */; };
 		0BEF6EA796DF09741AB3EFFC /* ballpark-jamsilmain.heic in Resources */ = {isa = PBXBuildFile; fileRef = 491AAE4C0320B70502EB0B00 /* ballpark-jamsilmain.heic */; };
 		0C01BFD7258D9EC1C8005C01 /* TeamMatchupGradient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 664399B952605EF7CFAD31B6 /* TeamMatchupGradient.swift */; };
@@ -166,6 +167,7 @@
 		4EF1DDBC94F856DEF17D7014 /* GameWeatherDTO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDA470E1224AFD62C9A7EB0 /* GameWeatherDTO.swift */; };
 		4F2EDE1184D34F13AC8F5395 /* InningStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B58E4B9D019EF0B53B2774E /* InningStateView.swift */; };
 		4FCE73C3EE41C2FD8A061AFA /* GameWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0A00B4CD9E4C3EB19533ED /* GameWeather.swift */; };
+		4FDBB4E98AF8BAD020A1635A /* MenuBarStatusItemControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34C03C6BA338F374ADA56ADC /* MenuBarStatusItemControllerTests.swift */; };
 		502B2BCF2235D8E280FA33E6 /* KboEmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 402A19154BF620CCCA7AE232 /* KboEmptyStateView.swift */; };
 		5048B5A81E9BB5071A5E1692 /* GameDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08F3104B5678E99B8840965D /* GameDetailScreen.swift */; };
 		5050016BB6F6BEB0C185BBF7 /* BackendSettingsModel+Resolution.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62D33BC9399AC31AC6D1CE18 /* BackendSettingsModel+Resolution.swift */; };
@@ -233,6 +235,7 @@
 		6F8241105B350CA21B7C2006 /* TodayGamesList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B7249D5774944361F27FE5 /* TodayGamesList.swift */; };
 		6FEA821F0C79B3B7423CCBDF /* ballpark-cheongju-day.heic in Resources */ = {isa = PBXBuildFile; fileRef = 24ABC1DB871BDD177807C8C5 /* ballpark-cheongju-day.heic */; };
 		704056C0EA229EEBCA687082 /* ballpark-suwon-ground.heic in Resources */ = {isa = PBXBuildFile; fileRef = CC108C67E188DEBCB692B09C /* ballpark-suwon-ground.heic */; };
+		70B84E439C049436774164FE /* SettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7E8AB7F7A782046732F11A /* SettingsComponents.swift */; };
 		70C7F9361EAD0FB3EB89B9BE /* ActivityGameState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91241FE4C32E9C912D63BEA0 /* ActivityGameState.swift */; };
 		745BEBFEB9FC397F0E9874A9 /* TeamStandingsDTOMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8820E4E84682C2561A535C5 /* TeamStandingsDTOMapper.swift */; };
 		74DFFF9E33148C8D8212AF13 /* KboRadiusToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D02EC835C4276C44E2CDBB /* KboRadiusToken.swift */; };
@@ -286,6 +289,7 @@
 		8B01DFBBD4771A8970666A76 /* MockGameRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BA6DC41EB8B7BCCD76560E3 /* MockGameRepository.swift */; };
 		8B68C25A209281CE48703074 /* ballpark-pohang-day.heic in Resources */ = {isa = PBXBuildFile; fileRef = A88E5DFA0BD4712398D555C5 /* ballpark-pohang-day.heic */; };
 		8C047FE65B1E2D458F09D6ED /* ballpark-pohang-ground.heic in Resources */ = {isa = PBXBuildFile; fileRef = 5E05E172F304945C91CFC337 /* ballpark-pohang-ground.heic */; };
+		8C252C9CF89B15428341E603 /* SettingsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7E8AB7F7A782046732F11A /* SettingsComponents.swift */; };
 		8CED79F7E2F289268B75EF24 /* KboColorToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24DB605D613AAE69CAA4DC10 /* KboColorToken.swift */; };
 		8D3813E20A73E8A6CB732624 /* ballpark-ulsan-ground.heic in Resources */ = {isa = PBXBuildFile; fileRef = 53D03B292B3C3B311BBE2706 /* ballpark-ulsan-ground.heic */; };
 		8EF1A257AC4EAD9749ADF8E0 /* ballpark-generic-seats-first.heic in Resources */ = {isa = PBXBuildFile; fileRef = 8AF244ABB3C162CD6FA110FB /* ballpark-generic-seats-first.heic */; };
@@ -615,6 +619,7 @@
 		31B7249D5774944361F27FE5 /* TodayGamesList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayGamesList.swift; sourceTree = "<group>"; };
 		32F59EFFA0682B099AB3779A /* TeamStandingsDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStandingsDTO.swift; sourceTree = "<group>"; };
 		33DD12A8016B20F2380E7948 /* ballpark-daegu-seats-third.heic */ = {isa = PBXFileReference; path = "ballpark-daegu-seats-third.heic"; sourceTree = "<group>"; };
+		34C03C6BA338F374ADA56ADC /* MenuBarStatusItemControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarStatusItemControllerTests.swift; sourceTree = "<group>"; };
 		3562112F1E8D007F899BA89C /* PlayLogDTO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayLogDTO.swift; sourceTree = "<group>"; };
 		38E2A2BEF92B16CF32D03C03 /* ballpark-daejeon-ground.heic */ = {isa = PBXFileReference; path = "ballpark-daejeon-ground.heic"; sourceTree = "<group>"; };
 		3B5D9FE2B0D038BE8B8B09D6 /* TeamColorResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamColorResolver.swift; sourceTree = "<group>"; };
@@ -741,6 +746,7 @@
 		E8820E4E84682C2561A535C5 /* TeamStandingsDTOMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStandingsDTOMapper.swift; sourceTree = "<group>"; };
 		EB70D97EA207C65C4F1E06F1 /* TodayGamesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayGamesView.swift; sourceTree = "<group>"; };
 		EBB711E7EFE2999D337FF288 /* BaseballLiveKRAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseballLiveKRAPIClient.swift; sourceTree = "<group>"; };
+		EC7E8AB7F7A782046732F11A /* SettingsComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsComponents.swift; sourceTree = "<group>"; };
 		EC84B7FEFD1EA06FB6CE3A1C /* ballpark-daegu.heic */ = {isa = PBXFileReference; path = "ballpark-daegu.heic"; sourceTree = "<group>"; };
 		ECB8604D81A4F932F7BE30DC /* TeamColorPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamColorPalette.swift; sourceTree = "<group>"; };
 		ED76DC840A6920572A6F0458 /* ballpark-gocheok.heic */ = {isa = PBXFileReference; path = "ballpark-gocheok.heic"; sourceTree = "<group>"; };
@@ -807,6 +813,7 @@
 				F7DEC0C30CDF85BB208210D1 /* LaunchAtLoginControllerTests.swift */,
 				5F9682295065CB7A5247EDC1 /* MenuBarExtraLabelPolicyTests.swift */,
 				FD70158091D1753D9676B30B /* MenuBarPresentationTests.swift */,
+				34C03C6BA338F374ADA56ADC /* MenuBarStatusItemControllerTests.swift */,
 			);
 			name = Tests;
 			path = BaseballLiveKRApp/Tests;
@@ -826,6 +833,7 @@
 				C79DFE920E42DB78B8258497 /* LiveGameActivityAttributes.swift */,
 				D081FBC7C323B4649B661234 /* LiveGameActivityController.swift */,
 				1E54EDD5D622B4520DADB248 /* SampleGameFactory.swift */,
+				EC7E8AB7F7A782046732F11A /* SettingsComponents.swift */,
 				283744924787E7842DADF04A /* TeamSettingsCards.swift */,
 				4164E6343A3C752556E9AF57 /* WidgetGameSnapshotStore.swift */,
 			);
@@ -1630,6 +1638,7 @@
 				AF26176273B2A70A7879CABB /* PlayLogSection.swift in Sources */,
 				351FCA73834BF1B52D60A63A /* SampleGameFactory.swift in Sources */,
 				22B3DD6C5A71C5988E9462A6 /* ScoreDigitsView.swift in Sources */,
+				8C252C9CF89B15428341E603 /* SettingsComponents.swift in Sources */,
 				B5CA52A14DC14965DA16243D /* SettingsView.swift in Sources */,
 				340673CF612B5EF9B3EDA2D2 /* SparkleUpdateModel.swift in Sources */,
 				A97AC4DDE43A522C71F9C738 /* TeamBadgeView.swift in Sources */,
@@ -1657,6 +1666,7 @@
 				8F80CBB58CCFD0460E63820C /* LaunchAtLoginControllerTests.swift in Sources */,
 				BED9770EDCE5AD14D7B02C95 /* MenuBarExtraLabelPolicyTests.swift in Sources */,
 				D61974EA4B450AAA51C3DE7D /* MenuBarPresentationTests.swift in Sources */,
+				4FDBB4E98AF8BAD020A1635A /* MenuBarStatusItemControllerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1799,6 +1809,7 @@
 				233AD23398D81920BDF4606D /* PlayLogSection.swift in Sources */,
 				843A31341BBE0513A1B1DF39 /* SampleGameFactory.swift in Sources */,
 				DA2A206CAF2C2380BCA0BE1D /* ScoreDigitsView.swift in Sources */,
+				70B84E439C049436774164FE /* SettingsComponents.swift in Sources */,
 				E5CD0A4D6C909FDFE12701A8 /* TeamBadgeView.swift in Sources */,
 				77B942CC0AB6C91F58C235D1 /* TeamColorPalette.swift in Sources */,
 				15CCCA0BCBA6D47FCBDBABDF /* TeamColorResolver.swift in Sources */,
@@ -1890,6 +1901,7 @@
 				2142048BB7FA9FC7448E0A18 /* PlayLogSection.swift in Sources */,
 				C150D709A50F5AA0D6AE870B /* SampleGameFactory.swift in Sources */,
 				C8B7AD43354A6BA99E76DDBF /* ScoreDigitsView.swift in Sources */,
+				097EEDCC9B91988F16F7A976 /* SettingsComponents.swift in Sources */,
 				E94F2CE149788926D1BBECA3 /* SettingsView.swift in Sources */,
 				E54D1FA3030AB6C28DFF420F /* SparkleUpdateModel.swift in Sources */,
 				CE87FD2499350A84EE9CD4C0 /* TeamBadgeView.swift in Sources */,

@@ -121,6 +121,13 @@ All spacing derives from a 4pt base.
 - Other states: scheduled and final games reuse the same hero and bug (start time and starters, or final score and decisions) with `PregameBoard` or the linescore attached. Supporting detail uses `RuledKeyValueSection`, `RuledListSection`, and `RuledTextSection` instead of cards.
 - Motion: no intrinsic motion.
 
+### Settings
+
+- Structure: `SettingsPage` holds `SettingsSection` cards; each card is a list of `SettingsRow` (title, optional detail, trailing control) split by `SettingsDivider`. The team tab keeps its own card grid.
+- Tabs: order and labels come only from `AppSettingsTab` (team first, server last). Do not repeat labels in the views.
+- Wording: plain Korean for app users. Preset names, URLs, and "backend" stay out of the screen.
+- States: status uses `SettingsStatusText` (icon plus words), and failures explain the next step in the row detail.
+
 ### Team Matchup Gradient
 
 - Structure: four-stop team color gradient from away team to home team, with a separate five-stop transparent page tint variant for screen backgrounds.
