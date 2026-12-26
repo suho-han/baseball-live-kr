@@ -59,6 +59,7 @@ struct LiveBallparkViewTests {
     @Test func jamsilGamesUseTheExistingBallparkInEverySeason() {
         for date in ["20260614", "20270403"] {
             #expect(LiveBallparkArt.parkKey(forVenue: "잠실", date: date) == "jamsil")
+            #expect(LiveBallparkArt.parkKey(forVenue: "잠실(임시)", date: date) == "jamsilmain")
         }
     }
 

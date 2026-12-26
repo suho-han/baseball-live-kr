@@ -48,7 +48,7 @@ Updated: 2026-12-25
 - 2군 구장: `bearspark`, `ganghwa`, `goyang`, `gyeongsan`, `hampyeong`, `seosan`, `sangdong`
 - `gudeok`은 좌우 폴 거리가 없어 그림을 만들지 않았다(`useGeneric`). 공통 그림 `generic`을 쓴다.
 - `jamsil` 외에는 `venues`가 비어 있어 앱에서 아직 선택되지 않는다. 경기 데이터의 구장 표기를 확인한 뒤 채운다.
-- 잠실 주경기장(`jamsilmain`)은 그림이 앱에 들어 있지만 `venues`를 비워 두어 아직 선택되지 않는다. 2027년 경기도 우선 `jamsil`로 보인다.
+- 2027년부터 쓸 잠실 주경기장(`jamsilmain`)은 "잠실(임시)"라는 별도 구장으로 앱에 넣어 두었다. KBO가 "잠실"로 보내는 경기는 2027년에도 우선 `jamsil`로 보인다.
 - 낮 그림은 `jamsil`만 있다. 나머지는 밤 그림 하나만 렌더링했다.
 
 ### 앱에서 빼 둔 구장

@@ -972,7 +972,9 @@
   },
   {
    "key": "jamsilmain",
-   "venues": [],
+   "venues": [
+    "잠실(임시)"
+   ],
    "homeSide": "first",
    "homeSideByTeam": {
     "LG": "third",
