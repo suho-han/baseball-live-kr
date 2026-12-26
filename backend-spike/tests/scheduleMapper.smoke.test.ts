@@ -165,7 +165,7 @@ describe('schedule and game mapping smoke', () => {
       T_P_NM: ' 최정 ',
       B_P_NM: ' 임찬규 '
     })
-    expect(liveGame.current).toEqual({ batter: '최정', pitcher: '임찬규' })
+    expect(liveGame.current).toMatchObject({ batter: '최정', pitcher: '임찬규' })
     expect(liveGame.recentPlay).toBeNull()
 
     expect(mapGame({

@@ -134,7 +134,10 @@ const normalizedGameSchema: z.ZodType<NormalizedGame> = z.object({
   }).nullable().optional(),
   current: z.object({
     batter: z.string().nullable(),
-    pitcher: z.string().nullable()
+    pitcher: z.string().nullable(),
+    // The matchup is added when a response is built, so a stored one is not read back.
+    batterId: z.string().nullable().optional(),
+    pitcherId: z.string().nullable().optional()
   }).nullable(),
   probablePitchers: z.object({
     away: probablePitcherSchema,

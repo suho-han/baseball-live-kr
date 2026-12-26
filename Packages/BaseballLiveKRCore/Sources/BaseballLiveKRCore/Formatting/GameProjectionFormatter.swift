@@ -181,6 +181,22 @@ public enum GameProjectionFormatter {
         return parts.joined(separator: " · ")
     }
 
+    /// "2026.4.1 ~ 2026.6.12 · 3경기": which stored games the record covers.
+    public static func matchupPeriod(for record: MatchupRecord) -> String? {
+        let from = record.from.flatMap(shortDate)
+        let to = record.to.flatMap(shortDate)
+        let days = from == to ? [from] : [from, to]
+        let parts = [days.compactMap { $0 }.joined(separator: " ~ "), record.games.map { "\($0)경기" } ?? ""]
+            .filter { $0.isEmpty == false }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// "20260612" is "2026.6.12".
+    public static func shortDate(_ value: String) -> String? {
+        guard value.count == 8, let month = Int(value.dropFirst(4).prefix(2)), let day = Int(value.suffix(2)) else { return nil }
+        return "\(value.prefix(4)).\(month).\(day)"
+    }
+
     /// "득점권 .345 (시즌 .287)".
     public static func scoringPositionLine(for note: ScoringPositionNote?) -> String? {
         guard let note else { return nil }

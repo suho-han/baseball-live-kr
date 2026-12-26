@@ -159,7 +159,14 @@ public enum GameDTOMapper {
                     plateAppearances: plateAppearances, atBats: record.atBats ?? 0, hits: record.hits ?? 0,
                     doubles: record.doubles ?? 0, triples: record.triples ?? 0, homeRuns: record.homeRuns ?? 0,
                     walks: record.walks ?? 0, hitByPitch: record.hitByPitch ?? 0, strikeouts: record.strikeouts ?? 0,
-                    avg: record.avg
+                    avg: record.avg, games: record.games, from: nilIfBlank(record.from), to: nilIfBlank(record.to),
+                    recent: (record.recent ?? []).map {
+                        MatchupPlateAppearance(
+                            date: $0.date,
+                            inning: InningState(number: $0.inning, half: InningHalf(rawValue: $0.half.rawValue) ?? .top),
+                            text: $0.text
+                        )
+                    }
                 )
             }
         )

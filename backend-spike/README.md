@@ -162,7 +162,23 @@ npm run dump:players -- --kind pitching --write
 
 DB가 활성화된 일반 실행에서는 `raw_sources` table에도 `kbo-official-eng` source로 저장하고, leaders table을 parse해 `players`, `player_team_seasons`, batting/pitching season record table에 upsert합니다. 테스트 환경에서 DB 저장까지 확인하려면 `BASEBALL_LIVE_KR_DB_ENABLED=1`을 명시합니다.
 
+### 5) 저장한 문자중계로 상대 전적 쌓기
+
+브라우저로 직접 저장한 KBO 문자중계 페이지를 읽습니다. KBO에 요청을 보내지 않습니다.
+
+```bash
+npm run import:live-text -- ~/Downloads/문자중계          # 읽은 결과만 확인
+npm run import:live-text -- ~/Downloads/문자중계 --write  # DB에 저장
+```
+
+- 저장 방법: Chrome 계열 브라우저에서 끝난 경기의 문자중계를 열고, 내용이 다 나온 뒤 `웹페이지, 전체`로 저장
+- 폴더를 주면 그 안의 `.html` 파일을 모두 읽음. 경기 ID는 저장된 주소나 파일 이름(`20260616HHLG0.html`)에서 찾고, 없으면 `--game`으로 지정
+- DB 위치는 `BASEBALL_LIVE_KR_DB_PATH`이고, 없으면 `.data/baseball-live-kr.sqlite`
+- 같은 경기를 다시 넣어도 두 번 세지 않음. 정규시즌이 아닌 경기는 넣지 않음
+
 ## 검증 팁
+- `current.matchup`은 저장된 타석만으로 계산한 타자와 투수의 상대 전적이며, 통산 기록이 아님. 저장된 타석이 없으면 `null`
+- 문자중계에는 선수 ID가 없어 이름과 팀으로 찾음. 저장된 명단에서 같은 해 같은 팀에 동명이인이 있으면 제외함
 - 경기 전 시간대에는 `changedGames: 0`이 정상일 수 있음
 - 실제 live 검증은 경기 중 `events.ndjson`과 `changes/*.json`을 비교하면 됨
 - `current`, `bases`, `count`, `inning` 변화가 잘 잡히는지 우선 확인

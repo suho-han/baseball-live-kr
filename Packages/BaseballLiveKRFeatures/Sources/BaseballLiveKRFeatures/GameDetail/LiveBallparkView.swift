@@ -24,8 +24,13 @@ struct LiveBallparkView: View {
             }
 
             HStack(alignment: .top, spacing: 24) {
-                LiveMatchupSection(game: game, extras: extras)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 20) {
+                    LiveMatchupSection(game: game)
+                    if let record = game.current?.matchup {
+                        MatchupHistorySection(record: record)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 LivePlaySection(game: game)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -847,7 +852,6 @@ enum AnalysisOriginNote {
 
 private struct LiveMatchupSection: View {
     let game: Game
-    var extras: LiveBallparkExtras = .none
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -876,22 +880,6 @@ private struct LiveMatchupSection: View {
                 note: game.current?.scoringPosition
             )
             hairline
-
-            if let matchupLine = extras.matchupLine ?? GameProjectionFormatter.matchupLine(for: game.current?.matchup) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("상대")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(KboTheme.secondaryText)
-                        .frame(width: 30, alignment: .leading)
-                    Text(matchupLine)
-                        .font(.system(size: 13, weight: .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(KboTheme.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 9)
-                hairline
-            }
 
             if let count = game.count {
                 HStack(alignment: .center, spacing: 20) {
