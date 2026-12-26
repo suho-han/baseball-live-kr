@@ -1,0 +1,83 @@
+{
+  "key": "bearspark",
+  "name": "이천 베어스파크",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        100
+      ],
+      [
+        0,
+        125
+      ],
+      [
+        45,
+        100
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 2.4
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "stripes"
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://osen.co.kr/article/G1109892222",
+    "https://en.wikipedia.org/wiki/Bears_Park"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 2군 경기 데이터가 아직 없어 문자열을 모름",
+    "담장 높이는 출처가 없어 비움",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "담장 높이는 출처가 없어 2.4m로 가정하고 그림",
+    "관중석 규모와 모양, 좌석 색, 담장 색, 전광판, 조명, 주변 풍경은 조사하지 않은 일반형임. 이 구장에서 실제와 맞춘 것은 외야 거리(와 출처가 있는 담장 높이, 잔디 종류)뿐"
+  ],
+  "stands": {
+    "infield": {
+      "lowerDepth": 14.0,
+      "lowerRise": 6.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 10.0,
+      "lowerRise": 3.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -45,
+        "to": 45,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#3a5f8f",
+    "upper": "#3a5f8f",
+    "outfield": "#3a5f8f",
+    "crowd": 0.3
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "board": {
+    "angle": 0.0,
+    "width": 20.0,
+    "height": 7.0,
+    "setback": 8.0,
+    "base": 16.5
+  },
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "key": "jamsil",
+  "name": "잠실(2026년까지)",
+  "venues": [
+    "잠실"
+  ],
+  "fence": {
+    "points": [
+      [
+        -45,
+        100
+      ],
+      [
+        -22.5,
+        120
+      ],
+      [
+        0,
+        125
+      ],
+      [
+        22.5,
+        120
+      ],
+      [
+        45,
+        100
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 2.6
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "stripes"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 34.0,
+      "lowerRise": 17.0,
+      "upperDepth": 26.0
+    },
+    "outfield": {
+      "lowerDepth": 24.0,
+      "lowerRise": 10.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -5,
+        "to": 5,
+        "style": "none"
+      }
+    ]
+  },
+  "roof": {
+    "type": "open"
+  },
+  "board": {
+    "angle": 0.0,
+    "width": 31.2,
+    "height": 9.9,
+    "setback": 30.0,
+    "base": 20.0,
+    "layout": "lineups",
+    "support": "building",
+    "buildingColor": "#101418",
+    "underPanels": {
+      "colors": [
+        "#111317"
+      ],
+      "height": 2.4,
+      "glow": 0.1
+    },
+    "toppers": [
+      {
+        "type": "clock",
+        "width": 4.5,
+        "height": 1.8
+      },
+      {
+        "type": "flags",
+        "width": 20,
+        "height": 9,
+        "colors": [
+          "#f1f1ee",
+          "#f1f1ee",
+          "#f1f1ee"
+        ],
+        "lift": 0.0
+      }
+    ]
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/서울종합운동장_야구장",
+    "https://claude.ai/artifact/MeWLaTs7bBw2WTTLYw7oRX",
+    "https://mediahub.seoul.go.kr/archives/2020312",
+    "전광판·조명탑·외야 구조물·좌석 색: 2026-12 보도사진 열람과 위키백과 수치(나무위키는 열람하지 못함)",
+    "https://sports.news.nate.com/view/20140321n01226",
+    "https://ko.wikipedia.org/wiki/대한민국의_야구_경기장_목록"
+  ],
+  "approximate": [
+    "좌우중간 각도 ±22.5도(출처에는 거리만 있음), 외야 담장을 곡선으로 가정",
+    "전광판(31.2×9.9m): 중견 정중앙 외야석 뒤. 설치 높이는 추정, 상단 시계는 빈 표시창, 깃대 3개의 깃발은 흰 천으로만 그림",
+    "외야 광고탑 겸 조명탑 2기(중견선 좌우 약 20도): 흰 구조에 세로 광고판 2장과 조명 랙. 크기와 위치는 사진 기준 추정, 광고는 색 면",
+    "좌석 색: 외야 초록, 내야 하단 파랑, 상단 남색. 응원석 주황, 폴 쪽 빨강, 포수 뒤 테이블석은 반영하지 않음",
+    "내야 지붕은 상단석 가장자리의 좁은 처마로 그림(깊이 추정). 지붕 위 조명 랙 4기는 항공사진 인상 기준",
+    "담장 색은 2013년 '코발트 블루' 서술과 사진상 남색 기준. 외야석 맨 위 광고판 줄은 색 면(개수 추정)",
+    "외야 뒤 나무 띠, 아파트와 중고층 건물, 먼 산 능선은 사진 인상에 따른 것으로 개별 건물의 위치·모양·높이는 임의(OpenStreetMap으로 확인하지 않음)",
+    "관중석 깊이와 높이, 파울 지역 넓이는 추정. 2026년까지의 \"잠실\" 경기에 연결함(2027년부터는 주경기장)",
+    "파울 지역: 양쪽 파울라인 옆 익사이팅존(길이 41m, 폭 4m, 2014년)과 더그아웃 옆 불펜은 보도 기준. 시작 위치와 파울라인까지의 간격, 백스톱 거리는 추정",
+    "내야 그물과 3층 난간은 넣지 않음"
+  ],
+  "validUntil": "20261231",
+  "homeSide": "first",
+  "seats": {
+    "lower": "#2c5fb0",
+    "upper": "#1d2f5c",
+    "outfield": "#2f8a4c",
+    "crowd": 0.94
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "wall": {
+    "color": "#1b3f8f",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  },
+  "canopy": {
+    "enabled": true,
+    "color": "#d5d6d4",
+    "depth": 8.0
+  },
+  "ribbonBoard": false,
+  "ribbonPalette": [
+    "#2c5fb0",
+    "#161a22",
+    "#f1f1ee"
+  ],
+  "battersEye": {
+    "enabled": true,
+    "width": 40,
+    "height": 17,
+    "color": "#0d1a14"
+  },
+  "structures": [
+    {
+      "angle": -20.0,
+      "setback": 30.0,
+      "width": 12.0,
+      "height": 31.0,
+      "lightRack": true,
+      "color": "#e4e5e3",
+      "panelRows": 1,
+      "palette": [
+        "#12305c",
+        "#b3261e"
+      ]
+    },
+    {
+      "angle": 20.0,
+      "setback": 30.0,
+      "width": 12.0,
+      "height": 31.0,
+      "lightRack": true,
+      "color": "#e4e5e3",
+      "panelRows": 1,
+      "palette": [
+        "#0e5a3a",
+        "#f1f1ee"
+      ]
+    }
+  ],
+  "towers": [
+    {
+      "x": -78,
+      "y": 2,
+      "height": 54,
+      "base": 34
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "height": 54,
+      "base": 34
+    },
+    {
+      "x": -112,
+      "y": 92,
+      "height": 52,
+      "base": 32
+    },
+    {
+      "x": 112,
+      "y": 92,
+      "height": 52,
+      "base": 32
+    }
+  ],
+  "features": [
+    {
+      "type": "banners",
+      "from": -43,
+      "to": -7,
+      "setback": 27,
+      "count": 10,
+      "height": 2.2,
+      "width": 8.5,
+      "base": 11.5,
+      "colors": [
+        "#f1f1ee",
+        "#12305c",
+        "#b3261e",
+        "#e8b21e",
+        "#0e5a3a"
+      ],
+      "glow": 0.4
+    },
+    {
+      "type": "banners",
+      "from": 7,
+      "to": 43,
+      "setback": 27,
+      "count": 10,
+      "height": 2.2,
+      "width": 8.5,
+      "base": 11.5,
+      "colors": [
+        "#12305c",
+        "#f1f1ee",
+        "#0e5a3a",
+        "#b3261e",
+        "#e8b21e"
+      ],
+      "glow": 0.4
+    },
+    {
+      "type": "trees",
+      "from": -30,
+      "to": 30,
+      "setback": 48,
+      "count": 26,
+      "height": 13,
+      "scatter": 5,
+      "color": "#1f3d25"
+    }
+  ],
+  "surroundings": {
+    "cityLights": 0.75,
+    "streetLights": [
+      {
+        "distance": 240,
+        "from": -35,
+        "to": 35
+      }
+    ],
+    "ridges": [
+      {
+        "distance": 5200,
+        "profile": [
+          [
+            -70,
+            120
+          ],
+          [
+            -30,
+            260
+          ],
+          [
+            0,
+            330
+          ],
+          [
+            25,
+            280
+          ],
+          [
+            70,
+            150
+          ]
+        ],
+        "color": "#101a2c"
+      }
+    ],
+    "buildings": [
+      {
+        "angle": -34,
+        "distance": 520,
+        "width": 50,
+        "depth": 14,
+        "height": 45,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": -28,
+        "distance": 600,
+        "width": 50,
+        "depth": 14,
+        "height": 48,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": -22,
+        "distance": 540,
+        "width": 50,
+        "depth": 14,
+        "height": 42,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": -15,
+        "distance": 640,
+        "width": 50,
+        "depth": 14,
+        "height": 50,
+        "color": "#aeb0ae"
+      },
+      {
+        "angle": -8,
+        "distance": 560,
+        "width": 50,
+        "depth": 14,
+        "height": 45,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": -2,
+        "distance": 660,
+        "width": 50,
+        "depth": 14,
+        "height": 48,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": 5,
+        "distance": 580,
+        "width": 50,
+        "depth": 14,
+        "height": 42,
+        "color": "#aeb0ae"
+      },
+      {
+        "angle": 12,
+        "distance": 640,
+        "width": 50,
+        "depth": 14,
+        "height": 50,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": 19,
+        "distance": 560,
+        "width": 50,
+        "depth": 14,
+        "height": 45,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": 26,
+        "distance": 620,
+        "width": 50,
+        "depth": 14,
+        "height": 48,
+        "color": "#aeb0ae"
+      },
+      {
+        "angle": 33,
+        "distance": 540,
+        "width": 50,
+        "depth": 14,
+        "height": 42,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": -10,
+        "distance": 1100,
+        "width": 50,
+        "depth": 14,
+        "height": 90,
+        "color": "#8f97a3"
+      },
+      {
+        "angle": 8,
+        "distance": 1250,
+        "width": 50,
+        "depth": 14,
+        "height": 110,
+        "color": "#8f97a3"
+      },
+      {
+        "angle": 24,
+        "distance": 1150,
+        "width": 50,
+        "depth": 14,
+        "height": 80,
+        "color": "#9aa0a8"
+      }
+    ]
+  },
+  "foulTerritory": {
+    "atPlate": 19.0,
+    "atPole": 4.0,
+    "backstop": 18.0,
+    "profile": [
+      [
+        0,
+        19.0
+      ],
+      [
+        34,
+        17.5
+      ],
+      [
+        36,
+        11.0
+      ],
+      [
+        50,
+        9.5
+      ],
+      [
+        52,
+        5.5
+      ],
+      [
+        93,
+        5.5
+      ],
+      [
+        95,
+        9.5
+      ],
+      [
+        100,
+        8.0
+      ]
+    ],
+    "bullpens": [
+      {
+        "side": -1,
+        "from": 37,
+        "to": 51,
+        "width": 5
+      },
+      {
+        "side": 1,
+        "from": 37,
+        "to": 51,
+        "width": 5
+      }
+    ]
+  }
+}

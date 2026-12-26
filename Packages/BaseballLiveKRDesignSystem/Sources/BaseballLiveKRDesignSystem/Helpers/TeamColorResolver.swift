@@ -42,6 +42,34 @@ public enum TeamColorResolver {
         }
     }
 
+    /// The club's second color: the one that sets it apart when its main color is close to the opponent's.
+    public static func secondaryColor(forTeamID teamID: String) -> Color? {
+        switch normalize(teamID) {
+        case "LG":
+            return TeamColorPalette.lgTwinsSecondary
+        case "OB", "DOOSAN":
+            return TeamColorPalette.doosanBearsSecondary
+        case "HT", "KIA":
+            return TeamColorPalette.kiaTigersSecondary
+        case "LT", "LOTTE":
+            return TeamColorPalette.lotteGiantsSecondary
+        case "SK", "SSG":
+            return TeamColorPalette.ssgLandersSecondary
+        case "HH", "HANWHA":
+            return TeamColorPalette.hanwhaEaglesSecondary
+        case "NC":
+            return TeamColorPalette.ncDinosSecondary
+        case "KT":
+            return TeamColorPalette.ktWizSecondary
+        case "SS", "SAMSUNG":
+            return TeamColorPalette.samsungLionsSecondary
+        case "WO", "KIWOOM":
+            return TeamColorPalette.kiwoomHeroesSecondary
+        default:
+            return nil
+        }
+    }
+
     public static func usesLightForeground(forTeamID teamID: String) -> Bool {
         switch normalize(teamID) {
         case "LG",

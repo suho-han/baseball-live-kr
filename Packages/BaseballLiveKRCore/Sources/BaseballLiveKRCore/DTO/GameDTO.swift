@@ -24,6 +24,7 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
     public let gameId: String
     public let date: String
     public let venue: String?
+    public let weather: GameWeatherDTO?
     public let startTime: String?
     public let broadcastChannels: [String]?
     public let homepageLinks: HomepageLinksDTO?
@@ -36,9 +37,12 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
     public let inning: InningDTO?
     public let count: CountDTO?
     public let bases: BasesDTO?
+    public let runners: BaseRunnersDTO?
+    public let defense: DefenseDTO?
     public let current: CurrentMatchupDTO?
     public let probablePitchers: ProbablePitchersDTO
     public let recentPlay: String?
+    public let playLog: PlayLogDTO?
     public let teamRecords: TeamRecordsDTO?
     public let boxScore: BoxScoreDTO?
     public let lineupPreview: LineupPreviewDTO?
@@ -51,6 +55,7 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
         gameId: String,
         date: String,
         venue: String?,
+        weather: GameWeatherDTO? = nil,
         startTime: String?,
         broadcastChannels: [String]? = nil,
         homepageLinks: HomepageLinksDTO? = nil,
@@ -63,9 +68,12 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
         inning: InningDTO?,
         count: CountDTO?,
         bases: BasesDTO?,
+        runners: BaseRunnersDTO? = nil,
+        defense: DefenseDTO? = nil,
         current: CurrentMatchupDTO?,
         probablePitchers: ProbablePitchersDTO,
         recentPlay: String?,
+        playLog: PlayLogDTO? = nil,
         teamRecords: TeamRecordsDTO? = nil,
         boxScore: BoxScoreDTO? = nil,
         lineupPreview: LineupPreviewDTO? = nil,
@@ -75,6 +83,7 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
         self.gameId = gameId
         self.date = date
         self.venue = venue
+        self.weather = weather
         self.startTime = startTime
         self.broadcastChannels = broadcastChannels
         self.homepageLinks = homepageLinks
@@ -87,9 +96,12 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
         self.inning = inning
         self.count = count
         self.bases = bases
+        self.runners = runners
+        self.defense = defense
         self.current = current
         self.probablePitchers = probablePitchers
         self.recentPlay = recentPlay
+        self.playLog = playLog
         self.teamRecords = teamRecords
         self.boxScore = boxScore
         self.lineupPreview = lineupPreview
@@ -155,11 +167,85 @@ public struct BasesDTO: Decodable, Sendable {
 public struct CurrentMatchupDTO: Decodable, Sendable {
     public let batter: String?
     public let pitcher: String?
+    public let batterId: String?
+    public let pitcherId: String?
+    public let batterSeason: BatterSeasonDTO?
+    public let pitcherSeason: PitcherSeasonDTO?
+    public let scoringPosition: ScoringPositionDTO?
+    public let matchup: MatchupRecordDTO?
 
-    public init(batter: String?, pitcher: String?) {
+    public init(
+        batter: String?,
+        pitcher: String?,
+        batterId: String? = nil,
+        pitcherId: String? = nil,
+        batterSeason: BatterSeasonDTO? = nil,
+        pitcherSeason: PitcherSeasonDTO? = nil,
+        scoringPosition: ScoringPositionDTO? = nil,
+        matchup: MatchupRecordDTO? = nil
+    ) {
         self.batter = batter
         self.pitcher = pitcher
+        self.batterId = batterId
+        self.pitcherId = pitcherId
+        self.batterSeason = batterSeason
+        self.pitcherSeason = pitcherSeason
+        self.scoringPosition = scoringPosition
+        self.matchup = matchup
     }
+}
+
+public struct ScoringPositionDTO: Decodable, Sendable {
+    public let avg: Double?
+    public let seasonAvg: Double?
+    public let comparedToSeason: String?
+}
+
+public struct MatchupRecordDTO: Decodable, Sendable {
+    public let plateAppearances: Int?
+    public let atBats: Int?
+    public let hits: Int?
+    public let doubles: Int?
+    public let triples: Int?
+    public let homeRuns: Int?
+    public let walks: Int?
+    public let hitByPitch: Int?
+    public let strikeouts: Int?
+    public let avg: Double?
+}
+
+public struct BatterSeasonDTO: Decodable, Sendable {
+    public let season: Int?
+    public let asOf: String?
+    public let games: Int?
+    public let atBats: Int?
+    public let hits: Int?
+    public let homeRuns: Int?
+    public let rbi: Int?
+    public let avg: Double?
+    public let obp: Double?
+    public let slg: Double?
+    public let ops: Double?
+    public let plateAppearances: Int?
+    public let scoringPositionAvg: Double?
+    public let pinchHitAvg: Double?
+}
+
+public struct PitcherSeasonDTO: Decodable, Sendable {
+    public let season: Int?
+    public let asOf: String?
+    public let games: Int?
+    public let wins: Int?
+    public let losses: Int?
+    public let saves: Int?
+    public let holds: Int?
+    public let inningsPitchedOuts: Int?
+    public let strikeouts: Int?
+    public let era: Double?
+    public let whip: Double?
+    public let strikeoutsPerNine: Double?
+    public let walksPerNine: Double?
+    public let opponentOps: Double?
 }
 
 public struct ProbablePitchersDTO: Decodable, Sendable {
@@ -319,11 +405,23 @@ public struct TeamAnalysisDTO: Decodable, Sendable {
     public let awaySummary: String?
     public let homeSummary: String?
     public let keyPoints: [String]
+    /// How the text was made, e.g. `rule`. Absent in responses from older backends.
+    public let origin: String?
+    /// Which seasons' records the text rests on, e.g. `currentSeason`, `previousSeason`.
+    public let basis: [String]?
 
-    public init(awaySummary: String? = nil, homeSummary: String? = nil, keyPoints: [String] = []) {
+    public init(
+        awaySummary: String? = nil,
+        homeSummary: String? = nil,
+        keyPoints: [String] = [],
+        origin: String? = nil,
+        basis: [String]? = nil
+    ) {
         self.awaySummary = awaySummary
         self.homeSummary = homeSummary
         self.keyPoints = keyPoints
+        self.origin = origin
+        self.basis = basis
     }
 }
 
@@ -357,4 +455,39 @@ public enum StarterStatusDTO: String, Decodable, Sendable {
 public enum InningHalfDTO: String, Decodable, Sendable {
     case top
     case bottom
+}
+
+public struct BaseRunnersDTO: Decodable, Sendable {
+    public let first: BaseRunnerDTO?
+    public let second: BaseRunnerDTO?
+    public let third: BaseRunnerDTO?
+
+    public init(first: BaseRunnerDTO? = nil, second: BaseRunnerDTO? = nil, third: BaseRunnerDTO? = nil) {
+        self.first = first
+        self.second = second
+        self.third = third
+    }
+}
+
+public struct BaseRunnerDTO: Decodable, Sendable {
+    public let battingOrder: Int
+    public let name: String?
+
+    public init(battingOrder: Int, name: String?) {
+        self.battingOrder = battingOrder
+        self.name = name
+    }
+}
+
+public struct DefenseDTO: Decodable, Sendable {
+    public let teamId: String?
+    public let pitcher: String?
+    public let catcher: String?
+    public let first: String?
+    public let second: String?
+    public let third: String?
+    public let short: String?
+    public let left: String?
+    public let center: String?
+    public let right: String?
 }

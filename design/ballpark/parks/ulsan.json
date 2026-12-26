@@ -1,0 +1,311 @@
+{
+  "key": "ulsan",
+  "name": "울산",
+  "venues": [
+    "울산"
+  ],
+  "fence": {
+    "points": [
+      [
+        -45,
+        101
+      ],
+      [
+        0,
+        122
+      ],
+      [
+        45,
+        101
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 2.4
+  },
+  "turf": {
+    "type": "artificial",
+    "mowing": "stripes",
+    "dirtColor": "#b0703f",
+    "trackColor": "#7a3f2c"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 0.0,
+      "suites": false
+    },
+    "outfield": {
+      "lowerDepth": 18.0,
+      "lowerRise": 7.2,
+      "upperDepth": 0.0,
+      "style": "grass"
+    }
+  },
+  "roof": {
+    "type": "open"
+  },
+  "board": {
+    "angle": 12.0,
+    "width": 27.0,
+    "height": 9.4,
+    "setback": 22.0,
+    "base": 11.0,
+    "layout": "lineups",
+    "support": "building",
+    "buildingColor": "#8b8f93",
+    "toppers": [
+      {
+        "type": "clock",
+        "width": 3.6,
+        "height": 1.5
+      }
+    ]
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/울산문수야구장",
+    "https://en.wikipedia.org/wiki/Ulsan_Munsu_Baseball_Stadium",
+    "https://m.go.seoul.co.kr/news/2014/06/30/20140630029004",
+    "https://newstomato.com/ReadNews.aspx?no=451953",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물과 산의 위치",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진·시설공단 자료 열람과 위키백과·기사 수치",
+    "https://go.seoul.co.kr/news/newsView.php?id=20140630029004",
+    "https://www.iusm.co.kr/news/articleView.html?idxno=569898"
+  ],
+  "approximate": [
+    "venues의 \"울산\"는 추정(저장소 표본 데이터에서 확인하지 못함)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "외야 뒤를 가득 채운 숲 비탈은 실제 지형이 아닌 일반적인 능선 모양(능선 이름과 높이는 확인하지 못함)",
+    "전광판 위치(우중간 약 12도)는 지도를 보고 추정. 좌석 색(청록)은 항공 화면 기준",
+    "롯데 홈 응원석 1루는 추정. 양쪽 익사이팅존·스탠딩석, 3층 스카이박스는 넣지 않음",
+    "전광판(27×9.4m)은 실제로는 곡면이나 평면으로 그림. 회색 건물형 받침과 상단 상자(시계로 추정)는 사진 기준, 받침 높이는 추정",
+    "중견 백스크린은 콘크리트 대신 빽빽한 나무 줄(보도 기준, 그루 수와 높이는 추정). 외야 바비큐·테이블석은 넣지 않음",
+    "조명탑 6기는 흰 철탑. 위치(외야 좌우 약 23도, 폴 바깥, 내야 뒤)는 항공사진을 보고 옮긴 추정이고 꺾인 모양과 격자는 단순한 기둥으로 그림",
+    "우중간 국기 게양대 4개의 위치는 추정, 깃발은 흰 천으로만 그림",
+    "파울 지역 모양은 OpenStreetMap의 그라운드 외곽선에 담장 거리를 맞춰 계산(내야 쪽 약 17m, 50~68m 구간에서 5m로 좁아짐)",
+    "중앙 백스크린은 담장 뒤에 심은 나무(보도 기준), 그루 수는 임의. 내야석과 외야 잔디 사이 불펜은 위치 추정"
+  ],
+  "homeSide": "first",
+  "foulTerritory": {
+    "atPlate": 17.0,
+    "atPole": 4.5,
+    "backstop": 17.0,
+    "profile": [
+      [
+        0,
+        17.5
+      ],
+      [
+        42,
+        17.0
+      ],
+      [
+        52,
+        13.5
+      ],
+      [
+        68,
+        5.0
+      ],
+      [
+        100,
+        4.5
+      ]
+    ],
+    "bullpens": [
+      {
+        "side": -1,
+        "from": 70,
+        "to": 88,
+        "width": 3.4
+      },
+      {
+        "side": 1,
+        "from": 70,
+        "to": 88,
+        "width": 3.4
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#1f8f8a",
+    "upper": "#1f8f8a",
+    "outfield": "#1f8f8a",
+    "crowd": 0.94
+  },
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        0,
+        6
+      ],
+      "halfWidth": 13
+    }
+  ],
+  "lights": "towers",
+  "lightTowers": true,
+  "wall": {
+    "color": "#14254a",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#14254a",
+        "#0f3a28"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#1f58b5"
+  },
+  "surroundings": {
+    "cityLights": 0.0,
+    "ridges": [
+      {
+        "distance": 330,
+        "profile": [
+          [
+            -80,
+            30
+          ],
+          [
+            -55,
+            48
+          ],
+          [
+            -30,
+            58
+          ],
+          [
+            -8,
+            50
+          ],
+          [
+            10,
+            62
+          ],
+          [
+            30,
+            55
+          ],
+          [
+            55,
+            64
+          ],
+          [
+            80,
+            40
+          ]
+        ],
+        "color": "#0e1a12",
+        "forest": true
+      },
+      {
+        "distance": 700,
+        "profile": [
+          [
+            -80,
+            60
+          ],
+          [
+            -40,
+            92
+          ],
+          [
+            0,
+            80
+          ],
+          [
+            35,
+            98
+          ],
+          [
+            80,
+            75
+          ]
+        ],
+        "color": "#0b1410",
+        "forest": true
+      }
+    ],
+    "buildings": []
+  },
+  "towers": [
+    {
+      "x": -54.4,
+      "y": -25.4,
+      "height": 48,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.4
+    },
+    {
+      "x": 54.4,
+      "y": -25.4,
+      "height": 48,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.4
+    },
+    {
+      "x": -92.7,
+      "y": 49.3,
+      "height": 48,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.4
+    },
+    {
+      "x": 92.7,
+      "y": 49.3,
+      "height": 48,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.4
+    },
+    {
+      "x": -53.9,
+      "y": 127.0,
+      "height": 47,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.4
+    },
+    {
+      "x": 53.9,
+      "y": 127.0,
+      "height": 47,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.4
+    }
+  ],
+  "battersEye": {
+    "enabled": false
+  },
+  "features": [
+    {
+      "type": "trees",
+      "from": -6.5,
+      "to": 6.5,
+      "setback": 5,
+      "count": 12,
+      "height": 11,
+      "color": "#1d3b22",
+      "vary": 0.08,
+      "shape": "column"
+    },
+    {
+      "type": "flags",
+      "from": 28,
+      "to": 33,
+      "setback": 24,
+      "count": 4,
+      "height": 14,
+      "width": 3.0,
+      "colors": [
+        "#f1f1ee"
+      ],
+      "base": 6
+    }
+  ]
+}

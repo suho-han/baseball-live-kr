@@ -23,6 +23,9 @@ let package = Package(
             dependencies: [
                 "BaseballLiveKRCore",
                 "BaseballLiveKRDesignSystem"
+            ],
+            resources: [
+                .process("Resources")
             ]
         ),
         .testTarget(

@@ -1,0 +1,509 @@
+{
+  "key": "daejeon",
+  "name": "대전 (2025년 개장 구장)",
+  "venues": [
+    "대전"
+  ],
+  "homeSide": "first",
+  "fence": {
+    "points": [
+      [
+        -45,
+        99
+      ],
+      [
+        -22.5,
+        115
+      ],
+      [
+        0,
+        122
+      ],
+      [
+        22.5,
+        112
+      ],
+      [
+        45,
+        95
+      ]
+    ],
+    "interpolation": "straight",
+    "height": 2.4,
+    "sections": [
+      {
+        "from": 26,
+        "to": 45,
+        "height": 8.0,
+        "led": true
+      }
+    ]
+  },
+  "foulTerritory": {
+    "atPlate": 14.0,
+    "atPole": 3.0
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "checker",
+    "dirtColor": "#a8643c",
+    "trackColor": "#7d472c"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 20.0,
+      "suites": true
+    },
+    "outfield": {
+      "lowerDepth": 12.0,
+      "lowerRise": 5.5,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -45,
+        "to": -31,
+        "style": "grass"
+      },
+      {
+        "from": -6,
+        "to": 6,
+        "style": "none"
+      },
+      {
+        "from": 24,
+        "to": 45,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#1c2f5e",
+    "upper": "#1c2f5e",
+    "outfield": "#1c2f5e",
+    "crowd": 0.94
+  },
+  "canopy": {
+    "enabled": true,
+    "color": "#3a3f46",
+    "depth": 14.0
+  },
+  "lights": "roof",
+  "lightTowers": false,
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#16264d"
+  },
+  "ribbonBoard": true,
+  "ribbonPalette": [
+    "#e8641b",
+    "#16264d",
+    "#f1f1ee"
+  ],
+  "poleColor": "#f26a1b",
+  "wall": {
+    "color": "#0b0c0e",
+    "capColor": "#f26a1b",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#0b0c0e"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "bullpens": [
+    {
+      "from": 27,
+      "to": 44,
+      "depth": 11,
+      "levels": 2
+    }
+  ],
+  "board": {
+    "angle": -22.0,
+    "width": 33.12,
+    "height": 18.0,
+    "setback": 20.0,
+    "base": 12.0,
+    "lightRack": true,
+    "layout": "video",
+    "support": "legs",
+    "legs": 3,
+    "border": 3.0,
+    "sidePanels": [
+      {
+        "side": -1,
+        "width": 5,
+        "rows": 4,
+        "colors": [
+          "#f1f1ee",
+          "#b3261e",
+          "#1c2f5e",
+          "#f1f1ee"
+        ]
+      },
+      {
+        "side": 1,
+        "width": 5,
+        "rows": 4,
+        "colors": [
+          "#1c2f5e",
+          "#f1f1ee",
+          "#b3261e",
+          "#f1f1ee"
+        ]
+      }
+    ]
+  },
+  "structures": [
+    {
+      "angle": 24.0,
+      "setback": 20.0,
+      "width": 16.0,
+      "height": 32.0,
+      "lightRack": true,
+      "panelRows": 2,
+      "palette": [
+        "#f1f1ee",
+        "#16264d",
+        "#16264d",
+        "#f1f1ee"
+      ]
+    }
+  ],
+  "surroundings": {
+    "cityLights": 0.7,
+    "streetLights": [
+      {
+        "distance": 232,
+        "from": -34,
+        "to": 34
+      }
+    ],
+    "ridges": [
+      {
+        "distance": 4800,
+        "profile": [
+          [
+            -70,
+            150
+          ],
+          [
+            -40,
+            240
+          ],
+          [
+            -18,
+            360
+          ],
+          [
+            2,
+            545
+          ],
+          [
+            18,
+            430
+          ],
+          [
+            40,
+            300
+          ],
+          [
+            70,
+            190
+          ]
+        ],
+        "color": "#111b30"
+      },
+      {
+        "distance": 1200,
+        "profile": [
+          [
+            -12,
+            20
+          ],
+          [
+            -4,
+            58
+          ],
+          [
+            3,
+            66
+          ],
+          [
+            10,
+            48
+          ],
+          [
+            18,
+            20
+          ]
+        ],
+        "color": "#0c1410"
+      }
+    ],
+    "buildings": [
+      {
+        "angle": -41,
+        "distance": 1250,
+        "width": 55,
+        "depth": 14,
+        "height": 72,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": -38,
+        "distance": 980,
+        "width": 50,
+        "depth": 14,
+        "height": 60,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": -35,
+        "distance": 1320,
+        "width": 60,
+        "depth": 14,
+        "height": 75,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": -32,
+        "distance": 900,
+        "width": 48,
+        "depth": 14,
+        "height": 54,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": -30,
+        "distance": 1150,
+        "width": 55,
+        "depth": 14,
+        "height": 70,
+        "color": "#aeb0ae"
+      },
+      {
+        "angle": -27,
+        "distance": 1380,
+        "width": 60,
+        "depth": 14,
+        "height": 75,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": -25,
+        "distance": 860,
+        "width": 46,
+        "depth": 14,
+        "height": 48,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": -23,
+        "distance": 1100,
+        "width": 52,
+        "depth": 14,
+        "height": 66,
+        "color": "#aeb0ae"
+      },
+      {
+        "angle": -20,
+        "distance": 1300,
+        "width": 58,
+        "depth": 14,
+        "height": 72,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": -18,
+        "distance": 940,
+        "width": 48,
+        "depth": 14,
+        "height": 54,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": -16,
+        "distance": 1200,
+        "width": 55,
+        "depth": 14,
+        "height": 63,
+        "color": "#aeb0ae"
+      },
+      {
+        "angle": -14,
+        "distance": 1400,
+        "width": 60,
+        "depth": 14,
+        "height": 70,
+        "color": "#b9b4a6"
+      },
+      {
+        "angle": -12,
+        "distance": 1020,
+        "width": 48,
+        "depth": 14,
+        "height": 48,
+        "color": "#c4c0b4"
+      },
+      {
+        "angle": -36,
+        "distance": 420,
+        "width": 60,
+        "depth": 12,
+        "height": 15,
+        "color": "#8f8a80"
+      },
+      {
+        "angle": 27,
+        "distance": 900,
+        "width": 46,
+        "depth": 14,
+        "height": 60,
+        "color": "#c9c9c4"
+      },
+      {
+        "angle": 31,
+        "distance": 960,
+        "width": 46,
+        "depth": 14,
+        "height": 58,
+        "color": "#c9c9c4"
+      },
+      {
+        "angle": 21,
+        "distance": 520,
+        "width": 40,
+        "depth": 16,
+        "height": 28,
+        "color": "#77736b"
+      },
+      {
+        "angle": 36,
+        "distance": 560,
+        "width": 44,
+        "depth": 16,
+        "height": 30,
+        "color": "#77736b"
+      }
+    ]
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Daejeon_Hanwha_Life_Ballpark",
+    "https://www.newsis.com/view/NISX20250220_0003072751",
+    "https://osen.co.kr/article/G1112507978",
+    "https://osen.co.kr/article/G1112488961",
+    "https://osen.co.kr/article/G1112238288",
+    "https://m.news.nate.com/view/20250319n00072",
+    "https://magazine.hankyung.com/business/article/202508065571b",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물 층수와 거리, 식장산·비학산 위치",
+    "한화 이글스 좌석 안내도(구단 공개 자료, 열람만 함): 홈 1루·원정 3루, 포수 뒤 탁자석, 외야 잔디석과 탁자석, 스카이박스 위치",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진 열람과 위키백과·기사 수치(나무위키는 열람하지 못함)",
+    "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01357926642107584",
+    "https://www.youtube.com/watch?v=2ZOkZjL21S0"
+  ],
+  "approximate": [
+    "외야 담장의 꺾이는 지점: 좌우중간 거리 지점에서 꺾이는 것으로 가정",
+    "관중석 깊이와 높이, 층 구성(4층 구조를 2단으로 단순화), 파울 지역 넓이",
+    "주변 아파트: 방향, 거리대(0.8~1.4km), 층수대(15~25층)는 OpenStreetMap과 지도 열람 기준이고 개별 동의 위치와 모양은 임의",
+    "우측 아파트와 중층 건물의 거리",
+    "식장산 능선의 좌우 윤곽(정상 높이와 방향만 확인)",
+    "전광판 설치 높이, 우중간 광고탑 크기와 위치, 조명 랙 개수",
+    "미디어글라스 벽의 화면 내용은 실제 영상 대신 흰 막대 무늬",
+    "담장 광고는 실제 광고 대신 검은 바탕에 흰 일반 문구",
+    "야간 모습은 사진을 찾지 못해 주간 사진 기준으로 추정",
+    "좌석 구역: 좌석 안내도의 구역 배치를 따랐으나 구역 경계 각도와 줄 수는 추정",
+    "내야 1층 가장자리의 좁은 탁자석 띠, 4층 탁자석, 3루측 스플래쉬 구역(수영장, 자쿠지), 외야 커플석은 넣지 않음",
+    "외야 탁자석은 우중간으로 둠(안내도의 509 구역 위치를 각도로 옮긴 값은 추정)",
+    "스카이박스는 두 층 사이의 불 켜진 유리 띠로 단순화",
+    "우측 철골 광고탑의 위치(우 약 24도)와 크기는 사진을 보고 추정. 탑의 글자와 뒷면 간판은 넣지 않음",
+    "인피니티풀(15×3m, 4층 3루 쪽 끝)은 좌측 폴 바깥 높은 단 위에 둠. 높이와 정확한 위치는 추정, 옆 캠핑존은 흰 텐트 3개로 표시",
+    "메인 전광판 화면 33.12×18m(시공사 자료). 중앙 백스크린 위 불꽃 모양 조명 조형물은 보도 기준, 크기는 추정",
+    "우측 조명탑 위 독수리 조형물은 넣지 않음. 파울 지역 수치는 찾지 못해 기존 추정 유지",
+    "전광판 옆 세로 광고판은 색 면으로만 그림"
+  ],
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        3,
+        12
+      ],
+      "halfWidth": 13
+    },
+    {
+      "type": "tables",
+      "where": "outfield",
+      "deck": "outfield",
+      "from": 8,
+      "to": 24
+    }
+  ],
+  "features": [
+    {
+      "type": "pool",
+      "angle": -50,
+      "setback": 16,
+      "length": 15,
+      "width": 3,
+      "z": 17,
+      "deckColor": "#3a3f46"
+    },
+    {
+      "type": "tents",
+      "from": -56,
+      "to": -51,
+      "setback": 18,
+      "count": 3,
+      "height": 2.6,
+      "base": 17,
+      "colors": [
+        "#f1f1ee"
+      ]
+    },
+    {
+      "type": "sculpture",
+      "angle": 0,
+      "setback": 7,
+      "base": 16.0,
+      "height": 7.0,
+      "radius": 1.6,
+      "color": "#f26a1b",
+      "glow": 1.4,
+      "twist": 0.3
+    }
+  ],
+  "towers": [
+    {
+      "x": -78,
+      "y": 2,
+      "height": 62,
+      "onRoof": true
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "height": 62,
+      "onRoof": true
+    },
+    {
+      "x": -112,
+      "y": 92,
+      "height": 58,
+      "onRoof": true
+    },
+    {
+      "x": 112,
+      "y": 92,
+      "height": 58,
+      "onRoof": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { mapBases } from './baseMapper.js'
+import { mapBases, mapRunners } from './baseMapper.js'
 import { mapStatus } from './statusMapper.js'
 import type { RawKboGame } from '../dto/kboGameList.dto.js'
 import type { NormalizedGame, StarterStatus } from '../models/normalizedGame.js'
@@ -184,6 +184,7 @@ export function mapGame(raw: RawKboGame, scheduleInfo?: ScheduleGameInfo, option
     inning,
     count,
     bases,
+    ...(status === 'live' ? { runners: mapRunners(raw) } : {}),
     current: status === 'live' ? current : null,
     probablePitchers: {
       away: {
