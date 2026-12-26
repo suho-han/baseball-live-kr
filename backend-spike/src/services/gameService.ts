@@ -5,6 +5,7 @@ import { parseKboTeamRankDaily } from '../mappers/teamRankMapper.js'
 import { recordCacheHit, recordCacheMiss, recordCacheStale, recordSourceFailure, recordSourceSuccess } from '../observability/metrics.js'
 import { listLatestGameSnapshots } from '../repositories/gameSnapshotRepository.js'
 import { listTeamSeasonRecords, upsertTeamSeasonRecords } from '../repositories/teamRecordRepository.js'
+import { announcedGamesAhead } from './announcedSchedule.js'
 import { enrichPreviousAtBatResult } from './liveTextEnrichment.js'
 import { clearMonthScheduleSourceCacheForTests, loadKboMonthGameSource } from './monthScheduleSource.js'
 import { enrichProbablePitcherRecords } from './probablePitcherEnrichment.js'
@@ -174,7 +175,7 @@ export async function getTodayGames(date?: string) {
       const { games } = await loadMonthGames(kboDate)
       const value = {
         date: kboDate,
-        games
+        games: [...games, ...announcedGamesAhead(kboDate, games)]
       }
       recordSourceSuccess(Date.now() - sourceStartedAt)
       const cacheTtlMs = gameCacheTtlSeconds(games) * 1000
