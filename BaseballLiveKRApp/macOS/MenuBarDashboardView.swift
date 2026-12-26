@@ -38,7 +38,7 @@ struct MenuBarDashboardView: View {
 
             if let game = viewModel.favoriteGame {
                 favoriteGameCard(game)
-            } else if let game = currentGame {
+            } else if let game = viewModel.spotlightGame {
                 fallbackSummary(game)
             } else {
                 emptySummary
@@ -158,13 +158,33 @@ struct MenuBarDashboardView: View {
         .frame(maxWidth: .infinity)
     }
 
+    @ViewBuilder
     private var emptySummary: some View {
-        KboEmptyStateView(
-            title: "오늘은 경기가 없습니다.",
-            message: "다른 날짜를 조회하거나 새로고침해 경기 편성 변경을 확인할 수 있습니다.",
-            systemImage: "calendar.badge.exclamationmark",
-            style: .control
-        )
+        switch viewModel.state {
+        case .idle, .loading:
+            KboEmptyStateView(
+                title: "경기를 불러오는 중입니다.",
+                message: "잠시만 기다려 주세요.",
+                systemImage: "arrow.triangle.2.circlepath",
+                style: .control
+            )
+        case .failed(let message):
+            KboEmptyStateView(
+                title: "경기를 불러오지 못했습니다.",
+                message: message,
+                systemImage: "wifi.exclamationmark",
+                style: .control,
+                actionTitle: "다시 시도",
+                action: refreshAll
+            )
+        case .loaded:
+            KboEmptyStateView(
+                title: NoGamesCopy.title(isOffSeason: viewModel.isOffSeason),
+                message: NoGamesCopy.message(isOffSeason: viewModel.isOffSeason),
+                systemImage: "calendar",
+                style: .control
+            )
+        }
     }
 
     private var headerSubtitle: String {
@@ -180,33 +200,33 @@ struct MenuBarDashboardView: View {
         openMainWindow()
     }
 
-    private var currentGame: Game? {
-        viewModel.visibleGames.first
-    }
-
     private var lastUpdatedStatusText: String {
         guard let lastUpdatedAt = viewModel.lastUpdatedAt else {
             return "마지막 갱신 대기 중"
         }
 
-        return "마지막 갱신 \(Self.lastUpdatedFormatter.string(from: lastUpdatedAt))"
+        let prefix = viewModel.errorMessage == nil ? "" : "갱신 지연 · "
+        return "\(prefix)마지막 갱신 \(Self.lastUpdatedFormatter.string(from: lastUpdatedAt))"
     }
 
     @ViewBuilder
     private var backendIssueCallout: some View {
-        if backendStatus.needsSettingsCTA {
-            SettingsLink {
+        // Without games, the summary above already explains the failure and offers a retry.
+        if backendStatus.needsRetry, viewModel.errorMessage == nil || viewModel.spotlightGame != nil {
+            Button {
+                refreshAll()
+            } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(backendStatus.color)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Backend URL 확인")
+                        Text(backendStatus.issueTitle)
                             .font(.caption.weight(.bold))
                             .foregroundStyle(KboTheme.primaryText)
 
-                        Text(backendStatus.helpText)
+                        Text("눌러서 다시 시도할 수 있습니다.")
                             .font(.caption2)
                             .foregroundStyle(KboTheme.secondaryText)
                             .lineLimit(2)
@@ -214,7 +234,7 @@ struct MenuBarDashboardView: View {
 
                     Spacer(minLength: 8)
 
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "arrow.clockwise")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(KboTheme.secondaryText)
                 }
@@ -228,6 +248,7 @@ struct MenuBarDashboardView: View {
                 }
             }
             .buttonStyle(.plain)
+            .disabled(isRefreshing)
         }
     }
 
@@ -333,13 +354,15 @@ struct MenuBarDashboardView: View {
         }
     }
 
-    private func refreshBackendStatus() async {
+    private func refreshBackendStatus(showsChecking: Bool = true) async {
         guard let healthURL = backendHealthURL else {
             backendStatus = .notConfigured
             return
         }
 
-        backendStatus = .checking
+        if showsChecking {
+            backendStatus = .checking
+        }
 
         do {
             var request = URLRequest(url: healthURL)
@@ -358,14 +381,17 @@ struct MenuBarDashboardView: View {
     }
 
     private func monitorBackendStatus() async {
-        while Task.isCancelled == false {
-            await refreshBackendStatus()
+        await refreshBackendStatus()
 
+        // Later checks keep the last result on screen, so the retry button does not blink.
+        while Task.isCancelled == false {
             do {
                 try await Task.sleep(for: .seconds(5))
             } catch {
                 return
             }
+
+            await refreshBackendStatus(showsChecking: false)
         }
     }
 
@@ -576,11 +602,11 @@ private struct MenuBarFeaturedGameCardView: View {
                     .frame(maxWidth: Layout.badgeWidth, alignment: .center)
             }
 
-            if game.status != .scheduled {
+            if game.showsScore {
                 Text(String(score))
                     .font(KboTypographyToken.system(size: 18, weight: .black, scaledBy: fontScale))
                     .monospacedDigit()
-                    .foregroundStyle(isFavorite ? TeamColorResolver.color(forTeamID: team.id) : KboTheme.primaryText)
+                    .foregroundStyle(KboTheme.primaryText)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: Layout.scoreWidth, alignment: .center)
@@ -791,11 +817,20 @@ private enum BackendServerStatus {
         case .inactive:
             return "백엔드 서버가 응답하지 않습니다."
         case .notConfigured:
-            return "BASEBALL_LIVE_KR_BASE_URL이 설정되지 않았습니다."
+            return "서버 주소가 설정되지 않았습니다."
         }
     }
 
-    var needsSettingsCTA: Bool {
+    var issueTitle: String {
+        switch self {
+        case .notConfigured:
+            return "서버 주소가 설정되지 않았습니다."
+        case .inactive, .checking, .active:
+            return "서버에 연결하지 못했습니다."
+        }
+    }
+
+    var needsRetry: Bool {
         switch self {
         case .inactive, .notConfigured:
             return true

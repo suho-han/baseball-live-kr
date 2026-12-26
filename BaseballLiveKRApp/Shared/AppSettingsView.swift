@@ -17,8 +17,7 @@ import BaseballLiveKRDesignSystem
 import BaseballLiveKRFeatures
 #endif
 
-#if os(macOS)
-private enum AppSettingsInlineTab: CaseIterable, Identifiable {
+enum AppSettingsTab: CaseIterable, Identifiable {
     case backend
     case team
     case display
@@ -47,7 +46,6 @@ private enum AppSettingsInlineTab: CaseIterable, Identifiable {
         }
     }
 }
-#endif
 
 struct AppSettingsView: View {
     @ObservedObject var viewModel: TodayGamesViewModel
@@ -55,8 +53,8 @@ struct AppSettingsView: View {
     @ObservedObject var updateChecker: AppUpdateCheckModel
 #if os(macOS)
     @EnvironmentObject private var sparkleUpdater: SparkleUpdateModel
-    @State private var inlineTabSelection: AppSettingsInlineTab = .backend
 #endif
+    @State private var tabSelection: AppSettingsTab
     @Binding var appearanceMode: KboAppearanceMode
     @Binding var isMenuBarEnabled: Bool
     @Binding var isLaunchAtLoginEnabled: Bool
@@ -77,6 +75,7 @@ struct AppSettingsView: View {
         launchAtLoginDetailText: String = "Mac에 로그인하면 Baseball LIVE KR을 자동으로 엽니다.",
         onRefreshLaunchAtLogin: @escaping () -> Void = {},
         onApplyBackendSettings: @escaping () -> Void,
+        initialTab: AppSettingsTab = .backend,
         usesInlineTabBar: Bool = false
     ) {
         self.viewModel = viewModel
@@ -89,6 +88,7 @@ struct AppSettingsView: View {
         self.launchAtLoginDetailText = launchAtLoginDetailText
         self.onRefreshLaunchAtLogin = onRefreshLaunchAtLogin
         self.onApplyBackendSettings = onApplyBackendSettings
+        _tabSelection = State(initialValue: initialTab)
         self.usesInlineTabBar = usesInlineTabBar
     }
 
@@ -110,7 +110,7 @@ struct AppSettingsView: View {
     }
 
     private var toolbarTabView: some View {
-        TabView {
+        TabView(selection: $tabSelection) {
             BackendSettingsView(
                 settings: settings,
                 onApply: onApplyBackendSettings
@@ -118,22 +118,26 @@ struct AppSettingsView: View {
             .tabItem {
                 Label("백엔드", systemImage: "server.rack")
             }
+            .tag(AppSettingsTab.backend)
 
             teamSettingsView
                 .tabItem {
                     Label("응원팀", systemImage: "star")
                 }
+                .tag(AppSettingsTab.team)
 
             appearanceSettingsView
                 .tabItem {
                     Label("표시", systemImage: "circle.lefthalf.filled")
                 }
+                .tag(AppSettingsTab.display)
 
 #if os(macOS)
             menuBarSettingsView
                 .tabItem {
                     Label("메뉴바", systemImage: "menubar.rectangle")
                 }
+                .tag(AppSettingsTab.menuBar)
 #endif
 
 #if os(macOS)
@@ -141,11 +145,13 @@ struct AppSettingsView: View {
                 .tabItem {
                     Label("업데이트", systemImage: "arrow.down.circle")
                 }
+                .tag(AppSettingsTab.update)
 #else
             updateSettingsView
                 .tabItem {
                     Label("업데이트", systemImage: "arrow.down.circle")
                 }
+                .tag(AppSettingsTab.update)
 #endif
         }
     }
@@ -154,7 +160,7 @@ struct AppSettingsView: View {
     private var inlineTabBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: KboSpacingToken.xSmall) {
-                ForEach(AppSettingsInlineTab.allCases) { tab in
+                ForEach(AppSettingsTab.allCases) { tab in
                     inlineTabButton(for: tab)
                 }
             }
@@ -170,11 +176,11 @@ struct AppSettingsView: View {
         .padding(.vertical, KboSpacingToken.medium)
     }
 
-    private func inlineTabButton(for tab: AppSettingsInlineTab) -> some View {
-        let isSelected = inlineTabSelection == tab
+    private func inlineTabButton(for tab: AppSettingsTab) -> some View {
+        let isSelected = tabSelection == tab
 
         return Button {
-            inlineTabSelection = tab
+            tabSelection = tab
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: tab.systemImage)
@@ -208,7 +214,7 @@ struct AppSettingsView: View {
 
     @ViewBuilder
     private var inlineTabContent: some View {
-        switch inlineTabSelection {
+        switch tabSelection {
         case .backend:
             BackendSettingsView(settings: settings, onApply: onApplyBackendSettings)
         case .team:
@@ -323,7 +329,7 @@ struct AppSettingsView: View {
                         .font(KboTypographyToken.headline)
                         .foregroundStyle(KboTheme.primaryText)
 
-                    Text(selectedTeam.map { "\($0.name) 중심으로 경기와 알림을 정렬합니다." } ?? "응원팀을 고르면 오늘 화면과 메뉴바에서 먼저 보여줍니다.")
+                    Text(selectedTeam.map { "\($0.name) 경기를 오늘 화면과 메뉴바에서 먼저 보여줍니다." } ?? "응원팀을 고르면 오늘 화면과 메뉴바에서 먼저 보여줍니다.")
                         .font(KboTypographyToken.footnote)
                         .foregroundStyle(KboTheme.secondaryText)
                         .lineLimit(2)
