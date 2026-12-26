@@ -1,7 +1,7 @@
 # macOS Release And Remote Test Operations
 
 작성일: 2026-06-17
-Updated: 2026-10-01
+Updated: 2026-12-27
 
 ## 1. 목적
 
@@ -160,7 +160,7 @@ DRY_RUN=1 ./scripts/deploy-remote-backend.sh
 
 GitHub Release 기반 자동 배포:
 
-- `.github/workflows/backend-release.yml`은 release publish 또는 수동 workflow 실행 시 `backend-spike`를 typecheck/test/build하고 `baseball-live-kr-backend-server.tar.gz` asset을 release에 업로드한다.
+- `.github/workflows/release.yml`이 `backend-spike`를 typecheck/test/package하고, 승인 뒤 `baseball-live-kr-backend-server.tar.gz` asset을 앱 파일과 함께 공개한다(8절). 이미 공개한 release의 asset은 바꾸지 않는다. backend만 고칠 때도 PATCH 버전을 올려 새로 릴리즈한다.
 - `scripts/install-backend-release-updater.sh`는 원격 서버에 `systemd --user` timer와 updater script를 설치한다.
 - updater는 GitHub latest release API에서 동일 asset 이름을 찾고, 새 tag면 `scripts/backend-install-release.sh`로 설치한다. 실패하면 이전 release로 되돌리고 같은 asset은 다시 시도하지 않는다.
 - private repository에서는 원격 `~/.config/baseball-live-kr/backend-release.env`에 contents read 권한의 `GITHUB_TOKEN`을 직접 둔다. 토큰 값은 tracked 문서나 repo 파일에 기록하지 않는다.
