@@ -74,6 +74,25 @@ export function resetGameServiceTestState(): void {
   mockLiveTextView.mockResolvedValue('')
 }
 
+/** A finished day stays cached for hours, so tests of repeated requests need a live game. */
+export function mockLiveGameWithoutCache(): void {
+  process.env.KBO_CACHE_TTL_GAME_LIVE_SEC = '0'
+  mockGameList.mockResolvedValue({
+    game: [{
+      G_ID: TEST_GAME_ID,
+      G_DT: TEST_DATE,
+      AWAY_ID: 'LT',
+      HOME_ID: 'LG',
+      AWAY_NM: '롯데',
+      HOME_NM: 'LG',
+      GAME_STATE_SC: '2',
+      GAME_INN_NO: 5,
+      T_SCORE_CN: 3,
+      B_SCORE_CN: 5
+    }]
+  })
+}
+
 export function cleanupGameServiceTestState(tempDirs: string[]): void {
   clearGameServiceCacheForTests()
   delete process.env.KBO_USE_TEST_LIVE_GAME

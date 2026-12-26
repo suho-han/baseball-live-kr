@@ -43,12 +43,14 @@ if [[ "${DEPLOY_ENV}" == "staging" ]]; then
   REMOTE_DIR="${REMOTE_DIR:-/home/suhohan/baseball-live-kr-backend-staging}"
   SERVICE_NAME="${SERVICE_NAME:-baseball-live-kr-backend-staging}"
   PORT="${PORT:-17362}"
+  HOST="${HOST:-0.0.0.0}"
 else
   REMOTE_DIR="${REMOTE_DIR:-/home/suhohan/baseball-live-kr-backend}"
   SERVICE_NAME="${SERVICE_NAME:-baseball-live-kr-backend}"
   PORT="${PORT:-17361}"
+  # nginx on the same server is the only way in.
+  HOST="${HOST:-127.0.0.1}"
 fi
-HOST="${HOST:-0.0.0.0}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:${PORT}/v1/health}"
 DRY_RUN="${DRY_RUN:-0}"
 
@@ -83,11 +85,15 @@ OUT_DIR="${OUT_DIR}" ARCHIVE_PATH="${ARCHIVE_PATH}" "${ROOT_DIR}/scripts/package
 
 printf 'Deploying backend archive %s to %s:%s (env: %s)\n' "${ARCHIVE_PATH}" "${SSH_TARGET}" "${REMOTE_DIR}" "${DEPLOY_ENV}"
 
-remote_sh "mkdir -p '${REMOTE_DIR}'"
-run scp -P "${SSH_PORT}" "${ARCHIVE_PATH}" "${SSH_TARGET}:${REMOTE_DIR}/baseball-live-kr-backend-server.tar.gz"
-remote_sh "cd '${REMOTE_DIR}' && tar -xzf baseball-live-kr-backend-server.tar.gz && npm ci --omit=dev && chmod +x run-backend.command"
+RELEASE_NAME="manual-$(date +%Y%m%d%H%M%S)"
+REMOTE_ARCHIVE="${REMOTE_DIR}/${RELEASE_NAME}.tar.gz"
 
-remote_sh "mkdir -p ~/.config/systemd/user && cat > ~/.config/systemd/user/${SERVICE_NAME}.service <<'SERVICE'
+remote_sh "mkdir -p '${REMOTE_DIR}' ~/.local/bin ~/.config/baseball-live-kr ~/.config/systemd/user"
+run scp -P "${SSH_PORT}" "${ARCHIVE_PATH}" "${SSH_TARGET}:${REMOTE_ARCHIVE}"
+run scp -P "${SSH_PORT}" "${ROOT_DIR}/scripts/backend-install-release.sh" "${SSH_TARGET}:.local/bin/baseball-live-kr-backend-install-release"
+
+# The release updater uses the same layout and service file, so either one can deploy next.
+remote_sh "cat > ~/.config/systemd/user/${SERVICE_NAME}.service <<'SERVICE'
 [Unit]
 Description=Baseball LIVE KR backend
 After=network-online.target
@@ -95,11 +101,12 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-WorkingDirectory=${REMOTE_DIR}
+WorkingDirectory=${REMOTE_DIR}/current
 Environment=NODE_ENV=${NODE_ENV}
 Environment=HOST=${HOST}
 Environment=PORT=${PORT}
-ExecStart=${REMOTE_DIR}/run-backend.command
+EnvironmentFile=-%h/.config/baseball-live-kr/${SERVICE_NAME}.env
+ExecStart=${REMOTE_DIR}/current/run-backend.command
 Restart=always
 RestartSec=3
 
@@ -107,11 +114,10 @@ RestartSec=3
 WantedBy=default.target
 SERVICE
 systemctl --user daemon-reload
-systemctl --user enable '${SERVICE_NAME}.service'
-systemctl --user restart '${SERVICE_NAME}.service'"
+systemctl --user enable '${SERVICE_NAME}.service'"
 
-printf 'Running remote backend health smoke: %s\n' "${HEALTH_URL}"
-remote_sh "for i in {1..30}; do if curl -fsS --max-time 2 '${HEALTH_URL}'; then exit 0; fi; sleep 1; done; systemctl --user status '${SERVICE_NAME}.service' --no-pager || true; journalctl --user -u '${SERVICE_NAME}.service' -n 120 --no-pager || true; exit 1"
+printf 'Installing backend release and checking health: %s\n' "${HEALTH_URL}"
+remote_sh "chmod 755 ~/.local/bin/baseball-live-kr-backend-install-release && status=0; INSTALL_ROOT='${REMOTE_DIR}' SERVICE_NAME='${SERVICE_NAME}' PORT='${PORT}' HEALTH_URL='${HEALTH_URL}' ~/.local/bin/baseball-live-kr-backend-install-release '${REMOTE_ARCHIVE}' '${RELEASE_NAME}' || status=\$?; rm -f '${REMOTE_ARCHIVE}'; exit \$status"
 
 cat <<EOF
 

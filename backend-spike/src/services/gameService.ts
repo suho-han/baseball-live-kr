@@ -1,14 +1,15 @@
 import { fetchKboTeamRankDailyPage } from '../clients/kboClient.js'
-import { canUseTestLiveGame } from '../config/runtimeConfig.js'
+import { canUseTestLiveGame, gameIdleTtlSeconds, gameLiveTtlSeconds } from '../config/runtimeConfig.js'
 import { makeTestLiveGame } from '../fixtures/testLiveGame.js'
 import { parseKboTeamRankDaily } from '../mappers/teamRankMapper.js'
 import { recordCacheHit, recordCacheMiss, recordCacheStale, recordSourceFailure, recordSourceSuccess } from '../observability/metrics.js'
 import { listLatestGameSnapshots } from '../repositories/gameSnapshotRepository.js'
 import { listTeamSeasonRecords, upsertTeamSeasonRecords } from '../repositories/teamRecordRepository.js'
 import { enrichPreviousAtBatResult } from './liveTextEnrichment.js'
-import { loadKboMonthGameSource } from './monthScheduleSource.js'
+import { clearMonthScheduleSourceCacheForTests, loadKboMonthGameSource } from './monthScheduleSource.js'
 import { enrichProbablePitcherRecords } from './probablePitcherEnrichment.js'
 import { enrichTeamRecords, teamRecordsById } from './teamRecordEnrichment.js'
+import { BoundedMap } from '../utils/boundedMap.js'
 import { toKboDate } from '../utils/date.js'
 import type { TeamRankEntry } from '../mappers/teamRankMapper.js'
 import type { NormalizedGame } from '../models/normalizedGame.js'
@@ -25,12 +26,12 @@ interface TodayGamesCacheEntry {
   staleUntil: number
 }
 
-const todayGamesCache = new Map<string, TodayGamesCacheEntry>()
+const todayGamesCache = new BoundedMap<string, TodayGamesCacheEntry>(40)
 const todayGamesInFlight = new Map<string, Promise<TodayGamesResult>>()
-const teamRankCache = new Map<string, {
+const teamRankCache = new BoundedMap<string, {
   value: TeamRankEntry[]
   expiresAt: number
-}>()
+}>(100)
 
 function envNumber(name: string, fallback: number): number {
   const value = process.env[name]
@@ -44,10 +45,10 @@ function envNumber(name: string, fallback: number): number {
 
 function gameCacheTtlSeconds(games: NormalizedGame[]): number {
   if (games.some((game) => game.status === 'live')) {
-    return envNumber('KBO_CACHE_TTL_GAME_LIVE_SEC', 5)
+    return gameLiveTtlSeconds()
   }
 
-  return envNumber('KBO_CACHE_TTL_GAME_IDLE_SEC', 60)
+  return gameIdleTtlSeconds()
 }
 
 function staleIfErrorSeconds(): number {
@@ -259,4 +260,5 @@ export function clearGameServiceCacheForTests() {
   todayGamesCache.clear()
   todayGamesInFlight.clear()
   teamRankCache.clear()
+  clearMonthScheduleSourceCacheForTests()
 }

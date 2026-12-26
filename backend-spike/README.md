@@ -33,6 +33,10 @@ KBO_CACHE_STALE_IF_ERROR_SEC=600
 
 `/games/today`와 `/v1/games/today`는 같은 날짜 요청을 짧게 cache하고, 동일 date에 대한 동시 요청은 하나의 KBO source 요청으로 deduplicate합니다. source 오류가 발생해도 stale window 안의 cache가 있으면 stale 응답을 반환합니다.
 
+한 달 일정 가운데 요청한 날짜의 GameList만 위 TTL로 다시 받습니다. 끝난 날은 6시간, 앞으로의 날은 30분, 일정표는 10분(지난달은 6시간) 동안 cache합니다. 다른 날짜의 요청이 실패하면 이전 값이나 일정표로 채우고 1분 뒤에 다시 시도하며, 결과를 모르는 지난 경기는 `unknown`으로 보냅니다.
+
+`date`는 실제로 있는 날짜이면서 2025년부터 다음 해까지만 받습니다. 잘못된 입력은 `400`(`INVALID_DATE`, `INVALID_REQUEST`)으로 응답합니다. `raw_sources`에는 같은 요청의 응답을 최근 5개만 남깁니다.
+
 DB foundation 환경변수:
 
 ```bash

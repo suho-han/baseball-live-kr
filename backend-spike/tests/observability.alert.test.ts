@@ -15,7 +15,8 @@ import { getMetricsSnapshot, resetObservabilityForTests } from '../src/observabi
 import { getTodayGames } from '../src/services/gameService.js'
 import {
   cleanupGameServiceTestState,
-  mockGameDate,
+  mockGameList,
+  mockLiveGameWithoutCache,
   resetGameServiceTestState,
   TEST_INPUT_DATE
 } from './gameServiceTestSupport.js'
@@ -54,7 +55,7 @@ describe('observability alerts', () => {
   beforeEach(() => {
     resetGameServiceTestState()
     resetObservabilityForTests()
-    process.env.KBO_CACHE_TTL_GAME_IDLE_SEC = '0'
+    mockLiveGameWithoutCache()
     process.env.KBO_CACHE_STALE_IF_ERROR_SEC = '600'
     process.env.KBO_ALERT_SOURCE_FAILURE_THRESHOLD = '1'
     process.env.KBO_ALERT_COOLDOWN_SEC = '60'
@@ -71,7 +72,7 @@ describe('observability alerts', () => {
 
   it('records stale cache and source failure alerts without webhook secrets', async () => {
     const cached = await getTodayGames(TEST_INPUT_DATE)
-    mockGameDate.mockRejectedValue(new Error('source down'))
+    mockGameList.mockRejectedValue(new Error('source down'))
 
     const stale = await getTodayGames(TEST_INPUT_DATE)
     await vi.waitFor(() => {
@@ -92,7 +93,7 @@ describe('observability alerts', () => {
 
   it('suppresses duplicate alert storms during the cooldown window', async () => {
     await getTodayGames(TEST_INPUT_DATE)
-    mockGameDate.mockRejectedValue(new Error('source down'))
+    mockGameList.mockRejectedValue(new Error('source down'))
 
     await getTodayGames(TEST_INPUT_DATE)
     await getTodayGames(TEST_INPUT_DATE)
@@ -123,7 +124,7 @@ describe('observability alerts', () => {
     process.env.KBO_ALERT_WEBHOOK_URL = `http://127.0.0.1:${port}/alert`
 
     await getTodayGames(TEST_INPUT_DATE)
-    mockGameDate.mockRejectedValue(new Error('source down'))
+    mockGameList.mockRejectedValue(new Error('source down'))
     await getTodayGames(TEST_INPUT_DATE)
     await vi.waitFor(() => {
       expect(payloads.join('')).not.toBe('')
@@ -155,7 +156,7 @@ describe('observability alerts', () => {
     process.env.KBO_ALERT_WEBHOOK_URL = `http://127.0.0.1:${port}/alert`
 
     await getTodayGames(TEST_INPUT_DATE)
-    mockGameDate.mockRejectedValue(new Error('source down'))
+    mockGameList.mockRejectedValue(new Error('source down'))
     await getTodayGames(TEST_INPUT_DATE)
     await vi.waitFor(() => {
       const snapshot = getMetricsSnapshot()

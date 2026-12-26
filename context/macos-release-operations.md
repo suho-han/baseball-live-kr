@@ -141,9 +141,9 @@ PORT=17361 \
 - `backend-spike` 의존성이 없거나 오래됐으면 `npm ci` 실행
 - `npm run build`로 `dist` 생성
 - `dist`, `package.json`, `package-lock.json`, `run-backend.command`를 archive로 묶음
-- 원격 서버에서 `npm ci --omit=dev` 실행
+- 원격 서버의 `releases/manual-<시각>`에 풀고 `npm ci --omit=dev` 실행
 - `~/.config/systemd/user/baseball-live-kr-backend.service` 설치
-- service restart 후 `http://127.0.0.1:17361/v1/health` smoke 실행
+- `current` symlink를 바꾸고 service restart 후 `http://127.0.0.1:17361/v1/health`가 새 버전으로 응답하는지 확인. 실패하면 이전 release로 되돌림
 
 원격 서버에서 상태 확인:
 
@@ -162,7 +162,7 @@ GitHub Release 기반 자동 배포:
 
 - `.github/workflows/backend-release.yml`은 release publish 또는 수동 workflow 실행 시 `backend-spike`를 typecheck/test/build하고 `baseball-live-kr-backend-server.tar.gz` asset을 release에 업로드한다.
 - `scripts/install-backend-release-updater.sh`는 원격 서버에 `systemd --user` timer와 updater script를 설치한다.
-- updater는 GitHub latest release API에서 동일 asset 이름을 찾고, 새 tag면 release directory에 압축을 푼 뒤 `current` symlink를 바꾸고 backend service를 재시작한다.
+- updater는 GitHub latest release API에서 동일 asset 이름을 찾고, 새 tag면 `scripts/backend-install-release.sh`로 설치한다. 실패하면 이전 release로 되돌리고 같은 asset은 다시 시도하지 않는다.
 - private repository에서는 원격 `~/.config/baseball-live-kr/backend-release.env`에 contents read 권한의 `GITHUB_TOKEN`을 직접 둔다. 토큰 값은 tracked 문서나 repo 파일에 기록하지 않는다.
 
 설치:

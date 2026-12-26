@@ -27,7 +27,13 @@ export function normalizeInputDate(input?: string, now: Date = new Date()): stri
     throw new KboDateInputError(input)
   }
 
-  return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`
+  const date = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`
+  const parsed = new Date(`${date}T00:00:00Z`)
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    throw new KboDateInputError(input)
+  }
+
+  return date
 }
 
 export function toKboDate(input?: string, now?: Date): string {

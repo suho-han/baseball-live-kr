@@ -23,6 +23,9 @@ export interface RawSourceRecord {
   body: string
 }
 
+/** A live page changes every few seconds, so only the newest versions of each request are kept. */
+const VERSIONS_KEPT_PER_REQUEST = 5
+
 export function checksumBody(body: string): string {
   return createHash('sha256').update(body).digest('hex')
 }
@@ -58,6 +61,21 @@ export function saveRawSource(input: RawSourceInput, db?: DatabaseSync): RawSour
     statusCode,
     checksum,
     input.body
+  )
+
+  database.prepare(`
+    delete from raw_sources
+    where source = ? and endpoint = ? and request_key = ?
+      and id not in (
+        select id from raw_sources
+        where source = ? and endpoint = ? and request_key = ?
+        order by fetched_at desc, rowid desc
+        limit ?
+      )
+  `).run(
+    input.source, input.endpoint, input.requestKey,
+    input.source, input.endpoint, input.requestKey,
+    VERSIONS_KEPT_PER_REQUEST
   )
 
   return findRawSourceByChecksum({

@@ -270,7 +270,20 @@ GitHub Release를 기준으로 원격 backend 서버가 자동 배포하게 하�
 2. workflow가 `baseball-live-kr-backend-server.tar.gz`를 포함한 release를 공개한다.
 3. 원격 서버의 `systemd --user` timer가 GitHub latest release를 확인한다.
 4. 새 tag가 있으면 asset을 내려받아 `current` symlink를 바꾸고 `baseball-live-kr-backend.service`를 재시작한다.
-5. `HEALTH_URL` smoke가 통과하면 해당 tag를 배포 완료로 기록한다.
+5. `HEALTH_URL`이 새 버전 번호로 응답하면 해당 tag를 배포 완료로 기록한다.
+6. 응답하지 않으면 이전 release로 되돌리고 `.failed-release`에 기록해 같은 파일을 다시 설치하지 않는다. 다시 시도하려면 이 파일을 지운다.
+
+수동 배포(`deploy-backend`)도 같은 `releases/`, `current`, service 설정을 쓴다. 다음 release가 나오면 updater가 수동 배포를 대체한다.
+
+기록 DB는 release 폴더 밖인 `<설치 폴더>/data/baseball-live-kr.sqlite`에 있다.
+
+- 이 경로에 DB가 없으면 첫 시작 때 가장 최근에 쓴 이전 release의 `.data` DB를 한 번 복사한다. 원본은 그대로 둔다.
+- 새 버전이 처음 시작할 때 `data/backups/`에 백업하고 최근 3개만 남긴다. KBO 원본 응답(`raw_sources`)은 백업과 복사에서 뺀다.
+- 서버에서 script를 직접 실행할 때는 `BASEBALL_LIVE_KR_DB_PATH`를 이 경로로 지정한다.
+
+backend는 기본으로 `127.0.0.1`에서만 연결을 받는다. 다른 기기에서 직접 접속해야 하는 개발 환경에서는 `HOST=0.0.0.0`을 지정한다. 비밀 값은 서버의 `~/.config/baseball-live-kr/<service 이름>.env`에 두면 재배포해도 유지된다.
+
+이 구조로 바꾸려면 `install-backend-release-updater`와 nginx 설정 배포를 한 번씩 다시 실행해야 한다. 다시 실행하기 전에도 새 release의 DB 위치는 바뀌지만, 되돌리기, `127.0.0.1` 제한, 요청 횟수 제한은 적용되지 않는다.
 
 원격 서버 사전 요구사항:
 
@@ -302,6 +315,7 @@ PORT=17361 \
 
 ```text
 ~/.local/bin/baseball-live-kr-backend-release-update
+~/.local/bin/baseball-live-kr-backend-install-release
 ~/.config/baseball-live-kr/backend-release.env
 ~/.config/systemd/user/baseball-live-kr-backend.service
 ~/.config/systemd/user/baseball-live-kr-backend-release-update.service
