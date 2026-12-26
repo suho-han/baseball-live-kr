@@ -52,9 +52,8 @@ struct PlayLogSection: View {
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(KboTheme.primaryText)
 
-                let runs = section.plays.filter(\.isScoring).count
-                if runs > 0 {
-                    Text("득점 \(runs)")
+                if let scoringText = Self.scoringText(for: section, in: game) {
+                    Text(scoringText)
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(KboColorToken.warning)
                 }
@@ -223,6 +222,18 @@ struct PlayLogSection: View {
         let half = inning.half == .top ? "초" : "말"
         let team = inning.half == .top ? game.awayTeam.name : game.homeTeam.name
         return "\(inning.number)회\(half) \(team) 공격"
+    }
+
+    /// "득점 4" from the linescore. One play can score several runners, so plays are never counted as runs;
+    /// without a linescore total the badge has no number.
+    static func scoringText(for section: PlaySection, in game: Game) -> String? {
+        if let inning = section.inning,
+           let score = game.boxScore?.linescore.first(where: { $0.inning == inning.number }),
+           let runs = inning.half == .top ? score.away : score.home,
+           runs > 0 {
+            return "득점 \(runs)"
+        }
+        return section.plays.contains(where: \.isScoring) ? "득점" : nil
     }
 
     private func battingTeam(in section: PlaySection) -> Team? {

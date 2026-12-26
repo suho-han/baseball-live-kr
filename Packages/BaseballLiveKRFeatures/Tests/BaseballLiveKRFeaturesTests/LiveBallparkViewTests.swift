@@ -387,6 +387,22 @@ struct LiveBallparkViewTests {
         #expect(PlayLogSection.sectionKey(top, index: 0) != PlayLogSection.sectionKey(bottom, index: 1))
     }
 
+    @Test func playLogBadgeShowsLinescoreRunsNotScoringPlays() {
+        let linescore = [InningScore(inning: 4, away: 4, home: 0), InningScore(inning: 5, away: nil, home: nil)]
+        let game = makeGame(linescore: linescore)
+        func section(_ number: Int, _ half: InningHalf, isScoring: Bool) -> PlaySection {
+            let inning = InningState(number: number, half: half)
+            return PlaySection(inning: inning, plays: [
+                Play(id: "p", kind: .atBat, inning: inning, batter: "데이비슨", result: "좌익수 뒤 홈런", isScoring: isScoring)
+            ])
+        }
+
+        #expect(PlayLogSection.scoringText(for: section(4, .top, isScoring: true), in: game) == "득점 4")
+        #expect(PlayLogSection.scoringText(for: section(4, .bottom, isScoring: false), in: game) == nil)
+        #expect(PlayLogSection.scoringText(for: section(5, .top, isScoring: true), in: game) == "득점")
+        #expect(PlayLogSection.scoringText(for: section(5, .top, isScoring: false), in: game) == nil)
+    }
+
     @Test func originNoteAppearsOnlyForRuleMadeText() {
         #expect(AnalysisOriginNote.text(for: nil) == nil)
         #expect(AnalysisOriginNote.text(for: TeamAnalysis(keyPoints: ["득점권"])) == nil)
@@ -492,7 +508,14 @@ struct LiveBallparkViewTests {
         half: InningHalf = .top,
         venue: String = "수원",
         playLog: PlayLog? = nil,
-        analysis: TeamAnalysis? = TeamAnalysis(keyPoints: ["1사 1,3루", "한 점 차 접전", "KT 불펜 대기"])
+        analysis: TeamAnalysis? = TeamAnalysis(keyPoints: ["1사 1,3루", "한 점 차 접전", "KT 불펜 대기"]),
+        linescore: [InningScore] = [
+            InningScore(inning: 1, away: 0, home: 0),
+            InningScore(inning: 2, away: 1, home: 0),
+            InningScore(inning: 3, away: 0, home: 1),
+            InningScore(inning: 4, away: 1, home: 0),
+            InningScore(inning: 5, away: nil, home: nil)
+        ]
     ) -> Game {
         Game(
             id: "20260614NCKT0",
@@ -516,13 +539,7 @@ struct LiveBallparkViewTests {
             boxScore: BoxScore(
                 away: TeamBoxScore(runs: 2, hits: 6, errors: 0, walks: 2),
                 home: TeamBoxScore(runs: 1, hits: 4, errors: 1, walks: 1),
-                linescore: [
-                    InningScore(inning: 1, away: 0, home: 0),
-                    InningScore(inning: 2, away: 1, home: 0),
-                    InningScore(inning: 3, away: 0, home: 1),
-                    InningScore(inning: 4, away: 1, home: 0),
-                    InningScore(inning: 5, away: nil, home: nil)
-                ]
+                linescore: linescore
             ),
             analysis: analysis,
             sourceMeta: SourceMeta(rawStatusCode: "1", rawTopBottomCode: "T", fetchedAt: "2026-06-14T17:42:00.000+09:00")
