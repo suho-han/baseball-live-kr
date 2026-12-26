@@ -1,19 +1,22 @@
 import type { FastifyInstance } from 'fastify'
 
 import { canExposeDebugSource } from '../config/runtimeConfig.js'
+import { attachBallparkWeather } from '../services/ballparkWeather.js'
 import { getPlayerSeasonRecord, searchPlayers } from '../repositories/playerRecordRepository.js'
 import { getGameById, getTeamStandings, getTodayGames, getTodayGamesRaw } from '../services/gameService.js'
 
 export function registerGamesRoutes(server: FastifyInstance) {
   const todayGamesHandler = async (request: { query: unknown }) => {
     const query = request.query as { date?: string }
-    return getTodayGames(query.date)
+    const result = await getTodayGames(query.date)
+    return { ...result, games: attachBallparkWeather(result.games) }
   }
 
   const gameDetailHandler = async (request: { params: unknown, query: unknown }) => {
     const params = request.params as { gameId: string }
     const query = request.query as { date?: string }
-    return getGameById(params.gameId, query.date)
+    const result = await getGameById(params.gameId, query.date)
+    return { ...result, game: result.game && attachBallparkWeather([result.game])[0] }
   }
 
   server.get('/games/today', todayGamesHandler)

@@ -24,7 +24,7 @@ struct BaseballLiveKRHomeRootView: View {
     private let launchAtLoginStatusText: String
     private let launchAtLoginDetailText: String
     private let onRefreshLaunchAtLogin: () -> Void
-    @State private var isShowingSettings = false
+    @State private var presentedSettingsTab: AppSettingsTab?
 
     init(
         viewModel: TodayGamesViewModel? = nil,
@@ -60,7 +60,10 @@ struct BaseballLiveKRHomeRootView: View {
         TodayGamesView(
             viewModel: viewModel,
             onOpenSettings: {
-                isShowingSettings = true
+                presentedSettingsTab = .team
+            },
+            onSelectTeam: {
+                presentedSettingsTab = .team
             },
             liveActivityState: { game in
                 if activeGameID == game.id {
@@ -97,7 +100,7 @@ struct BaseballLiveKRHomeRootView: View {
                 }
                 .frame(minWidth: 760, minHeight: 680)
             }
-            .sheet(isPresented: $isShowingSettings) {
+            .sheet(item: $presentedSettingsTab) { tab in
                 NavigationStack {
                     AppSettingsView(
                         viewModel: viewModel,
@@ -109,7 +112,9 @@ struct BaseballLiveKRHomeRootView: View {
                         launchAtLoginStatusText: launchAtLoginStatusText,
                         launchAtLoginDetailText: launchAtLoginDetailText,
                         onRefreshLaunchAtLogin: onRefreshLaunchAtLogin,
-                        onApplyBackendSettings: applyBackendSettings
+                        onApplyBackendSettings: applyBackendSettings,
+                        initialTab: tab,
+                        usesInlineTabBar: true
                     )
                     .navigationTitle("설정")
 #if os(iOS)
@@ -118,12 +123,14 @@ struct BaseballLiveKRHomeRootView: View {
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("닫기") {
-                                isShowingSettings = false
+                                presentedSettingsTab = nil
                             }
                         }
                     }
                 }
-                .frame(minWidth: 420, minHeight: 320)
+#if os(macOS)
+                .frame(minWidth: 560, minHeight: 600)
+#endif
                 .preferredColorScheme(appearanceMode.preferredColorScheme)
             }
     }

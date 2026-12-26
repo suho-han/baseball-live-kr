@@ -1,7 +1,11 @@
+import type { PlayLog } from './playLog.js'
+
 export interface NormalizedGame {
   gameId: string
   date: string
   venue: string | null
+  /** Added when a response is sent, never stored in a snapshot. Null in a dome or when it is unknown. */
+  weather?: GameWeather | null
   startTime: string | null
   broadcastChannels: string[]
   homepageLinks: {
@@ -43,6 +47,10 @@ export interface NormalizedGame {
     second: boolean
     third: boolean
   } | null
+  /** Live games only. */
+  runners?: BaseRunners | null
+  /** Team in the field. Live games only. */
+  defense?: Defense | null
   current: {
     batter: string | null
     pitcher: string | null
@@ -52,6 +60,8 @@ export interface NormalizedGame {
     home: ProbablePitcherSummary
   }
   recentPlay: string | null
+  /** Absent when no play source was read, e.g. before or after a game. */
+  playLog?: PlayLog | null
   teamRecords: {
     away: TeamRecordSummary | null
     home: TeamRecordSummary | null
@@ -108,4 +118,49 @@ export interface TeamBoxScore {
   hits: number | null
   errors: number | null
   walks: number | null
+}
+
+/** Keys match `BattedBallZone`. Null when the position's holder is not certain. */
+export interface Defense {
+  /** Team in the field; matches `awayTeam.id` or `homeTeam.id`. */
+  teamId: string
+  pitcher: string | null
+  catcher: string | null
+  first: string | null
+  second: string | null
+  third: string | null
+  short: string | null
+  left: string | null
+  center: string | null
+  right: string | null
+}
+
+export interface BaseRunner {
+  battingOrder: number
+  /** Null unless the live text proves who holds this batting-order slot now. */
+  name: string | null
+}
+
+export interface BaseRunners {
+  first: BaseRunner | null
+  second: BaseRunner | null
+  third: BaseRunner | null
+}
+
+export type WeatherCondition = 'clear' | 'partlyCloudy' | 'cloudy' | 'rain' | 'snow'
+
+export type Daylight = 'day' | 'sunset' | 'night'
+
+export interface GameWeather {
+  /** Ballpark key shared with the ballpark drawings. */
+  ballpark: string
+  condition: WeatherCondition
+  daylight: Daylight
+  /** Time the condition is valid for, ISO 8601 in UTC. */
+  observedAt: string
+  /** The licence requires this credit, with its link, wherever the weather is shown. */
+  attribution: {
+    text: string
+    url: string
+  }
 }

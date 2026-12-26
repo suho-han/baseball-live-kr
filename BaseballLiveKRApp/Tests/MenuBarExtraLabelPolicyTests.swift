@@ -10,16 +10,16 @@ final class MenuBarExtraLabelPolicyTests: XCTestCase {
         XCTAssertNotEqual(BaseballLiveKRmacOSApp.menuBarItemSystemImage, BaseballLiveKRmacOSApp.menuBarItemTitle)
     }
 
-    func testStatusItemControllerUsesStaticMenuBarPresentationConstants() throws {
+    func testStatusItemControllerShowsScoreNextToStableIcon() throws {
         let appSource = try String(contentsOfFile: macOSAppSourcePath, encoding: .utf8)
         let controllerSource = try String(contentsOfFile: menuBarStatusItemControllerSourcePath, encoding: .utf8)
 
         XCTAssertTrue(appSource.contains("static let menuBarItemSystemImage = \"baseball.fill\""))
-        XCTAssertTrue(controllerSource.contains("NSStatusItem.squareLength"))
+        XCTAssertTrue(controllerSource.contains("NSStatusItem.variableLength"))
         XCTAssertTrue(controllerSource.contains("BaseballLiveKRmacOSApp.menuBarItemSystemImage"))
         XCTAssertTrue(controllerSource.contains("BaseballLiveKRmacOSApp.menuBarItemTitle"))
         XCTAssertFalse(appSource.contains("Label(menuBarTitle, systemImage:"))
-        XCTAssertFalse(controllerSource.contains("GameProjectionFormatter.scoreLine"))
+        XCTAssertTrue(controllerSource.contains("GameProjectionFormatter.menuBarScoreText"))
     }
 
     private var macOSAppSourcePath: String {

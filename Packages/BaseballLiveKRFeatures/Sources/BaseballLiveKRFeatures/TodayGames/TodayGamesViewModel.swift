@@ -48,14 +48,14 @@ public final class TodayGamesViewModel: ObservableObject {
     private let saveSelectedTeamID: @Sendable (String?) -> Void
     private var pollingTask: Task<Void, Never>?
     private var pollingDate: String?
-    private var hasAppliedInitialFilter = false
-    private var hasUserSelectedFilter = false
+    private var needsStandingsReload = false
+    private var usesFallbackStandings = false
     private var derivedState = DerivedState.empty
 
     public convenience init(
         client: GameFeedClient,
         title: String = "오늘 경기",
-        filter: GameListFilter = .live,
+        filter: GameListFilter = .all,
         selectedTeamID: String? = nil,
         now: @escaping @Sendable () -> Date = Date.init
     ) {
@@ -78,7 +78,7 @@ public final class TodayGamesViewModel: ObservableObject {
     init(
         client: GameFeedClient,
         title: String = "오늘 경기",
-        filter: GameListFilter = .live,
+        filter: GameListFilter = .all,
         selectedTeamID: String? = nil,
         loadSelectedTeamID: @escaping @Sendable () -> String?,
         saveSelectedTeamID: @escaping @Sendable (String?) -> Void,
@@ -108,9 +108,11 @@ public final class TodayGamesViewModel: ObservableObject {
     }
     @MainActor
     private struct DerivedState {
+        let todaysGames: [Game]
         let visibleGames: [Game]
         let allTeams: [KboTeamOption]
         let favoriteGame: Game?
+        let spotlightGame: Game?
         let leagueGames: [Game]
         let dashboardSummary: TodayDashboardSummary
 
@@ -130,7 +132,8 @@ public final class TodayGamesViewModel: ObservableObject {
             responseDate: String?
         ) {
             let activeDate = requestDate ?? responseDate ?? ""
-            let visibleGames = TodayGames(date: requestDate ?? "", games: games).orderedGames(
+            let todaysGames = TodayGames(date: activeDate, games: games).gamesOnDate
+            let visibleGames = TodayGames(date: activeDate, games: todaysGames).orderedGames(
                 filter: filter,
                 preferredTeamID: selectedTeamID
             )
@@ -138,7 +141,7 @@ public final class TodayGamesViewModel: ObservableObject {
                 filter: filter,
                 preferredTeamID: selectedTeamID
             )
-            let allOrderedGames = TodayGames(date: activeDate, games: games).orderedGames(
+            let allOrderedGames = TodayGames(date: activeDate, games: todaysGames).orderedGames(
                 filter: .all,
                 preferredTeamID: selectedTeamID
             )
@@ -150,11 +153,11 @@ public final class TodayGamesViewModel: ObservableObject {
                 allOrderedGames.first(where: { $0.involves(teamID: teamID) })
             }
 
-            let liveGames = games.filter { $0.status == .live }.count
-            let scheduledGames = games.filter { $0.status == .scheduled || $0.status == .delayed }.count
-            let finalGames = games.filter { $0.status == .final || $0.status == .cancelled }.count
+            let liveGames = todaysGames.filter { $0.status == .live }.count
+            let scheduledGames = todaysGames.filter { $0.status == .scheduled || $0.status == .delayed }.count
+            let finalGames = todaysGames.filter { $0.status == .final || $0.status == .cancelled }.count
             let countsText = TodayGamesViewModel.countsText(
-                totalGames: games.count,
+                totalGames: todaysGames.count,
                 liveGames: liveGames,
                 scheduledGames: scheduledGames,
                 finalGames: finalGames
@@ -176,12 +179,14 @@ public final class TodayGamesViewModel: ObservableObject {
                 detail = countsText
             }
 
+            self.todaysGames = todaysGames
             self.visibleGames = visibleGames
             self.allTeams = allTeams
             self.favoriteGame = favoriteGame
+            self.spotlightGame = allOrderedGames.first
             self.leagueGames = leagueGames
             self.dashboardSummary = TodayDashboardSummary(
-                totalGames: games.count,
+                totalGames: todaysGames.count,
                 liveGames: liveGames,
                 scheduledGames: scheduledGames,
                 finalGames: finalGames,
@@ -189,6 +194,11 @@ public final class TodayGamesViewModel: ObservableObject {
                 detail: detail
             )
         }
+    }
+
+    /// Games of the active date. `games` and `leagueGames` hold the whole month.
+    public var todaysGames: [Game] {
+        derivedState.todaysGames
     }
 
     public var visibleGames: [Game] {
@@ -210,6 +220,64 @@ public final class TodayGamesViewModel: ObservableObject {
 
     public var favoriteGame: Game? {
         derivedState.favoriteGame
+    }
+
+    /// First game of the day regardless of the list filter; nil only when there are no games.
+    public var spotlightGame: Game? {
+        derivedState.spotlightGame
+    }
+
+    /// Season record of the selected team, taken from the standings when it has no game today.
+    public var selectedTeamRecord: TeamRecordSummary? {
+        guard let selectedTeamID else { return nil }
+
+        for game in todaysGames {
+            if game.awayTeam.id == selectedTeamID, let record = game.teamRecords?.away {
+                return record
+            }
+
+            if game.homeTeam.id == selectedTeamID, let record = game.teamRecords?.home {
+                return record
+            }
+        }
+
+        return standings.first(where: { $0.team.id == selectedTeamID }).map { standing in
+            TeamRecordSummary(
+                wins: standing.wins,
+                losses: standing.losses,
+                draws: standing.draws,
+                rank: standing.rank,
+                streak: standing.streak
+            )
+        }
+    }
+
+    /// Year of the season the standings belong to. Early in the year the last full season is still listed.
+    public var standingsSeason: Int? {
+        guard standings.isEmpty == false,
+              activeDateString.count == 8,
+              let year = Int(activeDateString.prefix(4)),
+              let month = Int(activeDateString.dropFirst(4).prefix(2)) else {
+            return nil
+        }
+
+        let playedGames = standings.map { $0.wins + $0.losses + $0.draws }.max() ?? 0
+        return month <= 3 && playedGames >= 100 ? year - 1 : year
+    }
+
+    /// Mid-November to the end of February, when no KBO games are scheduled.
+    public var isOffSeason: Bool {
+        guard activeDateString.count == 8,
+              let monthDay = Int(activeDateString.suffix(4)) else {
+            return false
+        }
+
+        return monthDay >= 1115 || monthDay < 301
+    }
+
+    /// Game whose score is shown next to the menu bar icon.
+    public var menuBarGame: Game? {
+        favoriteGame ?? todaysGames.first(where: { $0.status == .live })
     }
 
     public var leagueGames: [Game] {
@@ -241,7 +309,6 @@ public final class TodayGamesViewModel: ObservableObject {
     }
 
     public func setFilter(_ filter: GameListFilter) {
-        hasUserSelectedFilter = true
         self.filter = filter
     }
 
@@ -261,7 +328,7 @@ public final class TodayGamesViewModel: ObservableObject {
         }
         let effectiveRequestDate = requestDate
 
-        if games.isEmpty {
+        if games.isEmpty, state != .loaded {
             state = .loading
         }
         if standings.isEmpty {
@@ -271,10 +338,10 @@ public final class TodayGamesViewModel: ObservableObject {
         do {
             let response = try await client.fetchTodayGames(date: effectiveRequestDate)
             applyTodayGames(response, timestamp: now())
-            applyInitialFilterIfNeeded()
             restartPollingIfNeeded(date: effectiveRequestDate)
         } catch {
             state = .failed(message: Self.message(for: error))
+            restartPollingIfNeeded(date: effectiveRequestDate, delaysFirstFetch: true)
         }
 
         await loadStandings(date: effectiveRequestDate)
@@ -296,7 +363,6 @@ public final class TodayGamesViewModel: ObservableObject {
         lastUpdatedAt = nil
         responseDate = nil
         updateDerivedState()
-        hasAppliedInitialFilter = false
         await load(date: requestDate)
     }
 
@@ -320,7 +386,7 @@ public final class TodayGamesViewModel: ObservableObject {
     }
     private static func message(for error: Error) -> String {
         if error is URLError {
-            return "백엔드 서버에 연결할 수 없습니다. 설정에서 Backend URL을 확인해 주세요."
+            return "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."
         }
 
         if let localizedError = error as? LocalizedError,
@@ -390,12 +456,23 @@ public final class TodayGamesViewModel: ObservableObject {
             let response = try await client.fetchTeamStandings(date: date)
             standings = response.standings
             standingsState = .loaded
+            needsStandingsReload = false
+            usesFallbackStandings = false
         } catch {
+            needsStandingsReload = true
+
+            // Records from the games lack the win rate, games back and last ten, so keep a full table once loaded.
+            if standings.isEmpty == false, usesFallbackStandings == false {
+                standingsState = .loaded
+                return
+            }
+
             let fallbackStandings = standingsFromGameRecords()
             if fallbackStandings.isEmpty {
                 standingsState = .failed(message: Self.message(for: error))
             } else {
                 standings = fallbackStandings
+                usesFallbackStandings = true
                 standingsState = .loaded
             }
         }
@@ -436,55 +513,63 @@ public final class TodayGamesViewModel: ObservableObject {
         )
     }
 
-    private func applyInitialFilterIfNeeded() {
-        guard hasAppliedInitialFilter == false,
-              hasUserSelectedFilter == false,
-              filter == .live else {
-            return
-        }
-
-        hasAppliedInitialFilter = true
-        let hasLiveGame = games.contains { GameListFilter.live.matches($0.status) }
-        filter = hasLiveGame ? .live : .scheduled
-    }
-
     private func applyTodayGames(_ todayGames: TodayGames, timestamp: @autoclosure () -> Date) {
         let isUnchangedPayload = games == todayGames.games && responseDate == todayGames.date
+        lastUpdatedAt = timestamp()
         if isUnchangedPayload {
             state = .loaded
             return
         }
 
-        games = todayGames.games
+        // Observers of `games` read the active date, so it changes first.
         responseDate = todayGames.date
-        lastUpdatedAt = timestamp()
+        games = todayGames.games
         updateDerivedState()
         state = .loaded
     }
 
-    private func restartPollingIfNeeded(date: String?) {
+    private func restartPollingIfNeeded(date: String?, delaysFirstFetch: Bool = false) {
         guard pollingDate != date || pollingTask == nil else { return }
 
         pollingTask?.cancel()
         pollingDate = date
         pollingTask = Task { [weak self, client, now] in
-            do {
-                for try await update in client.streamTodayGames(date: date) {
-                    guard let self else { return }
-                    guard Task.isCancelled == false else { break }
+            var waitsBeforeFetching = delaysFirstFetch
 
-                    self.applyTodayGames(update, timestamp: now())
+            // A failed request ends the stream, so reopen it until the task is cancelled.
+            while Task.isCancelled == false {
+                if waitsBeforeFetching {
+                    do {
+                        try await Task.sleep(for: client.pollingInterval)
+                    } catch {
+                        return
+                    }
                 }
-            } catch {
-                guard let self else { return }
-                guard Task.isCancelled == false else { return }
-                self.state = .failed(message: Self.message(for: error))
+                waitsBeforeFetching = true
+
+                do {
+                    for try await update in client.streamTodayGames(date: date) {
+                        guard let self else { return }
+                        guard Task.isCancelled == false else { return }
+
+                        await self.applyPolledGames(update, date: date, timestamp: now())
+                    }
+                } catch {
+                    guard let self else { return }
+                    guard Task.isCancelled == false else { return }
+                    self.state = .failed(message: Self.message(for: error))
+                }
             }
+        }
+    }
 
-            guard let self else { return }
-            guard Task.isCancelled == false else { return }
+    private func applyPolledGames(_ todayGames: TodayGames, date: String?, timestamp: Date) async {
+        let isRecovering = errorMessage != nil
 
-            self.pollingTask = nil
+        applyTodayGames(todayGames, timestamp: timestamp)
+
+        if isRecovering, needsStandingsReload {
+            await loadStandings(date: date)
         }
     }
 }

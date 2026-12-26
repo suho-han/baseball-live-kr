@@ -35,7 +35,8 @@ public enum WidgetGameSnapshotMapper {
         todayGames: TodayGames,
         favoriteTeamID: String?
     ) -> WidgetGameSnapshot? {
-        let orderedGames = todayGames.orderedGames(filter: .all, preferredTeamID: favoriteTeamID)
+        let orderedGames = TodayGames(date: todayGames.date, games: todayGames.gamesOnDate)
+            .orderedGames(filter: .all, preferredTeamID: favoriteTeamID)
 
         if let favoriteTeamID {
             if let favoriteGame = orderedGames.first(where: { $0.involves(teamID: favoriteTeamID) }) {

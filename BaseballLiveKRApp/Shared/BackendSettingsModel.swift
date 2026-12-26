@@ -81,6 +81,10 @@ final class BackendSettingsModel: ObservableObject {
         Self.presetPolicy.displayOrder
     }
 
+    var selectablePresets: [BackendPreset] {
+        orderedPresets.filter(isPresetSelectable)
+    }
+
     func makeClient() -> GameFeedClient {
         GameFeedClient.live(baseURL: effectiveBaseURL)
     }
@@ -129,7 +133,7 @@ final class BackendSettingsModel: ObservableObject {
 
     func checkHealth() async {
         guard let url = Self.backendURL(baseURL: effectiveBaseURL, path: "ready") else {
-            validationState = .unavailable("백엔드 URL을 만들 수 없습니다.")
+            validationState = .unavailable("서버 주소를 만들 수 없습니다.")
             return
         }
 
@@ -147,7 +151,7 @@ final class BackendSettingsModel: ObservableObject {
                 validationState = .unavailable("서버가 정상 응답을 반환하지 않았습니다.")
             }
         } catch {
-            validationState = .unavailable("백엔드 서버에 연결할 수 없습니다.")
+            validationState = .unavailable("경기 서버에 연결할 수 없습니다. 잠시 뒤 다시 확인해 주세요.")
         }
     }
 

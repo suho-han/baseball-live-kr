@@ -1,0 +1,181 @@
+name: Release
+
+# When main carries a version that has no tag yet, this tests it and then waits
+# for a person to approve the "release" environment before anything is public.
+# Publishing also updates production: installed apps read the latest release's
+# appcast, and the backend server installs the latest release's archive.
+#
+# See context/macos-release-operations.md, section 8.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      needs_release: ${{ steps.version.outputs.needs_release }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Compare the project version with released tags
+        id: version
+        run: |
+          set -euo pipefail
+          version="$(./scripts/check-version.sh)"
+          needs_release=true
+          if git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
+            needs_release=false
+            echo "v${version} is already released. Nothing to do."
+          fi
+          {
+            echo "version=${version}"
+            echo "needs_release=${needs_release}"
+          } >> "$GITHUB_OUTPUT"
+
+      # GitHub creates a missing environment without any protection, which would
+      # publish with no approval. Stop here unless a reviewer is required.
+      - name: Require an approver on the release environment
+        if: steps.version.outputs.needs_release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          reviewers="$(gh api "repos/${GITHUB_REPOSITORY}/environments/release" \
+            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length' || echo 0)"
+          if [[ ! "$reviewers" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Add a required reviewer under Settings > Environments > release, then run this again."
+            exit 1
+          fi
+
+  backend:
+    name: Test and package backend
+    needs: check
+    if: needs.check.outputs.needs_release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend-spike/package-lock.json
+      - name: Test
+        working-directory: backend-spike
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+      - name: Package
+        run: ARCHIVE_PATH="${RUNNER_TEMP}/baseball-live-kr-backend-server.tar.gz" ./scripts/package-backend-server.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: backend
+          path: ${{ runner.temp }}/baseball-live-kr-backend-server.tar.gz
+          if-no-files-found: error
+
+  app:
+    name: Test macOS app
+    needs: check
+    if: needs.check.outputs.needs_release == 'true'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test packages
+        run: |
+          set -euo pipefail
+          for package in BaseballLiveKRCore BaseballLiveKRDesignSystem BaseballLiveKRFeatures; do
+            swift test --package-path "Packages/${package}"
+          done
+      - name: Test app
+        run: |
+          xcodebuild -project BaseballLiveKR.xcodeproj -scheme BaseballLiveKRmacOS \
+            -destination 'platform=macOS' -derivedDataPath .xcode/DerivedData test
+
+  publish:
+    name: Publish v${{ needs.check.outputs.version }}
+    needs: [check, backend, app]
+    runs-on: macos-26
+    # Waits here for approval. The signing key is unreadable until then.
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      SPARKLE_VERSION: 2.10.0
+      SPARKLE_SHA256: c2bf58aa8387266ac179357b1415d6f2635f044da8be41042af32425dae6da0c
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: backend
+          path: .build/transfer
+
+      - name: Install Sparkle signing tool
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/sparkle.tar.xz"
+          curl -fsSL -o "$archive" \
+            "https://github.com/sparkle-project/Sparkle/releases/download/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz"
+          echo "${SPARKLE_SHA256}  ${archive}" | shasum -a 256 -c -
+          mkdir -p .build/sparkle-cli
+          tar -xJf "$archive" -C .build/sparkle-cli
+
+      - name: Build app
+        run: |
+          xcodebuild -project BaseballLiveKR.xcodeproj -scheme BaseballLiveKRmacOS -configuration Release \
+            -destination 'platform=macOS' -derivedDataPath .xcode/DerivedData build
+
+      - name: Package and sign DMG
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SPARKLE_PRIVATE_KEY" ]]; then
+            echo "::error::Add SPARKLE_PRIVATE_KEY to the release environment's secrets."
+            exit 1
+          fi
+          ./scripts/package-macos-dmg.sh
+
+      - name: Verify release files
+        run: |
+          set -euo pipefail
+          node scripts/verify-sparkle-signature.mjs \
+            ".build/transfer/BaseballLiveKR-${VERSION}-macOS.dmg" .build/transfer/appcast.xml
+          ./scripts/verify-release-assets.sh .xcode/DerivedData/Build/Products/Release .build/transfer
+
+      # Every file is attached while the release is a draft, so apps and the
+      # server never see a release with files missing.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v${VERSION}"
+          if [[ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)" == "true" ]]; then
+            gh release delete "$tag" --yes
+          fi
+          cd .build/transfer
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Baseball LIVE KR ${VERSION}" --generate-notes \
+            "BaseballLiveKR-${VERSION}-macOS.dmg" \
+            "BaseballLiveKR-${VERSION}-macOS.dmg.sha256" \
+            appcast.xml \
+            baseball-live-kr-backend-server.tar.gz
+          gh release edit "$tag" --draft=false --latest

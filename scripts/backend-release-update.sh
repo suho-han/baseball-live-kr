@@ -17,13 +17,14 @@ INSTALL_ROOT="${INSTALL_ROOT:-$HOME/baseball-live-kr-backend}"
 SERVICE_NAME="${SERVICE_NAME:-baseball-live-kr-backend}"
 PORT="${PORT:-17361}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:${PORT}/v1/health}"
+INSTALL_RELEASE_COMMAND="${INSTALL_RELEASE_COMMAND:-$HOME/.local/bin/baseball-live-kr-backend-install-release}"
 
 if [[ -z "${GITHUB_REPOSITORY}" ]]; then
   echo "GITHUB_REPOSITORY is required in ${CONFIG_FILE}." >&2
   exit 1
 fi
 
-for command_name in curl jq tar npm node systemctl; do
+for command_name in curl jq "${INSTALL_RELEASE_COMMAND}"; do
   if ! command -v "${command_name}" >/dev/null 2>&1; then
     echo "${command_name} is required on the remote backend server." >&2
     exit 1
@@ -69,48 +70,38 @@ if [[ -d "${current_dir}" && -f "${current_tag_file}" && "$(cat "${current_tag_f
   exit 0
 fi
 
-safe_tag_name="${tag_name//\//_}"
-releases_dir="${INSTALL_ROOT}/releases"
-release_dir="${releases_dir}/${safe_tag_name}"
-release_tmp="${release_dir}.tmp"
+asset_updated_at="$(jq -r --arg name "${RELEASE_ASSET_NAME}" '[.assets[]? | select(.name == $name) | .updated_at] | first // empty' <<<"${release_json}")"
+failed_release_file="${INSTALL_ROOT}/.failed-release"
+release_id="${tag_name} ${asset_updated_at}"
+
+if [[ -f "${failed_release_file}" && "$(cat "${failed_release_file}")" == "${release_id}" ]]; then
+  echo "Backend release ${tag_name} failed before. Waiting for a new release, or remove ${failed_release_file} to retry."
+  exit 0
+fi
+
 download_dir="$(mktemp -d)"
 download_path="${download_dir}/${RELEASE_ASSET_NAME}"
 
 cleanup() {
-  rm -rf "${download_dir}" "${release_tmp}"
+  rm -rf "${download_dir}"
 }
 trap cleanup EXIT
-
-mkdir -p "${releases_dir}"
 
 curl "${github_asset_curl_args[@]}" \
   -o "${download_path}" \
   "${asset_api_url}"
 
-rm -rf "${release_tmp}"
-mkdir -p "${release_tmp}"
-tar -xzf "${download_path}" -C "${release_tmp}"
+export INSTALL_ROOT SERVICE_NAME PORT HEALTH_URL
+install_status=0
+"${INSTALL_RELEASE_COMMAND}" "${download_path}" "${tag_name}" || install_status=$?
 
-cd "${release_tmp}"
-npm ci --omit=dev
-chmod +x run-backend.command
-
-rm -rf "${release_dir}"
-mv "${release_tmp}" "${release_dir}"
-ln -sfn "${release_dir}" "${current_dir}"
-
-systemctl --user daemon-reload
-systemctl --user restart "${SERVICE_NAME}.service"
-
-for _ in {1..30}; do
-  if curl -fsS --max-time 2 "${HEALTH_URL}" >/dev/null; then
+case "${install_status}" in
+  0)
     printf '%s\n' "${tag_name}" > "${current_tag_file}"
-    echo "Deployed backend release ${tag_name}."
-    exit 0
-  fi
-  sleep 1
-done
-
-systemctl --user status "${SERVICE_NAME}.service" --no-pager || true
-journalctl --user -u "${SERVICE_NAME}.service" -n 120 --no-pager || true
-exit 1
+    rm -f "${failed_release_file}"
+    ;;
+  2)
+    printf '%s\n' "${release_id}" > "${failed_release_file}"
+    ;;
+esac
+exit "${install_status}"

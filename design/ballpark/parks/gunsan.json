@@ -1,0 +1,81 @@
+{
+  "key": "gunsan",
+  "name": "군산월명",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        98
+      ],
+      [
+        0,
+        122
+      ],
+      [
+        45,
+        98
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 2.3
+  },
+  "turf": {
+    "type": "artificial",
+    "mowing": "none"
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/월명종합경기장_야구장",
+    "https://en.wikipedia.org/wiki/Wolmyeong_Baseball_Stadium"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 지금 앱 데이터에 나오지 않는 구장이며, 같은 지명을 쓰는 현재 구장과 겹칠 수 있음",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "관중석 규모와 모양, 좌석 색, 담장 색, 전광판, 조명, 주변 풍경은 조사하지 않은 일반형임. 이 구장에서 실제와 맞춘 것은 외야 거리(와 출처가 있는 담장 높이, 잔디 종류)뿐"
+  ],
+  "stands": {
+    "infield": {
+      "lowerDepth": 24.0,
+      "lowerRise": 11.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 12.0,
+      "lowerRise": 4.0,
+      "upperDepth": 0.0,
+      "style": "grass"
+    },
+    "outfieldSections": [
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#3a5f8f",
+    "upper": "#3a5f8f",
+    "outfield": "#3a5f8f",
+    "crowd": 0.8
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "board": {
+    "angle": 0.0,
+    "width": 20.0,
+    "height": 7.0,
+    "setback": 8.0,
+    "base": 16.5
+  },
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  }
+}

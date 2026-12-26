@@ -23,6 +23,7 @@ import {
   cleanupGameServiceTestState,
   mockGameDate,
   mockGameList,
+  mockLiveGameWithoutCache,
   mockScheduleList,
   mockTeamRankDailyPage,
   resetGameServiceTestState,
@@ -92,24 +93,24 @@ describe('gameService cache', () => {
   })
 
   it('returns stale cached games when the source fails inside the stale window', async () => {
-    process.env.KBO_CACHE_TTL_GAME_IDLE_SEC = '0'
+    mockLiveGameWithoutCache()
     process.env.KBO_CACHE_STALE_IF_ERROR_SEC = '600'
     const cached = await getTodayGames(TEST_INPUT_DATE)
 
-    mockGameDate.mockRejectedValue(new Error('source down'))
+    mockGameList.mockRejectedValue(new Error('source down'))
 
     const fallback = await getTodayGames(TEST_INPUT_DATE)
 
     expect(fallback).toEqual(cached)
-    expect(mockGameDate).toHaveBeenCalledTimes(2)
+    expect(mockGameList).toHaveBeenCalledTimes(2)
   })
 
   it('records cache stale and source failure metrics when stale data is returned', async () => {
-    process.env.KBO_CACHE_TTL_GAME_IDLE_SEC = '0'
+    mockLiveGameWithoutCache()
     process.env.KBO_CACHE_STALE_IF_ERROR_SEC = '600'
     const cached = await getTodayGames(TEST_INPUT_DATE)
 
-    mockGameDate.mockRejectedValue(new Error('source down'))
+    mockGameList.mockRejectedValue(new Error('source down'))
 
     const fallback = await getTodayGames(TEST_INPUT_DATE)
     const snapshot = getMetricsSnapshot()

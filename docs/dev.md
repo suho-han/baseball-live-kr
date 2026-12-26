@@ -77,14 +77,29 @@ xcodebuild -scheme BaseballLiveKRiOS -project BaseballLiveKR.xcodeproj -destinat
 macOS 앱 기본 동작:
 
 - `BASEBALL_LIVE_KR_BASE_URL`을 지정하지 않으면 `Production` preset의 경기 데이터를 사용합니다.
-- 현재 내장 `Local`, `Staging` preset의 기본 URL은 `http://127.0.0.1:17361`입니다.
+- 설정 화면에서 선택할 수 있는 preset은 `Production`뿐입니다. `Local`과 `Staging(Beta)`는 계정 기능이 준비되기 전까지 잠겨 있습니다. 선택 가능한 preset이 하나뿐인 동안에는 설정의 `서버` 탭에 preset 목록을 표시하지 않습니다.
+- 내장 `Staging` preset의 기본 URL은 `http://127.0.0.1:17361`입니다. 별도 staging backend를 운영해 preset 잠금을 해제할 때만 의미가 있습니다.
 - 현재 내장 `Production` preset의 기본 URL은 `https://api.baseball-live.kro.kr`입니다.
 - macOS 앱은 로컬 개발 backend 접속을 위해 HTTP loopback ATS 예외를 포함합니다.
 - 앱은 기본적으로 최신 경기 정보용 주소를 호출합니다.
-- iOS/macOS 앱의 설정 화면에서 `Local`, `Staging`, `Production` 데이터 주소를 선택하고 저장할 수 있습니다.
 - `BASEBALL_LIVE_KR_BASE_URL` 환경변수는 `Local` preset 주소에만 사용됩니다.
-- `BASEBALL_LIVE_KR_STAGING_BASE_URL`, `BASEBALL_LIVE_KR_PRODUCTION_BASE_URL`을 지정하면 설정 화면의 Staging/Production preset 초기 URL로 사용합니다.
+- `BASEBALL_LIVE_KR_STAGING_BASE_URL` 환경변수 또는 `defaults write kr.suhohan.baseballlivekr.macos baseball-live-kr.backend-staging-base-url <url>`로 Staging preset URL을 주입할 수 있습니다(별도 staging backend 운영 시). 이 값들은 저장소에 기록하지 않습니다.
+- `BASEBALL_LIVE_KR_PRODUCTION_BASE_URL`을 지정하면 설정 화면의 Production preset 초기 URL로 사용합니다.
 - Production preset은 `https://api.baseball-live.kro.kr`를 기본 URL로 사용합니다.
+- staging을 http 포트로 직접 노출하는 경우 macOS는 ATS 예외로 접속할 수 있지만, iOS는 ATS 기본 정책상 http URL에 접속할 수 없습니다(https staging 또는 iOS ATS 예외 별도 작업 필요).
+
+## BaseballLiveKR-Beta 앱
+
+staging backend 테스트용 macOS 앱 변형입니다. 운영 앱과 번들 ID가 다르므로(`kr.suhohan.baseballlivekr.macos.beta`) 동시에 실행할 수 있고 설정도 따로 저장됩니다.
+
+```bash
+./scripts/baseball-live-kr.sh open-beta
+```
+
+- 창 제목과 메뉴바 항목 이름이 `BaseballLiveKR-Beta`로 표시됩니다(번들 CFBundleDisplayName에서 파생).
+- 자동 업데이트는 꺼져 있습니다(`SUFeedURL`은 베타 앱캐스트 예약 URL, `SUScheduledCheckInterval=0`). 베타 빌드는 수동으로 설치합니다.
+- 베타 앱도 운영 backend(`Production` preset)를 사용합니다. 백엔드는 production 단일로 운영합니다.
+- 나중에 별도 staging backend를 운영하게 되면 아래의 `DEPLOY_ENV=staging` 배포 후 `BASEBALL_LIVE_KR_STAGING_BASE_URL`로 주소를 주입하고, 앱의 `Staging(Beta)` preset 잠금을 해제해 연결합니다.
 
 ## 데이터 서버만 실행
 
@@ -176,7 +191,7 @@ macOS 앱은 Sparkle 2로 자동 업데이트를 제공한다. `project.yml`의 
   - `SUFeedURL`: `https://github.com/suho-han/baseball-live-kr/releases/latest/download/appcast.xml` (latest 릴리즈의 appcast로 리다이렉트되는 안정 URL)
   - `SUPublicEDKey`: EdDSA 공개키
   - `SUScheduledCheckInterval`: 3600 (1시간)
-- EdDSA 사설키는 릴리즈 머신의 macOS keychain에만 존재한다(`generate_keys`가 저장). 저장소에 절대 기록하지 않는다.
+- EdDSA 사설키는 macOS keychain(`generate_keys`가 저장)과 GitHub `release` environment secret에만 둔다. 저장소에 절대 기록하지 않는다.
 
 키 생성(1회, Sparkle CLI 도구 필요):
 
@@ -188,16 +203,9 @@ CLI 도구가 없으면 Sparkle 릴리즈 아카이브(`Sparkle-<version>.tar.xz
 
 DMG 패키징 시 `scripts/package-macos-dmg.sh`가 자동으로 `sign_update`로 DMG를 서명하고 `.build/transfer/appcast.xml`을 생성한다. 버전은 패키징되는 앱의 Info.plist에서 자동으로 읽는다(`VERSION` 환경변수로 강제 지정 가능). `sign_update`를 찾지 못하면 스크립트가 실패한다.
 
-릴리즈에 업로드:
+정식 릴리즈는 GitHub Actions의 `Release` workflow가 승인 후에 공개한다. 버전 규칙과 절차는 `context/macos-release-operations.md` 8절을 따른다. 로컬에서 만든 DMG는 테스트용이다.
 
-```bash
-gh release upload v<version> \
-  .build/transfer/BaseballLiveKR-<version>-macOS.dmg \
-  .build/transfer/BaseballLiveKR-<version>-macOS.dmg.sha256 \
-  .build/transfer/appcast.xml --clobber
-```
-
-`appcast.xml`은 매 릴리즈마다 새로 생성해서 같은 이름으로 올린다. 앱의 `SUFeedURL`이 latest 릴리즈를 가리키므로 별도 호스팅은 필요 없다.
+`appcast.xml`은 릴리즈마다 새로 만들어 같은 이름으로 올라간다. 앱의 `SUFeedURL`이 latest 릴리즈를 가리키므로 별도 호스팅은 필요 없다.
 
 ### Sparkle 업데이트 테스트
 
@@ -232,15 +240,50 @@ PORT=17361 \
 DRY_RUN=1 ./scripts/deploy-remote-backend.sh
 ```
 
+### staging(beta) backend 배포
+
+> 현재는 staging 인스턴스를 운영하지 않습니다(production 단일 운영). 별도 검증 환경이 필요해질 때 사용하는 배포 옵션입니다.
+
+운영 서버와 같은 호스트에 두 번째 systemd user service로 staging(beta) backend를 띄웁니다(nginx/도메인 없이 포트 직접 노출, 베타 테스트용).
+
+```bash
+DEPLOY_ENV=staging ./scripts/baseball-live-kr.sh deploy-backend
+```
+
+- `DEPLOY_ENV`는 `production`(기본값, 생략 시 기존 동작과 동일) 또는 `staging`만 허용합니다.
+- staging 기본값: `SERVICE_NAME=baseball-live-kr-backend-staging`, `PORT=17362`, `REMOTE_DIR`는 운영 기본 경로 뒤에 `-staging` 접미사. `HEALTH_URL`은 PORT에서 파생됩니다.
+- 접속 정보는 git-ignored 로컬 파일 `.connect/backend-deploy-staging.env`에 두고, 저장소에는 실제 값을 기록하지 않습니다(`SSH_TARGET` 필수, 나머지는 선택 재정의). 파일 템플릿이 이미 준비되어 있습니다.
+- `NODE_ENV`는 기본 `production`이며, 환경변수로 재정의하면 systemd 유닛에 그대로 반영됩니다.
+- 명령 구성만 먼저 확인:
+
+```bash
+DRY_RUN=1 DEPLOY_ENV=staging ./scripts/baseball-live-kr.sh deploy-backend
+```
+
+- 배포 후 방화벽에서 해당 포트를 허용해야 외부(베타 앱)에서 접속할 수 있고, 앱 쪽에서는 `BASEBALL_LIVE_KR_STAGING_BASE_URL=http://<staging-host>:<port>`로 주입합니다.
+
 GitHub Release를 기준으로 원격 backend 서버가 자동 배포하게 하려면 release asset workflow와 원격 polling timer를 같이 사용한다.
 
 흐름:
 
-1. GitHub Release를 publish한다.
-2. `.github/workflows/backend-release.yml`이 `baseball-live-kr-backend-server.tar.gz` asset을 release에 업로드한다.
+1. `Release` workflow를 GitHub에서 승인한다.
+2. workflow가 `baseball-live-kr-backend-server.tar.gz`를 포함한 release를 공개한다.
 3. 원격 서버의 `systemd --user` timer가 GitHub latest release를 확인한다.
 4. 새 tag가 있으면 asset을 내려받아 `current` symlink를 바꾸고 `baseball-live-kr-backend.service`를 재시작한다.
-5. `HEALTH_URL` smoke가 통과하면 해당 tag를 배포 완료로 기록한다.
+5. `HEALTH_URL`이 새 버전 번호로 응답하면 해당 tag를 배포 완료로 기록한다.
+6. 응답하지 않으면 이전 release로 되돌리고 `.failed-release`에 기록해 같은 파일을 다시 설치하지 않는다. 다시 시도하려면 이 파일을 지운다.
+
+수동 배포(`deploy-backend`)도 같은 `releases/`, `current`, service 설정을 쓴다. 다음 release가 나오면 updater가 수동 배포를 대체한다.
+
+기록 DB는 release 폴더 밖인 `<설치 폴더>/data/baseball-live-kr.sqlite`에 있다.
+
+- 이 경로에 DB가 없으면 첫 시작 때 가장 최근에 쓴 이전 release의 `.data` DB를 한 번 복사한다. 원본은 그대로 둔다.
+- 새 버전이 처음 시작할 때 `data/backups/`에 백업하고 최근 3개만 남긴다. KBO 원본 응답(`raw_sources`)은 백업과 복사에서 뺀다.
+- 서버에서 script를 직접 실행할 때는 `BASEBALL_LIVE_KR_DB_PATH`를 이 경로로 지정한다.
+
+backend는 기본으로 `127.0.0.1`에서만 연결을 받는다. 다른 기기에서 직접 접속해야 하는 개발 환경에서는 `HOST=0.0.0.0`을 지정한다. 비밀 값은 서버의 `~/.config/baseball-live-kr/<service 이름>.env`에 두면 재배포해도 유지된다.
+
+이 구조로 바꾸려면 `install-backend-release-updater`와 nginx 설정 배포를 한 번씩 다시 실행해야 한다. 다시 실행하기 전에도 새 release의 DB 위치는 바뀌지만, 되돌리기, `127.0.0.1` 제한, 요청 횟수 제한은 적용되지 않는다.
 
 원격 서버 사전 요구사항:
 
@@ -272,6 +315,7 @@ PORT=17361 \
 
 ```text
 ~/.local/bin/baseball-live-kr-backend-release-update
+~/.local/bin/baseball-live-kr-backend-install-release
 ~/.config/baseball-live-kr/backend-release.env
 ~/.config/systemd/user/baseball-live-kr-backend.service
 ~/.config/systemd/user/baseball-live-kr-backend-release-update.service

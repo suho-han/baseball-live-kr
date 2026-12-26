@@ -21,6 +21,15 @@ struct ProjectionMapperTests {
         #expect(snapshot.fallbackKind == .none)
     }
 
+    @Test func menuBarScoreAppearsOnlyOnceGameHasScore() throws {
+        let response = try loadFixtureResponse()
+        let scheduled = GameDTOMapper.map(response.games[0])
+        let live = GameDTOMapper.map(response.games[1])
+
+        #expect(GameProjectionFormatter.menuBarScoreText(for: scheduled) == nil)
+        #expect(GameProjectionFormatter.menuBarScoreText(for: live) == GameProjectionFormatter.scoreLine(for: live))
+    }
+
     @Test func mapsFavoriteTeamGameToPersonalizedWidgetSnapshot() throws {
         let response = try loadFixtureResponse()
         let game = GameDTOMapper.map(response.games[1])

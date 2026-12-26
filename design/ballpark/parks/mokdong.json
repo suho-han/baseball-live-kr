@@ -1,0 +1,87 @@
+{
+  "key": "mokdong",
+  "name": "목동(2008~2015)",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        98
+      ],
+      [
+        0,
+        118
+      ],
+      [
+        45,
+        98
+      ]
+    ],
+    "interpolation": "straight",
+    "height": 2.0
+  },
+  "turf": {
+    "type": "artificial",
+    "mowing": "none",
+    "dirtColor": "#9a4a35",
+    "trackColor": "#8a4030"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 10.0,
+      "lowerRise": 3.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -45,
+        "to": 45,
+        "style": "none"
+      }
+    ]
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://www.seoul.co.kr/news/2015/03/07/20150307010008",
+    "https://ko.wikipedia.org/wiki/목동야구장",
+    "https://www.khan.co.kr/article/200803131759115",
+    "https://librewiki.net/wiki/목동_야구장"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 지금 앱 데이터에 나오지 않는 구장이며, 같은 지명을 쓰는 현재 구장과 겹칠 수 있음",
+    "좌우중간은 거의 일직선이라는 기사에 따라 straight로 둠",
+    "관중석 규모와 모양, 좌석 색, 담장 색, 전광판, 조명, 주변 풍경은 조사하지 않은 일반형임. 이 구장에서 실제와 맞춘 것은 외야 거리(와 출처가 있는 담장 높이, 잔디 종류)뿐",
+    "홈은 3루. 짙은 녹색 인조잔디와 붉은 흙(2008년 보도). 외야 담장 뒤 불펜과 17m 그물, 도로 건너 아파트는 넣지 않음"
+  ],
+  "seats": {
+    "lower": "#3a5f8f",
+    "upper": "#3a5f8f",
+    "outfield": "#3a5f8f",
+    "crowd": 0.9
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "board": {
+    "angle": 0.0,
+    "width": 20.0,
+    "height": 7.0,
+    "setback": 8.0,
+    "base": 16.5
+  },
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  },
+  "homeSide": "third"
+}

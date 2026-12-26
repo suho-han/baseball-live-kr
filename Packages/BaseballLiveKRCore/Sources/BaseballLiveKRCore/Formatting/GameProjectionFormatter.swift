@@ -24,6 +24,16 @@ public enum GameProjectionFormatter {
         }
     }
 
+    /// Score shown next to the menu bar icon, or `nil` while there is no score yet.
+    public static func menuBarScoreText(for game: Game) -> String? {
+        switch game.status {
+        case .live, .final:
+            return scoreLine(for: game)
+        case .scheduled, .delayed, .cancelled, .unknown:
+            return nil
+        }
+    }
+
     public static func menuBarSecondaryText(for game: Game) -> String? {
         let inningText = inningText(for: game)
         let outsText = game.status == .live ? outCountText(for: game.count?.outs) : nil
@@ -116,6 +126,94 @@ public enum GameProjectionFormatter {
         case .unknown:
             return nil
         }
+    }
+
+    /// "타율 .312 · 12홈런 · 48타점 · OPS .889"; nil when the line has nothing to show.
+    public static func seasonLine(for season: BatterSeason?) -> String? {
+        guard let season else { return nil }
+        let parts = [
+            season.avg.map { "타율 \(rate($0))" },
+            season.homeRuns.map { "\($0)홈런" },
+            season.rbi.map { "\($0)타점" },
+            season.ops.map { "OPS \(rate($0))" }
+        ].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// "5승 4패 · ERA 3.41 · WHIP 1.18 · 52⅓이닝 · 61K"; nil when the line has nothing to show.
+    public static func seasonLine(for season: PitcherSeason?) -> String? {
+        guard let season else { return nil }
+        var record: String?
+        if let wins = season.wins, let losses = season.losses {
+            record = "\(wins)승 \(losses)패"
+            if let saves = season.saves, saves > 0 { record! += " \(saves)세" }
+            if let holds = season.holds, holds > 0 { record! += " \(holds)홀드" }
+        }
+        let parts = [
+            record,
+            season.era.map { "ERA \(String(format: "%.2f", $0))" },
+            season.whip.map { "WHIP \(String(format: "%.2f", $0))" },
+            season.inningsPitchedOuts.map { "\(inningsText(outs: $0))이닝" },
+            season.strikeouts.map { "\($0)K" }
+        ].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// "K/9 9.6 · BB/9 2.1 · 피OPS .640"; nil when none of the three is known.
+    public static func rateLine(for season: PitcherSeason?) -> String? {
+        guard let season else { return nil }
+        let parts = [
+            season.strikeoutsPerNine.map { "K/9 \(String(format: "%.1f", $0))" },
+            season.walksPerNine.map { "BB/9 \(String(format: "%.1f", $0))" },
+            season.opponentOps.map { "피OPS \(rate($0))" }
+        ].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// "5타석 4타수 2안타 1홈런 · .500". The plate appearances always lead because samples are small.
+    public static func matchupLine(for record: MatchupRecord?) -> String? {
+        guard let record, record.plateAppearances > 0 else { return nil }
+        var parts = ["\(record.plateAppearances)타석 \(record.atBats)타수 \(record.hits)안타"]
+        if record.homeRuns > 0 { parts[0] += " \(record.homeRuns)홈런" }
+        if record.walks > 0 { parts[0] += " \(record.walks)볼넷" }
+        if record.strikeouts > 0 { parts[0] += " \(record.strikeouts)삼진" }
+        if let avg = record.avg { parts.append(rate(avg)) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// "득점권 .345 (시즌 .287)".
+    public static func scoringPositionLine(for note: ScoringPositionNote?) -> String? {
+        guard let note else { return nil }
+        if let seasonAvg = note.seasonAvg {
+            return "득점권 \(rate(note.avg)) (시즌 \(rate(seasonAvg)))"
+        }
+        return "득점권 \(rate(note.avg))"
+    }
+
+    /// 157 outs is "52⅓".
+    public static func inningsText(outs: Int) -> String {
+        let whole = outs / 3
+        switch outs % 3 {
+        case 1: return "\(whole)⅓"
+        case 2: return "\(whole)⅔"
+        default: return "\(whole)"
+        }
+    }
+
+    /// "6.12 기준" when the numbers were collected before the game's day; nil when they are current.
+    public static func staleStatNote(asOf: String?, gameDate: String) -> String? {
+        guard let asOf else { return nil }
+        let digits = asOf.filter(\.isNumber)
+        guard digits.count >= 8 else { return nil }
+        let day = String(digits.prefix(8))
+        guard day < gameDate, let month = Int(day.dropFirst(4).prefix(2)), let date = Int(day.suffix(2)) else { return nil }
+        return "\(month).\(date) 기준"
+    }
+
+    /// Batting rates drop the leading zero: 0.312 is ".312", 1.021 stays "1.021".
+    private static func rate(_ value: Double) -> String {
+        let text = String(format: "%.3f", value)
+        return text.hasPrefix("0") ? String(text.dropFirst()) : text
     }
 
     private static func batterDetail(_ name: String) -> String {

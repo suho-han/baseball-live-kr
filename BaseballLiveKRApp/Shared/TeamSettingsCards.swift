@@ -40,8 +40,9 @@ struct TeamClearSelectionCard: View {
 
                 selectionMark
             }
-            .padding(13)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .background(
                 isSelected
                     ? KboSemanticColorToken.accentBlue.opacity(0.12)
@@ -93,8 +94,9 @@ struct TeamSelectionCard: View {
 
                 selectionMark
             }
-            .padding(13)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .background(cardBackground)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {

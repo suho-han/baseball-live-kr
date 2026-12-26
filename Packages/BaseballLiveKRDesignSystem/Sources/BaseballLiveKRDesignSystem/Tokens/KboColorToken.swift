@@ -37,6 +37,16 @@ public enum KboColorToken {
     public static let warning = statusDelayed
     public static let danger = statusLive
 
+    // Broadcast graphics drawn over the live ballpark artwork. The artwork is always a night
+    // scene, so these stay fixed in both appearances.
+    public static let broadcastBoard = fixed(RGB.hex(0x0B0E13))
+    public static let broadcastTurf = fixed(RGB.hex(0x1F4A22))
+    public static let broadcastRunner = fixed(RGB.hex(0xFFC82E))
+    public static let broadcastLive = fixed(RGB.hex(0xE5352B))
+    public static let broadcastBall = fixed(RGB.hex(0x2FB457))
+    public static let broadcastStrike = fixed(RGB.hex(0xF2B01E))
+    public static let broadcastOut = fixed(RGB.hex(0xE5352B))
+
     private struct RGB {
         let red: Double
         let green: Double

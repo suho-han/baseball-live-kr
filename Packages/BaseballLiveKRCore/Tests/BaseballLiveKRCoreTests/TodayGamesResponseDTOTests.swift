@@ -65,6 +65,51 @@ struct TodayGamesResponseDTOTests {
         #expect(mapped.teamRecords?.home?.rank == 3)
         #expect(mapped.boxScore?.away.runs == 12)
         #expect(mapped.recentPlay == "7회말 한화 공격, 1사 1,2루에서 노시환 타석")
+
+        #expect(mapped.runners == BaseRunners(
+            first: BaseRunner(battingOrder: 3, name: "문현빈"),
+            second: BaseRunner(battingOrder: 2, name: "손아섭")
+        ))
+
+        #expect(mapped.defense?.teamId == mapped.awayTeam.id)
+        #expect(mapped.defense?.pitcher == "김원중")
+        #expect(mapped.defense?.second == nil)
+        #expect(mapped.defense?.right == "윤동희")
+
+        let log = try #require(mapped.playLog)
+        #expect(log.sections.map(\.inning) == [
+            InningState(number: 7, half: .bottom),
+            InningState(number: 7, half: .top)
+        ])
+        #expect(log.sections.map(\.plays.count) == [2, 2])
+        #expect(log.plays.first?.batter == "문현빈")
+        #expect(log.plays.contains { $0.isScoring } == false)
+        #expect(log.plays.last?.detail == "유격수->1루수 송구아웃")
+        #expect(log.plays.map(\.contact) == [Play.Contact.none, .batted, nil, .batted])
+        #expect(log.plays.map(\.battedBall) == [
+            nil,
+            BattedBall(zone: .center, kind: .single),
+            nil,
+            BattedBall(zone: .short, kind: .groundBall)
+        ])
+    }
+
+    @Test func ignoresPlayKindsAddedByNewerBackends() throws {
+        let json = """
+        {"source": "future-source", "plays": [
+          {"id": "a", "kind": "review", "inning": 1, "half": "top", "batter": null,
+           "result": "판독", "detail": null, "runners": [], "isScoring": false},
+          {"id": "b", "kind": "atBat", "inning": 1, "half": "top", "batter": "홍창기",
+           "result": "볼넷", "detail": null, "runners": [], "isScoring": false}
+        ]}
+        """
+        let dto = try JSONDecoder().decode(PlayLogDTO.self, from: Data(json.utf8))
+
+        let plays = try #require(GameDTOMapper.mapPlayLog(dto)?.plays)
+        #expect(plays.map(\.id) == ["b"])
+        // Responses from before batted-ball data still decode.
+        #expect(plays.first?.contact == nil)
+        #expect(plays.first?.battedBall == nil)
     }
 
     @Test func parsesExtendedIsoStartTimeIntoDate() {
@@ -228,6 +273,8 @@ struct TodayGamesResponseDTOTests {
         #expect(mapped.boxScore?.linescore.first?.home == 0)
         #expect(mapped.lineupPreview?.home == ["홍창기"])
         #expect(mapped.analysis?.keyPoints == ["득점권"])
+        #expect(mapped.analysis?.origin == nil)
+        #expect(mapped.analysis?.basis == [])
     }
 
     @Test func decodesLegacyStringProbablePitchersAndStructuredRecordPayload() throws {
@@ -313,5 +360,68 @@ struct TodayGamesResponseDTOTests {
 
         #expect(dto.starterStatus == .missing)
         #expect(mapped.starterStatus == .missing)
+    }
+}
+
+struct TeamAnalysisOriginTests {
+    @Test func decodesOriginAndBasisAndIgnoresUnknownValues() throws {
+        let json = #"{"awaySummary":"원정","homeSummary":null,"keyPoints":[],"origin":"rule","basis":["currentSeason","nextDecade"]}"#
+        let dto = try JSONDecoder().decode(TeamAnalysisDTO.self, from: Data(json.utf8))
+        let mapped = GameDTOMapper.mapAnalysis(dto)
+        #expect(mapped?.origin == .rule)
+        #expect(mapped?.basis == [.currentSeason])
+    }
+
+    @Test func olderResponsesWithoutOriginStillDecode() throws {
+        let json = #"{"awaySummary":"원정","homeSummary":"홈","keyPoints":["득점권"]}"#
+        let dto = try JSONDecoder().decode(TeamAnalysisDTO.self, from: Data(json.utf8))
+        let mapped = GameDTOMapper.mapAnalysis(dto)
+        #expect(mapped?.origin == nil)
+        #expect(mapped?.basis == [])
+
+        let unknown = #"{"awaySummary":"원정","homeSummary":null,"keyPoints":[],"origin":"llm"}"#
+        let unknownDTO = try JSONDecoder().decode(TeamAnalysisDTO.self, from: Data(unknown.utf8))
+        #expect(GameDTOMapper.mapAnalysis(unknownDTO)?.origin == nil)
+    }
+}
+
+struct CurrentPlayerStatTests {
+    @Test func decodesSeasonLinesMatchupAndScoringPosition() throws {
+        let json = #"""
+        {"batter":"노시환","pitcher":"네일","batterId":"67893","pitcherId":"54640",
+         "batterSeason":{"season":2026,"asOf":"20260612","games":60,"atBats":230,"hits":66,"homeRuns":14,"rbi":51,
+                         "avg":0.287,"obp":0.36,"slg":0.511,"ops":0.871,"plateAppearances":262,"scoringPositionAvg":0.345,"pinchHitAvg":null},
+         "pitcherSeason":{"season":2026,"asOf":"20260614","games":14,"wins":7,"losses":3,"saves":0,"holds":0,
+                          "inningsPitchedOuts":157,"strikeouts":88,"era":2.84,"whip":1.09,
+                          "strikeoutsPerNine":9.6,"walksPerNine":2.1,"opponentOps":0.64},
+         "scoringPosition":{"avg":0.345,"seasonAvg":0.287,"comparedToSeason":"higher"},
+         "matchup":{"plateAppearances":5,"atBats":4,"hits":2,"doubles":0,"triples":0,"homeRuns":1,"walks":1,
+                    "hitByPitch":0,"strikeouts":1,"avg":0.5,"sources":[{"source":"kbo","from":"20270401","to":"20270612"}]}}
+        """#
+        let current = try #require(GameDTOMapper.mapCurrentMatchup(JSONDecoder().decode(CurrentMatchupDTO.self, from: Data(json.utf8))))
+        #expect(GameProjectionFormatter.seasonLine(for: current.batterSeason) == "타율 .287 · 14홈런 · 51타점 · OPS .871")
+        #expect(GameProjectionFormatter.seasonLine(for: current.pitcherSeason) == "7승 3패 · ERA 2.84 · WHIP 1.09 · 52⅓이닝 · 88K")
+        #expect(GameProjectionFormatter.rateLine(for: current.pitcherSeason) == "K/9 9.6 · BB/9 2.1 · 피OPS .640")
+        #expect(GameProjectionFormatter.matchupLine(for: current.matchup) == "5타석 4타수 2안타 1홈런 1볼넷 1삼진 · .500")
+        #expect(GameProjectionFormatter.scoringPositionLine(for: current.scoringPosition) == "득점권 .345 (시즌 .287)")
+        #expect(current.scoringPosition?.comparedToSeason == .higher)
+        #expect(GameProjectionFormatter.staleStatNote(asOf: "20260612", gameDate: "20260614") == "6.12 기준")
+        #expect(GameProjectionFormatter.staleStatNote(asOf: "20260614", gameDate: "20260614") == nil)
+    }
+
+    @Test func olderResponsesAndEmptyMatchupsShowNothing() throws {
+        let plain = try JSONDecoder().decode(CurrentMatchupDTO.self, from: Data(#"{"batter":"노시환","pitcher":"네일"}"#.utf8))
+        let current = try #require(GameDTOMapper.mapCurrentMatchup(plain))
+        #expect(current.batterSeason == nil)
+        #expect(GameProjectionFormatter.seasonLine(for: current.batterSeason) == nil)
+        #expect(GameProjectionFormatter.matchupLine(for: current.matchup) == nil)
+
+        let empty = try JSONDecoder().decode(
+            CurrentMatchupDTO.self,
+            from: Data(#"{"batter":"a","pitcher":"b","matchup":{"plateAppearances":0,"atBats":0,"hits":0},"batterSeason":{"season":2026,"asOf":"20260612"}}"#.utf8)
+        )
+        let emptyCurrent = try #require(GameDTOMapper.mapCurrentMatchup(empty))
+        #expect(emptyCurrent.matchup == nil)
+        #expect(GameProjectionFormatter.seasonLine(for: emptyCurrent.batterSeason) == nil)
     }
 }

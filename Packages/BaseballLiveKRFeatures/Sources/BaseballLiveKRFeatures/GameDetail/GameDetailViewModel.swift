@@ -47,8 +47,18 @@ public final class GameDetailViewModel: ObservableObject {
         await load()
     }
 
+    /// The game on screen is from an earlier response because the latest refresh failed.
+    public var isShowingStaleGame: Bool {
+        guard game != nil, case .failed = state else { return false }
+        return true
+    }
+
     public func load() async {
-        if game == nil {
+        await load(showsLoading: true)
+    }
+
+    private func load(showsLoading: Bool) async {
+        if game == nil, showsLoading {
             state = .loading
         }
 
@@ -58,6 +68,8 @@ public final class GameDetailViewModel: ObservableObject {
             lastUpdatedAt = now()
             state = .loaded
         } catch {
+            // Leaving the screen cancels a background refresh; keep the loaded game as is.
+            if Task.isCancelled, game != nil { return }
             state = .failed(message: Self.message(for: error))
         }
     }
@@ -66,9 +78,37 @@ public final class GameDetailViewModel: ObservableObject {
         await load()
     }
 
+    /// Keeps an unfinished game up to date, retrying after failures, until the calling task is cancelled.
+    public func refreshUntilFinished() async {
+        while needsRefresh {
+            do {
+                try await Task.sleep(for: client.pollingInterval)
+            } catch {
+                return
+            }
+
+            // Keep an error message on screen instead of flashing the loading view on every retry.
+            await load(showsLoading: false)
+        }
+    }
+
+    private var needsRefresh: Bool {
+        guard let game else { return state != .loaded }
+        return Self.canStillChange(game.status)
+    }
+
+    private static func canStillChange(_ status: GameStatus) -> Bool {
+        switch status {
+        case .scheduled, .live, .delayed, .unknown:
+            return true
+        case .final, .cancelled:
+            return false
+        }
+    }
+
     private static func message(for error: Error) -> String {
         if error is URLError {
-            return "백엔드 서버에 연결할 수 없습니다. 설정에서 Backend URL을 확인해 주세요."
+            return "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."
         }
 
         if let localizedError = error as? LocalizedError,

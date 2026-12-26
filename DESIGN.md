@@ -29,6 +29,9 @@ Baseball LIVE KR feels like a compact game-day command center: glassy, live, and
 | Status/final | `KboColorToken.statusFinal` | rgb(148, 163, 186) | rgb(148, 163, 186) | Final/neutral status |
 | Status/delayed | `KboColorToken.statusDelayed` | rgb(255, 191, 56) | rgb(255, 191, 56) | Warning/delayed status |
 | Team primary | `TeamColorPalette.*Primary` | team-specific | team-specific | Team badges, accents, and highlights |
+| Broadcast/board | `KboColorToken.broadcastBoard` | rgb(11, 14, 19) | rgb(11, 14, 19) | Score bug, field tags, and linescore on the live ballpark |
+| Broadcast/runner | `KboColorToken.broadcastRunner` | rgb(255, 200, 46) | rgb(255, 200, 46) | Occupied bases, side at bat, current inning |
+| Broadcast/count | `KboColorToken.broadcastBall` / `broadcastStrike` / `broadcastOut` | green / amber / red | same | B-S-O lamps |
 
 ### Rules
 
@@ -106,6 +109,24 @@ All spacing derives from a 4pt base.
 - States: honors reduce-transparency with opaque fallback surfaces.
 - Accessibility: border and tint must remain visible on dark backgrounds.
 - Motion: no intrinsic motion.
+
+### LiveBallparkView
+
+- Structure: rendered night ballpark (2:1) with a score bug top-left, runner rings and player tags placed on the field through `LiveBallparkAnchors`, and the linescore board attached directly underneath. Matchup and recent play follow as ruled tables, not cards.
+- Surfaces: opaque `broadcastBoard` fills with 2-3pt corners and 1pt rules. No glass, gradient fills, or capsules in this panel.
+- Typography: system font, condensed width with tabular digits for scores, innings, and counts.
+- Color: team color only as narrow bars; near-black team colors switch to an off-white mark on the board. Amber marks runners, the side at bat, and the current inning.
+- Count: `B-S` as numbers plus B(3)/S(2)/O(2) lamps in that order.
+- Artwork: generated per park from `design/ballpark/parks/*.json`; the image is chosen by the game venue through `ballparks.json`, with a generic park as fallback. See `design/ballpark/README.md`.
+- Other states: scheduled and final games reuse the same hero and bug (start time and starters, or final score and decisions) with `PregameBoard` or the linescore attached. Supporting detail uses `RuledKeyValueSection`, `RuledListSection`, and `RuledTextSection` instead of cards.
+- Motion: no intrinsic motion.
+
+### Settings
+
+- Structure: `SettingsPage` holds `SettingsSection` cards; each card is a list of `SettingsRow` (title, optional detail, trailing control) split by `SettingsDivider`. The team tab keeps its own card grid.
+- Tabs: order and labels come only from `AppSettingsTab` (team first, server last). Do not repeat labels in the views.
+- Wording: plain Korean for app users. Preset names, URLs, and "backend" stay out of the screen.
+- States: status uses `SettingsStatusText` (icon plus words), and failures explain the next step in the row detail.
 
 ### Team Matchup Gradient
 

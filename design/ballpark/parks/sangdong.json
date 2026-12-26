@@ -1,0 +1,87 @@
+{
+  "key": "sangdong",
+  "name": "김해 상동",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        97
+      ],
+      [
+        0,
+        120
+      ],
+      [
+        45,
+        97
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 2.4
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 14.0,
+      "lowerRise": 6.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 12.0,
+      "lowerRise": 4.0,
+      "upperDepth": 0.0,
+      "style": "grass"
+    },
+    "outfieldSections": [
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Sangdong_Baseball_Stadium",
+    "https://www.osen.co.kr/article/G1109802831",
+    "https://ko.wikipedia.org/wiki/상동야구장"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 2군 경기 데이터가 아직 없어 문자열을 모름",
+    "담장 높이는 출처가 없어 비움",
+    "잔디 종류는 확인하지 못해 비움",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "담장 높이는 출처가 없어 2.4m로 가정하고 그림",
+    "잔디 종류를 몰라 천연 잔디로 가정하고 그림",
+    "관중석 규모와 모양, 좌석 색, 담장 색, 전광판, 조명, 주변 풍경은 조사하지 않은 일반형임. 이 구장에서 실제와 맞춘 것은 외야 거리(와 출처가 있는 담장 높이, 잔디 종류)뿐",
+    "인조잔디(2016년 교체, 위키백과). 실제로는 조명탑이 없음"
+  ],
+  "turf": {
+    "type": "artificial",
+    "mowing": "none"
+  },
+  "seats": {
+    "lower": "#3a5f8f",
+    "upper": "#3a5f8f",
+    "outfield": "#3a5f8f",
+    "crowd": 0.3
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "board": {
+    "angle": 0.0,
+    "width": 20.0,
+    "height": 7.0,
+    "setback": 8.0,
+    "base": 16.5
+  },
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  }
+}

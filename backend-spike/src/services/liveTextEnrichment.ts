@@ -1,27 +1,26 @@
-import { fetchKboLiveTextView } from '../clients/kboClient.js'
-import { parsePreviousAtBatResult } from '../mappers/liveTextMapper.js'
 import type { NormalizedGame } from '../models/normalizedGame.js'
+import { defaultPlaySources, loadPlays } from './playSources.js'
+import type { PlaySource } from './playSources.js'
 
-export async function enrichPreviousAtBatResult(game: NormalizedGame, kboDate: string): Promise<NormalizedGame> {
+export async function enrichPreviousAtBatResult(
+  game: NormalizedGame,
+  kboDate: string,
+  sources: readonly PlaySource[] = defaultPlaySources
+): Promise<NormalizedGame> {
   if (game.date !== kboDate || game.status !== 'live' || game.gameId.trim().length === 0) {
     return game
   }
 
-  try {
-    const html = await fetchKboLiveTextView({
-      gameId: game.gameId,
-      gyear: kboDate.slice(0, 4)
-    })
+  const loaded = await loadPlays(game, kboDate, sources)
+  if (!loaded) {
+    return game
+  }
 
-    return {
-      ...game,
-      recentPlay: parsePreviousAtBatResult(html)
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      return game
-    }
-
-    throw error
+  return {
+    ...game,
+    recentPlay: loaded.recentPlay,
+    ...(loaded.defense ? { defense: loaded.defense } : {}),
+    ...(loaded.runners ? { runners: loaded.runners } : {}),
+    playLog: loaded.plays.length > 0 ? { source: loaded.source, plays: loaded.plays } : null
   }
 }

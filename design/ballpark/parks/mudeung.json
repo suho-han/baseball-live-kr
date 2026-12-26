@@ -1,0 +1,98 @@
+{
+  "key": "mudeung",
+  "name": "광주무등(2006~2013)",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        99
+      ],
+      [
+        -22.5,
+        115
+      ],
+      [
+        0,
+        120
+      ],
+      [
+        22.5,
+        115
+      ],
+      [
+        45,
+        99
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 3.1,
+    "sections": [
+      {
+        "from": -5.3,
+        "to": 5.3,
+        "height": 6.9
+      }
+    ]
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "stripes"
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/광주무등경기장_야구장"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 지금 앱 데이터에 나오지 않는 구장이며, 같은 지명을 쓰는 현재 구장과 겹칠 수 있음",
+    "중앙 6.9m 높은 담장의 구간은 폭 22m가 정중앙에 있다고 보고 계산",
+    "천연 잔디는 2012년부터(그 전은 인조)",
+    "좌우중간 각도 ±22.5도(출처에는 거리만 있음)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "관중석 규모와 모양, 좌석 색, 담장 색, 전광판, 조명, 주변 풍경은 조사하지 않은 일반형임. 이 구장에서 실제와 맞춘 것은 외야 거리(와 출처가 있는 담장 높이, 잔디 종류)뿐"
+  ],
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 14.0,
+      "lowerRise": 6.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#3a5f8f",
+    "upper": "#3a5f8f",
+    "outfield": "#3a5f8f",
+    "crowd": 0.9
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "board": {
+    "angle": 0.0,
+    "width": 20.0,
+    "height": 7.0,
+    "setback": 8.0,
+    "base": 16.5
+  },
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  }
+}

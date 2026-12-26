@@ -27,4 +27,31 @@ final class BackendSettingsModelTests: XCTestCase {
         XCTAssertEqual(settings.effectiveBaseURL, BaseballLiveKREnvironment.productionBaseURL)
         XCTAssertEqual(BackendSettingsModel.resolvedBaseURL(defaults: defaults), BaseballLiveKREnvironment.productionBaseURL)
     }
+
+    func testStagingPresetStaysLockedAndStoredValueCoercesToProduction() {
+        let (defaults, cleanup) = makeIsolatedDefaults("BackendSettingsModelTests.stagingLocked")
+        defer { cleanup() }
+
+        defaults.set("staging", forKey: "baseball-live-kr.backend-preset")
+
+        let settings = BackendSettingsModel(defaults: defaults)
+
+        XCTAssertFalse(settings.isPresetSelectable(.staging))
+        XCTAssertFalse(settings.selectPreset(.staging))
+        XCTAssertEqual(settings.selectedPreset, .production)
+        XCTAssertEqual(settings.effectiveBaseURL, BaseballLiveKREnvironment.productionBaseURL)
+    }
+
+    private func makeIsolatedDefaults(_ name: String) -> (UserDefaults, () -> Void) {
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return (defaults, { defaults.removePersistentDomain(forName: name) })
+    }
+}
+
+@MainActor
+final class AppSettingsTabTests: XCTestCase {
+    func testTeamComesFirstAndServerLast() {
+        XCTAssertEqual(AppSettingsTab.available.map(\.title), ["응원팀", "표시", "메뉴바", "업데이트", "서버"])
+    }
 }

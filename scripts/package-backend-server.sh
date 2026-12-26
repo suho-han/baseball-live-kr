@@ -36,7 +36,13 @@ cat > "${STAGING_DIR}/run-backend.command" <<'SCRIPT'
 #!/usr/bin/env bash
 set -euo pipefail
 
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+
+# Releases are unpacked into <install root>/releases/<name>. Records live outside them.
+INSTALL_ROOT="${DIR}"
+if [[ "$(basename "$(dirname "${DIR}")")" == "releases" ]]; then
+  INSTALL_ROOT="$(cd "${DIR}/../.." && pwd -P)"
+fi
 
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js 22+ is required to run Baseball LIVE KR backend." >&2
@@ -44,8 +50,10 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 export NODE_ENV="${NODE_ENV:-production}"
-export HOST="${HOST:-0.0.0.0}"
+export HOST="${HOST:-127.0.0.1}"
 export PORT="${PORT:-17361}"
+export BASEBALL_LIVE_KR_INSTALL_ROOT="${INSTALL_ROOT}"
+export BASEBALL_LIVE_KR_DB_PATH="${BASEBALL_LIVE_KR_DB_PATH:-${INSTALL_ROOT}/data/baseball-live-kr.sqlite}"
 
 exec node "${DIR}/dist/src/index.js"
 SCRIPT

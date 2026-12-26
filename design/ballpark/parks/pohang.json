@@ -1,0 +1,337 @@
+{
+  "key": "pohang",
+  "name": "포항",
+  "venues": [
+    "포항"
+  ],
+  "fence": {
+    "points": [
+      [
+        -45,
+        99
+      ],
+      [
+        0,
+        122
+      ],
+      [
+        45,
+        99
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 3.0
+  },
+  "turf": {
+    "type": "artificial",
+    "mowing": "none",
+    "dirtColor": "#b98a55",
+    "trackColor": "#7a3f2c",
+    "infield": "cutouts"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 16.0,
+      "lowerRise": 5.0,
+      "upperDepth": 0.0,
+      "style": "grass"
+    },
+    "outfieldSections": [
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "roof": {
+    "type": "open"
+  },
+  "board": {
+    "angle": 0.0,
+    "width": 29.4,
+    "height": 10.0,
+    "setback": 15.0,
+    "base": 10.0,
+    "layout": "lineups",
+    "support": "building",
+    "buildingColor": "#2a2d31",
+    "toppers": [
+      {
+        "type": "clock",
+        "width": 4.2,
+        "height": 1.6
+      }
+    ]
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/포항야구장",
+    "https://en.wikipedia.org/wiki/Pohang_Baseball_Stadium",
+    "https://www.heraldk.com/article/2026042021384751984",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물과 산의 위치",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진·시설공단 자료 열람과 위키백과·기사 수치",
+    "https://www.kyongbuk.co.kr/news/articleView.html?idxno=4014689",
+    "https://ko.wikipedia.org/wiki/대한민국의_야구_경기장_목록"
+  ],
+  "approximate": [
+    "venues의 \"포항\"는 추정(저장소 표본 데이터에서 확인하지 못함)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "외야는 좌석 없이 폴대에서 폴대까지 나무 심은 잔디 둔덕으로 그림(나무와 피크닉존은 넣지 않음)",
+    "삼성 홈 응원석 3루는 대구 구장 관행에 따른 추정. 좌석 색(연한 하늘색)과 담장 색(청색 계열)은 항공 화면 기준",
+    "주변 체육관·수영장·롤러경기장은 상자 형태로 단순화",
+    "전광판은 2026년 5월 교체. 새 크기는 공개 수치를 찾지 못해 폭은 이전 값(29.4m), 높이는 사진 비율(약 2.9:1)로 10m로 둠. 건물형 받침과 상단 시계 상자는 사진 기준",
+    "조명탑 6기(시설공단 자료)는 회색 원기둥. 외야 2기는 좌우중간 담장 밖, 위치와 높이는 추정",
+    "잔디석 뒤 낮은 생울타리와 좌중간 뒤 회색 상자형 건물(클라이밍센터)은 사진 기준, 크기와 거리는 추정. 우측 잔디의 정자는 넣지 않음",
+    "내야는 인조잔디 위에 마운드와 각 루 주변만 흙인 모양(보도 문구에서 추정)",
+    "내야 파울 지역 옆 불펜은 위키백과 목록 기준, 위치와 길이는 추정"
+  ],
+  "homeSide": "third",
+  "foulTerritory": {
+    "atPlate": 17.0,
+    "atPole": 5.0,
+    "bullpens": [
+      {
+        "side": -1,
+        "from": 40,
+        "to": 56,
+        "width": 5
+      },
+      {
+        "side": 1,
+        "from": 40,
+        "to": 56,
+        "width": 5
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#6fa8d6",
+    "upper": "#6fa8d6",
+    "outfield": "#6fa8d6",
+    "crowd": 0.94
+  },
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        26,
+        34
+      ],
+      "halfWidth": 14
+    }
+  ],
+  "lights": "towers",
+  "lightTowers": true,
+  "wall": {
+    "color": "#1c3f77",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#1c3f77"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#1c3f77"
+  },
+  "surroundings": {
+    "cityLights": 0.35,
+    "ridges": [
+      {
+        "distance": 5300,
+        "profile": [
+          [
+            35,
+            60
+          ],
+          [
+            50,
+            150
+          ],
+          [
+            60,
+            215
+          ],
+          [
+            72,
+            120
+          ]
+        ],
+        "color": "#111b30"
+      }
+    ],
+    "buildings": [
+      {
+        "angle": -31,
+        "distance": 275,
+        "width": 110,
+        "depth": 80,
+        "height": 22,
+        "color": "#e3e5e6",
+        "lit": false,
+        "plain": true
+      },
+      {
+        "angle": -52,
+        "distance": 220,
+        "width": 80,
+        "depth": 50,
+        "height": 14,
+        "color": "#c9d6de",
+        "lit": false,
+        "plain": true
+      },
+      {
+        "angle": 7,
+        "distance": 205,
+        "width": 90,
+        "depth": 50,
+        "height": 8,
+        "color": "#b9bdc2",
+        "lit": false,
+        "plain": true
+      },
+      {
+        "angle": 47,
+        "distance": 1350,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 50,
+        "distance": 1420,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 53,
+        "distance": 1380,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 56,
+        "distance": 1460,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 59,
+        "distance": 1400,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 62,
+        "distance": 1470,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      }
+    ]
+  },
+  "towers": [
+    {
+      "x": -78,
+      "y": 2,
+      "height": 50,
+      "poleColor": "#b9bcbf",
+      "poleWidth": 1.8
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "height": 50,
+      "poleColor": "#b9bcbf",
+      "poleWidth": 1.8
+    },
+    {
+      "x": -112,
+      "y": 92,
+      "height": 48,
+      "poleColor": "#b9bcbf",
+      "poleWidth": 1.8
+    },
+    {
+      "x": 112,
+      "y": 92,
+      "height": 48,
+      "poleColor": "#b9bcbf",
+      "poleWidth": 1.8
+    },
+    {
+      "angle": -25,
+      "distance": 150,
+      "height": 46,
+      "poleColor": "#b9bcbf",
+      "poleWidth": 1.8
+    },
+    {
+      "angle": 25,
+      "distance": 150,
+      "height": 46,
+      "poleColor": "#b9bcbf",
+      "poleWidth": 1.8
+    }
+  ],
+  "features": [
+    {
+      "type": "trees",
+      "from": -42,
+      "to": -8,
+      "setback": 21,
+      "count": 22,
+      "height": 3.0,
+      "base": 5.0,
+      "color": "#234a2a",
+      "vary": 0.1
+    },
+    {
+      "type": "trees",
+      "from": 8,
+      "to": 42,
+      "setback": 21,
+      "count": 22,
+      "height": 3.0,
+      "base": 5.0,
+      "color": "#234a2a",
+      "vary": 0.1
+    },
+    {
+      "type": "block",
+      "angle": -8,
+      "setback": 70,
+      "width": 16,
+      "height": 22,
+      "depth": 14,
+      "color": "#8d9197"
+    }
+  ]
+}

@@ -33,6 +33,10 @@ KBO_CACHE_STALE_IF_ERROR_SEC=600
 
 `/games/today`와 `/v1/games/today`는 같은 날짜 요청을 짧게 cache하고, 동일 date에 대한 동시 요청은 하나의 KBO source 요청으로 deduplicate합니다. source 오류가 발생해도 stale window 안의 cache가 있으면 stale 응답을 반환합니다.
 
+한 달 일정 가운데 요청한 날짜의 GameList만 위 TTL로 다시 받습니다. 끝난 날은 6시간, 앞으로의 날은 30분, 일정표는 10분(지난달은 6시간) 동안 cache합니다. 다른 날짜의 요청이 실패하면 이전 값이나 일정표로 채우고 1분 뒤에 다시 시도하며, 결과를 모르는 지난 경기는 `unknown`으로 보냅니다.
+
+`date`는 실제로 있는 날짜이면서 2025년부터 다음 해까지만 받습니다. 잘못된 입력은 `400`(`INVALID_DATE`, `INVALID_REQUEST`)으로 응답합니다. `raw_sources`에는 같은 요청의 응답을 최근 5개만 남깁니다.
+
 DB foundation 환경변수:
 
 ```bash
@@ -42,6 +46,14 @@ BASEBALL_LIVE_KR_DB_ENABLED=1
 ```
 
 기본값은 `backend-spike/.data/baseball-live-kr.sqlite`입니다. KBO source 응답은 `raw_sources` table에 checksum 기준으로 중복 저장을 방지하며 기록됩니다. 테스트 환경에서는 기본 비활성화되며, 임시 실행에서 DB 기록을 끄려면 `BASEBALL_LIVE_KR_DB_DISABLED=1`, 테스트에서 명시적으로 켜려면 `BASEBALL_LIVE_KR_DB_ENABLED=1`을 사용합니다.
+
+구장 날씨 환경변수:
+
+```bash
+BASEBALL_LIVE_KR_WEATHER_DISABLED=1
+```
+
+경기 응답의 `weather`는 Open-Meteo에서 받아 메모리에 저장해 둔 값입니다. 이 값을 `1`로 두면 조회하지 않고 항상 `null`을 반환합니다. 응답 형식과 이용 조건은 `context/ballpark-weather.md`에 있습니다.
 
 ## 검증
 
@@ -155,6 +167,11 @@ DB가 활성화된 일반 실행에서는 `raw_sources` table에도 `kbo-officia
 - 실제 live 검증은 경기 중 `events.ndjson`과 `changes/*.json`을 비교하면 됨
 - `current`, `bases`, `count`, `inning` 변화가 잘 잡히는지 우선 확인
 - `recentPlay`는 KBO source 문장 후보 필드가 있으면 우선 사용하고, 없으면 live 상황 요약 fallback을 생성함
+- `playLog`는 live 경기의 KBO 문자중계 한 번의 응답에서 `recentPlay`와 함께 만들며, 이닝·타석별 최신순 최대 30개임. 추가 KBO 요청 없음
+- `playLog.plays[].battedBall`은 문장에 적힌 타구 방향·종류·홈런 비거리만 담고, 없는 값은 `null`임. `contact: none`은 삼진·볼넷·사구
+- `runners`는 `GetKboGameList`의 베이스별 타순에 같은 문자중계 응답의 이름을 붙인 값이며, 확실하지 않은 이름은 `null`임
+- `defense`는 같은 문자중계 페이지의 박스스코어에서 읽은 수비 팀(`teamId`) 9명이며, 페이지와 경기 목록의 이닝이 다르면 전체가 `null`이고, 대타가 아직 수비에 들어가지 않은 자리 등은 `null`임
+- 문자중계 소스는 `src/services/playSources.ts`의 우선순위 목록으로 관리하고, 현재 승인된 소스는 KBO 하나임
 - API 오류 응답은 `{ "error": { "code": "...", "message": "...", "statusCode": 400 } }` 형태로 표준화함
 
 ## 주의

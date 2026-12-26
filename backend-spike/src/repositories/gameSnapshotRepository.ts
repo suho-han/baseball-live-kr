@@ -37,6 +37,45 @@ const boxScoreTeamSchema = z.object({
   walks: z.number().nullable()
 })
 
+const runnerSchema = z.object({
+  battingOrder: z.number(),
+  name: z.string().nullable()
+}).nullable()
+
+const playLogSchema = z.object({
+  source: z.enum(['kbo-official']),
+  plays: z.array(z.object({
+    id: z.string(),
+    kind: z.enum(['atBat', 'substitution', 'baserunning']),
+    inning: z.number().nullable(),
+    half: z.enum(['top', 'bottom']).nullable(),
+    batter: z.string().nullable(),
+    result: z.string(),
+    detail: z.string().nullable(),
+    runners: z.array(z.object({
+      name: z.string(),
+      fromBase: z.number().nullable(),
+      text: z.string(),
+      scored: z.boolean()
+    })),
+    isScoring: z.boolean(),
+    contact: z.enum(['batted', 'none']).nullable().optional(),
+    battedBall: z.object({
+      zone: z.enum([
+        'left', 'leftCenter', 'center', 'rightCenter', 'right',
+        'pitcher', 'catcher', 'first', 'second', 'short', 'third'
+      ]).nullable(),
+      kind: z.enum([
+        'groundBall', 'flyBall', 'lineDrive', 'infieldHit', 'single', 'double', 'triple', 'homeRun'
+      ]).nullable(),
+      isBunt: z.boolean(),
+      isFoul: z.boolean(),
+      isDoublePlay: z.boolean(),
+      distanceMeters: z.number().nullable()
+    }).nullable().optional()
+  }))
+})
+
 const normalizedGameSchema: z.ZodType<NormalizedGame> = z.object({
   gameId: z.string(),
   date: z.string(),
@@ -76,6 +115,23 @@ const normalizedGameSchema: z.ZodType<NormalizedGame> = z.object({
     second: z.boolean(),
     third: z.boolean()
   }).nullable(),
+  runners: z.object({
+    first: runnerSchema,
+    second: runnerSchema,
+    third: runnerSchema
+  }).nullable().optional(),
+  defense: z.object({
+    teamId: z.string(),
+    pitcher: z.string().nullable(),
+    catcher: z.string().nullable(),
+    first: z.string().nullable(),
+    second: z.string().nullable(),
+    third: z.string().nullable(),
+    short: z.string().nullable(),
+    left: z.string().nullable(),
+    center: z.string().nullable(),
+    right: z.string().nullable()
+  }).nullable().optional(),
   current: z.object({
     batter: z.string().nullable(),
     pitcher: z.string().nullable()
@@ -85,6 +141,7 @@ const normalizedGameSchema: z.ZodType<NormalizedGame> = z.object({
     home: probablePitcherSchema
   }),
   recentPlay: z.string().nullable(),
+  playLog: playLogSchema.nullable().optional(),
   teamRecords: z.object({
     away: teamRecordSchema.nullable(),
     home: teamRecordSchema.nullable()
