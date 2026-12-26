@@ -121,7 +121,7 @@ struct BaseballLiveKRmacOSApp: App {
             controller: menuBarController,
             viewModel: viewModel,
             navigationModel: navigationModel,
-            isEnabled: isMenuBarEnabled,
+            isEnabled: $isMenuBarEnabled,
             fontScale: CGFloat(fontScale),
             appearanceMode: appearanceMode
         )
@@ -183,7 +183,7 @@ private struct MenuBarStatusItemPresenter: View {
     @ObservedObject var controller: MenuBarStatusItemController
     @ObservedObject var viewModel: TodayGamesViewModel
     @ObservedObject var navigationModel: AppNavigationModel
-    let isEnabled: Bool
+    @Binding var isEnabled: Bool
     let fontScale: CGFloat
     let appearanceMode: KboAppearanceMode
     @Environment(\.openWindow) private var openWindow
@@ -206,6 +206,9 @@ private struct MenuBarStatusItemPresenter: View {
             colorScheme: appearanceMode.preferredColorScheme,
             openMainWindow: {
                 openWindow(id: "main-window")
+            },
+            onRemovedByUser: {
+                isEnabled = false
             }
         )
     }

@@ -16,7 +16,11 @@ import BaseballLiveKRFeatures
 #if canImport(AppKit)
 @MainActor
 final class MenuBarStatusItemController: NSObject, ObservableObject {
-    private var statusItem: NSStatusItem?
+    private(set) var statusItem: NSStatusItem?
+    private var visibilityObservation: NSKeyValueObservation?
+    private var onRemovedByUser: (() -> Void)?
+    private var wasEnabled: Bool?
+    private let autosaveName: String
     private var popover: NSPopover?
     private weak var viewModel: TodayGamesViewModel?
     private weak var navigationModel: AppNavigationModel?
@@ -25,13 +29,19 @@ final class MenuBarStatusItemController: NSObject, ObservableObject {
     private var openMainWindow: (() -> Void)?
     private var viewModelObservation: AnyCancellable?
 
+    init(autosaveName: String = BaseballLiveKRmacOSApp.menuBarItemAutosaveName) {
+        self.autosaveName = autosaveName
+        super.init()
+    }
+
     func update(
         isEnabled: Bool,
         viewModel: TodayGamesViewModel,
         navigationModel: AppNavigationModel,
         fontScale: CGFloat,
         colorScheme: ColorScheme?,
-        openMainWindow: @escaping () -> Void
+        openMainWindow: @escaping () -> Void,
+        onRemovedByUser: @escaping () -> Void
     ) {
         if self.viewModel !== viewModel {
             observe(viewModel)
@@ -41,9 +51,12 @@ final class MenuBarStatusItemController: NSObject, ObservableObject {
         self.fontScale = KboFontScale.clamped(fontScale)
         self.colorScheme = colorScheme
         self.openMainWindow = openMainWindow
+        self.onRemovedByUser = onRemovedByUser
+        let isTurningOn = wasEnabled == false && isEnabled
+        wasEnabled = isEnabled
 
         if isEnabled {
-            ensureStatusItem()
+            ensureStatusItem(isTurningOn: isTurningOn)
             updateScore()
             updatePopoverContent()
         } else {
@@ -51,14 +64,29 @@ final class MenuBarStatusItemController: NSObject, ObservableObject {
         }
     }
 
-    private func ensureStatusItem() {
+    private func ensureStatusItem(isTurningOn: Bool) {
         guard statusItem == nil else { return }
 
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.autosaveName = BaseballLiveKRmacOSApp.menuBarItemAutosaveName
+        statusItem.autosaveName = autosaveName
         statusItem.behavior = [.removalAllowed]
         configureButton(statusItem.button)
         self.statusItem = statusItem
+
+        // macOS remembers an icon the user dragged out and hides it again under the same autosave name.
+        if isTurningOn {
+            statusItem.isVisible = true
+        }
+        visibilityObservation = statusItem.observe(\.isVisible, options: [.initial, .new]) { [weak self] _, _ in
+            Task { @MainActor in
+                self?.reportRemovalIfHidden()
+            }
+        }
+    }
+
+    private func reportRemovalIfHidden() {
+        guard let statusItem, statusItem.isVisible == false else { return }
+        onRemovedByUser?()
     }
 
     private func configureButton(_ button: NSStatusBarButton?) {
@@ -137,6 +165,7 @@ final class MenuBarStatusItemController: NSObject, ObservableObject {
     }
 
     private func removeStatusItem() {
+        visibilityObservation = nil
         closePopover()
 
         if let statusItem {
