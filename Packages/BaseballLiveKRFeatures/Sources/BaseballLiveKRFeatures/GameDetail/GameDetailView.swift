@@ -46,6 +46,7 @@ public struct GameDetailView: View {
         }
         .task {
             await viewModel.loadIfNeeded()
+            await viewModel.refreshUntilFinished()
         }
     }
 
@@ -55,6 +56,10 @@ public struct GameDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     topLine(game: game)
+
+                    if viewModel.isShowingStaleGame {
+                        staleNotice
+                    }
 
                     switch game.status {
                     case .scheduled:
@@ -88,6 +93,25 @@ public struct GameDetailView: View {
         ProgressView("경기 상세를 불러오는 중입니다.")
             .tint(KboColorToken.statusScheduled)
     }
+
+    private var staleNotice: some View {
+        Label(staleNoticeText, systemImage: "exclamationmark.triangle.fill")
+            .font(KboTypographyToken.caption)
+            .foregroundStyle(KboColorToken.warning)
+    }
+
+    private var staleNoticeText: String {
+        guard let lastUpdatedAt = viewModel.lastUpdatedAt else { return "갱신 지연" }
+        return "갱신 지연 · 마지막 갱신 \(Self.lastUpdatedFormatter.string(from: lastUpdatedAt))"
+    }
+
+    private static let lastUpdatedFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter
+    }()
 
     private func topLine(game: Game) -> some View {
         HStack(spacing: 10) {

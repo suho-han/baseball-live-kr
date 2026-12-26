@@ -212,6 +212,11 @@ public final class TodayGamesViewModel: ObservableObject {
         derivedState.favoriteGame
     }
 
+    /// Game whose score is shown next to the menu bar icon.
+    public var menuBarGame: Game? {
+        favoriteGame ?? games.first(where: { $0.status == .live })
+    }
+
     public var leagueGames: [Game] {
         derivedState.leagueGames
     }
@@ -275,6 +280,7 @@ public final class TodayGamesViewModel: ObservableObject {
             restartPollingIfNeeded(date: effectiveRequestDate)
         } catch {
             state = .failed(message: Self.message(for: error))
+            restartPollingIfNeeded(date: effectiveRequestDate, delaysFirstFetch: true)
         }
 
         await loadStandings(date: effectiveRequestDate)
@@ -462,29 +468,49 @@ public final class TodayGamesViewModel: ObservableObject {
         state = .loaded
     }
 
-    private func restartPollingIfNeeded(date: String?) {
+    private func restartPollingIfNeeded(date: String?, delaysFirstFetch: Bool = false) {
         guard pollingDate != date || pollingTask == nil else { return }
 
         pollingTask?.cancel()
         pollingDate = date
         pollingTask = Task { [weak self, client, now] in
-            do {
-                for try await update in client.streamTodayGames(date: date) {
-                    guard let self else { return }
-                    guard Task.isCancelled == false else { break }
+            var waitsBeforeFetching = delaysFirstFetch
 
-                    self.applyTodayGames(update, timestamp: now())
+            // A failed request ends the stream, so reopen it until the task is cancelled.
+            while Task.isCancelled == false {
+                if waitsBeforeFetching {
+                    do {
+                        try await Task.sleep(for: client.pollingInterval)
+                    } catch {
+                        return
+                    }
                 }
-            } catch {
-                guard let self else { return }
-                guard Task.isCancelled == false else { return }
-                self.state = .failed(message: Self.message(for: error))
+                waitsBeforeFetching = true
+
+                do {
+                    for try await update in client.streamTodayGames(date: date) {
+                        guard let self else { return }
+                        guard Task.isCancelled == false else { return }
+
+                        await self.applyPolledGames(update, date: date, timestamp: now())
+                    }
+                } catch {
+                    guard let self else { return }
+                    guard Task.isCancelled == false else { return }
+                    self.state = .failed(message: Self.message(for: error))
+                }
             }
+        }
+    }
 
-            guard let self else { return }
-            guard Task.isCancelled == false else { return }
+    private func applyPolledGames(_ todayGames: TodayGames, date: String?, timestamp: Date) async {
+        let isRecovering = errorMessage != nil
 
-            self.pollingTask = nil
+        applyTodayGames(todayGames, timestamp: timestamp)
+        applyInitialFilterIfNeeded()
+
+        if isRecovering, standingsErrorMessage != nil {
+            await loadStandings(date: date)
         }
     }
 }

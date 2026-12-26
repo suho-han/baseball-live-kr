@@ -101,9 +101,8 @@ extension SparkleUpdateModel: SPUUpdaterDelegate {
         // through this callback; those are not update check failures.
         let nsError = error as NSError
         let errorCode = Int32(nsError.code)
-        guard nsError.domain == SUSparkleErrorDomain,
-              errorCode != SUError.noUpdateError.rawValue,
-              errorCode != SUError.installationCanceledError.rawValue else {
+        if nsError.domain == SUSparkleErrorDomain,
+           errorCode == SUError.noUpdateError.rawValue || errorCode == SUError.installationCanceledError.rawValue {
             return
         }
 

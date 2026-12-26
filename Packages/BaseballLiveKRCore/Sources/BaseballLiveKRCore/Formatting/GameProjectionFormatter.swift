@@ -24,6 +24,16 @@ public enum GameProjectionFormatter {
         }
     }
 
+    /// Score shown next to the menu bar icon, or `nil` while there is no score yet.
+    public static func menuBarScoreText(for game: Game) -> String? {
+        switch game.status {
+        case .live, .final:
+            return scoreLine(for: game)
+        case .scheduled, .delayed, .cancelled, .unknown:
+            return nil
+        }
+    }
+
     public static func menuBarSecondaryText(for game: Game) -> String? {
         let inningText = inningText(for: game)
         let outsText = game.status == .live ? outCountText(for: game.count?.outs) : nil

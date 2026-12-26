@@ -456,7 +456,7 @@ struct TodayGamesViewModelTests {
         #expect(viewModel.games == [game])
     }
 
-    @Test func pollingRestartsAfterStreamFailureOnNextLoad() async throws {
+    @Test func pollingRecoversWithoutUserActionAfterStreamFailure() async throws {
         let initialGame = makeGame(id: "live", status: .live, startHour: 17)
         let updatedGame = makeGame(id: "live", status: .final, startHour: 17)
         let repository = ScriptedGameRepository(
@@ -467,19 +467,35 @@ struct TodayGamesViewModelTests {
             fallback: TodayGames(date: "20260612", games: [updatedGame])
         )
         let viewModel = TodayGamesViewModel(
-            client: GameFeedClient(repository: repository, pollingInterval: .milliseconds(50)),
+            client: GameFeedClient(repository: repository, pollingInterval: .milliseconds(20)),
             loadSelectedTeamID: { nil },
             saveSelectedTeamID: { _ in }
         )
 
         await viewModel.load()
-        try await waitUntilState(viewModel, equals: .failed(message: "서버에 연결할 수 없습니다."))
-
-        await viewModel.load()
+        try await waitUntilFetchCount(repository, isAtLeast: 4)
 
         #expect(viewModel.state == .loaded)
         #expect(viewModel.games == [updatedGame])
-        try await waitUntilFetchCount(repository, isAtLeast: 4)
+    }
+
+    @Test func pollingStartsAfterInitialLoadFails() async throws {
+        let game = makeGame(id: "live", status: .live, startHour: 17)
+        let repository = ScriptedGameRepository(
+            responses: [.failure(TestError.offline)],
+            fallback: TodayGames(date: "20260612", games: [game])
+        )
+        let viewModel = TodayGamesViewModel(
+            client: GameFeedClient(repository: repository, pollingInterval: .milliseconds(20)),
+            loadSelectedTeamID: { nil },
+            saveSelectedTeamID: { _ in }
+        )
+
+        await viewModel.load()
+        try await waitUntilFetchCount(repository, isAtLeast: 3)
+
+        #expect(viewModel.state == .loaded)
+        #expect(viewModel.menuBarGame == game)
     }
 
     @Test func loadIfNeededRetriesAfterFailedLoad() async {
