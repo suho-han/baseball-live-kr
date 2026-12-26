@@ -143,11 +143,9 @@ public struct GameDetailView: View {
 
     private func scheduledAnalysisView(game: Game) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            VStack(spacing: 0) {
-                LiveBallparkHero(game: game)
+            BallparkBlock(game: game) {
                 PregameBoard(game: game)
             }
-            .clipShape(RoundedRectangle(cornerRadius: LiveBallparkStyle.blockRadius, style: .continuous))
 
             let hasOutlook = game.analysis?.awaySummary != nil || game.analysis?.homeSummary != nil
             if hasOutlook {
@@ -183,11 +181,9 @@ public struct GameDetailView: View {
 
     private func finalScoreboardView(game: Game) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            VStack(spacing: 0) {
-                LiveBallparkHero(game: game)
+            BallparkBlock(game: game) {
                 LiveLinescoreBoard(game: game)
             }
-            .clipShape(RoundedRectangle(cornerRadius: LiveBallparkStyle.blockRadius, style: .continuous))
 
             HStack(alignment: .top, spacing: 24) {
                 RuledKeyValueSection(title: "투수 기록", rows: pitcherDecisionRows(for: game))
@@ -206,10 +202,7 @@ public struct GameDetailView: View {
     }
 
     private func unavailableView(game: Game) -> some View {
-        VStack(spacing: 0) {
-            LiveBallparkHero(game: game)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: LiveBallparkStyle.blockRadius, style: .continuous))
+        BallparkBlock(game: game) {}
     }
 
     private func gameInfoGrid(game: Game) -> some View {

@@ -19,14 +19,9 @@ struct LiveBallparkView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            VStack(spacing: 0) {
-                LiveBallparkHero(game: game, extras: extras)
+            BallparkBlock(game: game, extras: extras) {
                 LiveLinescoreBoard(game: game)
             }
-            .clipShape(RoundedRectangle(cornerRadius: LiveBallparkStyle.blockRadius, style: .continuous))
-
-            BallparkCreditsLine(game: game)
-                .padding(.top, -12)
 
             HStack(alignment: .top, spacing: 24) {
                 LiveMatchupSection(game: game, extras: extras)
@@ -34,6 +29,26 @@ struct LiveBallparkView: View {
                 LivePlaySection(game: game)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+}
+
+/// The ballpark picture joined to a board, with the source credits right below. Every screen that shows
+/// the picture uses this, so the credits cannot be left out.
+struct BallparkBlock<Board: View>: View {
+    let game: Game
+    var extras: LiveBallparkExtras = .none
+    @ViewBuilder let board: Board
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(spacing: 0) {
+                LiveBallparkHero(game: game, extras: extras)
+                board
+            }
+            .clipShape(RoundedRectangle(cornerRadius: LiveBallparkStyle.blockRadius, style: .continuous))
+
+            BallparkCreditsLine(game: game)
         }
     }
 }

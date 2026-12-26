@@ -79,7 +79,9 @@ struct LiveBallparkViewTests {
             ("live-no-playlog", makeGame(), .none, 840),
             ("scheduled", makeScheduledGame(analysis: nil, lineup: nil), .none, 840),
             ("scheduled-sample", makeScheduledGame(), .none, 840),
+            ("scheduled-credits", makeScheduledGame(venue: "사직", weather: weather(.partlyCloudy, .sunset)), .none, 840),
             ("final", makeFinalGame(), .none, 840),
+            ("final-credits", makeFinalGame(venue: "사직"), .none, 840),
             ("daejeon-night", makeDaejeonGame(weather: weather(.clear, .night)), .none, 840),
             ("daejeon-rain", makeDaejeonGame(weather: weather(.rain, .night)), .none, 840),
             ("daejeon-snow", makeDaejeonGame(weather: weather(.snow, .night)), .none, 840),
@@ -434,12 +436,15 @@ struct LiveBallparkViewTests {
             homeSummary: "키움은 로젠버그의 초반 제구가 관건입니다.",
             keyPoints: ["좌완 선발 맞대결", "한화 최근 5경기 3승", "고척 인조잔디 타구 속도"]
         ),
-        lineup: LineupPreview? = LineupPreview(away: ["이원석", "페라자", "문현빈"], home: ["송성문", "이주형", "최주환"])
+        lineup: LineupPreview? = LineupPreview(away: ["이원석", "페라자", "문현빈"], home: ["송성문", "이주형", "최주환"]),
+        venue: String = "고척",
+        weather: GameWeather? = nil
     ) -> Game {
         Game(
             id: "20260614HHWO0",
             date: "20260614",
-            venue: "고척",
+            venue: venue,
+            weather: weather,
             startTime: Date(timeIntervalSince1970: 1_781_433_000),
             broadcastChannels: ["SPOTV"],
             status: .scheduled,
@@ -465,11 +470,11 @@ struct LiveBallparkViewTests {
         )
     }
 
-    private func makeFinalGame() -> Game {
+    private func makeFinalGame(venue: String = "잠실") -> Game {
         Game(
             id: "20260614LGOB0",
             date: "20260614",
-            venue: "잠실",
+            venue: venue,
             startTime: Date(timeIntervalSince1970: 1_781_424_000),
             broadcastChannels: ["KBS N SPORTS"],
             pitcherDecisions: PitcherDecisions(win: "임찬규", loss: "곽빈", save: "유영찬"),
