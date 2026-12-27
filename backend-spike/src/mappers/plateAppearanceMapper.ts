@@ -24,13 +24,13 @@ type TeamEvent = { change: PitchingChange } | { appearance: PlateAppearance }
 const RESULT_LINE = /^([가-힣A-Za-z0-9.·-]{1,25})\s*:\s*(\S.*)$/
 const PITCHING_CHANGE = /^(?:(투수)\s+)?([^:]+?)\s*:\s*투수\s+(\S+)\s*\(으\)로 교체$/
 const NOT_A_RESULT = /\(으\)로 교체$|수비위치 변경/
-const NON_BATTER_LABEL = /^(?:승리투수|패전투수|세이브|홀드|주심|심판)$/
+const NON_BATTER_LABEL = /^(?:승리투수|패전투수|세이브(?:투수)?|홀드(?:투수)?|주심|심판)$/
 
 // Order matters: a sacrifice or strikeout sentence can also contain "아웃".
 const OUTCOMES: ReadonlyArray<readonly [RegExp, PlateAppearanceOutcome]> = [
   [/희생/, 'sacrifice'],
   [/타격\s*방해/, 'interference'],
-  [/삼진|낫아웃/, 'strikeout'],
+  [/삼진|낫\s*아웃/, 'strikeout'],
   [/볼넷|고의\s*4구|고의사구/, 'walk'],
   [/몸에 맞는|사구/, 'hitByPitch'],
   [/홈런/, 'homeRun'],

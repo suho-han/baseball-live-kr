@@ -1,6 +1,6 @@
 import type { BattedBall, BattedBallKind, BattedBallZone, PlayContact } from '../models/playLog.js'
 
-const NO_CONTACT = /삼진|낫아웃|볼넷|고의\s*4구|고의사구|사구|몸에 맞는|타격방해/
+const NO_CONTACT = /삼진|낫\s*아웃|볼넷|고의\s*4구|고의사구|사구|몸에 맞는|타격방해/
 const OTHER_CONTACT = /번트|병살|실책|야수선택/
 
 // KBO sentences open with the place, e.g. "좌중간 2루타" or "유격수 땅볼 아웃".

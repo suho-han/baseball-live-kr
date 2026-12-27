@@ -34,7 +34,7 @@ function savedAddress(html: string): string {
 function findGameId(html: string, fileName: string, given: string | undefined): string {
   if (given !== undefined) {
     if (GAME_ID.exec(given)?.[0] !== given) {
-      throw new SavedPageError(`경기 ID 형식이 아니에요: ${given} (예: 20260616HHLG0)`)
+      throw new SavedPageError(`경기 ID 형식이 아니에요: ${given} (예: 20260616HHNC0)`)
     }
     return given
   }
@@ -48,7 +48,7 @@ function findGameId(html: string, fileName: string, given: string | undefined): 
   const mentioned = new Set([...html.matchAll(/gameId=([0-9A-Z]+)/g)].flatMap((match) => GAME_ID.exec(match[1] ?? '')?.[0] ?? []))
   const [only] = mentioned
   if (mentioned.size !== 1 || !only) {
-    throw new SavedPageError('어느 경기인지 알 수 없어요. 파일 이름에 경기 ID를 넣어 주세요 (예: 20260616HHLG0.html)')
+    throw new SavedPageError('어느 경기인지 알 수 없어요. 파일 이름에 경기 ID를 넣어 주세요 (예: 20260616HHNC0.html)')
   }
   return only
 }

@@ -22,7 +22,8 @@ import {
 } from './gameServiceTestSupport.js'
 import type { DatabaseSync } from 'node:sqlite'
 
-// Sample sentences in the wording and order of a finished game checked on 2026-12-25. No real saved page is stored yet.
+// Sample sentences in the wording and order of finished games. The importer was checked against the box score of
+// the real page of 20260616HHNC0 on 2026-12-27; that page is not stored here.
 const GAME_ID = '20260601LGHT0'
 const FIRST = ['1회초 LG 공격', '1번타자 홍창기', '홍창기 : 중견수 앞 1루타', '2번타자 신민재', '1루주자 홍창기 : 2루까지 진루', '신민재 : 볼넷']
 const FIRST_BOTTOM = ['1회말 KIA 공격', '1번타자 김도영', '김도영 : 좌월 홈런 (홈런거리:120M)']
@@ -62,6 +63,8 @@ describe('classifyOutcome', () => {
     ['중견수 희생플라이 아웃', 'sacrifice'],
     ['투수 희생번트 아웃 (투수->1루수 송구아웃)', 'sacrifice'],
     ['스트라이크 낫아웃', 'strikeout'],
+    ['포수 스트라이크 낫 아웃 (포수 태그아웃)', 'strikeout'],
+    ['유격수 앞 땅볼로 출루', 'out'],
     ['자동 고의4구', 'walk'],
     ['몸에 맞는 볼', 'hitByPitch'],
     ['비디오 판독', 'unknown']
@@ -80,6 +83,11 @@ describe('parsePlateAppearances', () => {
       [1, 'bottom', 1, '김도영', '임찬규', 'homeRun'],
       [2, 'top', 1, '홍창기', '전상현', 'strikeout']
     ])
+  })
+
+  it('does not count the pitchers named after the last out', () => {
+    const items = parse(FIRST, ['승리투수: 양현종', '패전투수: 임찬규', '세이브투수: 전상현'])
+    expect(items.map((item) => item.batter)).toEqual(['홍창기', '신민재'])
   })
 
   it('keeps one appearance when the same line repeats or the call is corrected', () => {

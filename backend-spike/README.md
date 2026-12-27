@@ -172,7 +172,7 @@ npm run import:live-text -- ~/Downloads/문자중계 --write  # DB에 저장
 ```
 
 - 저장 방법: Chrome 계열 브라우저에서 끝난 경기의 문자중계를 열고, 내용이 다 나온 뒤 `웹페이지, 전체`로 저장
-- 폴더를 주면 그 안의 `.html` 파일을 모두 읽음. 경기 ID는 저장된 주소나 파일 이름(`20260616HHLG0.html`)에서 찾고, 없으면 `--game`으로 지정
+- 폴더를 주면 그 안의 `.html` 파일을 모두 읽음. 경기 ID는 저장된 주소나 파일 이름(`20260616HHNC0.html`)에서 찾고, 없으면 `--game`으로 지정
 - DB 위치는 `BASEBALL_LIVE_KR_DB_PATH`이고, 없으면 `.data/baseball-live-kr.sqlite`
 - 같은 경기를 다시 넣어도 두 번 세지 않음. 정규시즌이 아닌 경기는 넣지 않음
 
