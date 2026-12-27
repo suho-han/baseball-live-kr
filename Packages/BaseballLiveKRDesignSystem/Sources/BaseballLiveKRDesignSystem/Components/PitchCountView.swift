@@ -21,9 +21,9 @@ public struct PitchCountView: View {
         .padding(.horizontal, KboSpacingToken.small)
         .padding(.vertical, KboSpacingToken.xSmall)
         .background(KboSurfaceToken.glassControl)
-        .clipShape(Capsule())
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(KboSurfaceToken.glassBorder, lineWidth: 1)
         }
     }

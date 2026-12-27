@@ -20,7 +20,6 @@ struct MenuBarDashboardView: View {
         static let sectionSpacing: CGFloat = 12
         static let controlSpacing: CGFloat = 10
         static let cardPadding: CGFloat = 14
-        static let cardCornerRadius = KboRadiusToken.large
         static let controlCornerRadius = KboRadiusToken.medium
         static let compactControlHeight: CGFloat = 46
         static let statusRowHeight: CGFloat = 32
@@ -114,11 +113,11 @@ struct MenuBarDashboardView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(headerAccentColor.opacity(0.36))
-                    .clipShape(Capsule(style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
                     .overlay {
-                        Capsule(style: .continuous)
+                        RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                             .stroke(headerAccentColor.opacity(0.5), lineWidth: 1.5)
-                        Capsule(style: .continuous)
+                        RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                             .stroke(KboColorToken.teamBorderLift, lineWidth: 1.5)
                     }
             }
@@ -273,10 +272,10 @@ struct MenuBarDashboardView: View {
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(KboTheme.secondaryText)
                     .frame(width: 24, height: 24)
-                    .background(KboSurfaceToken.glassControl.opacity(0.68))
-                    .clipShape(Circle())
+                    .background(KboSurfaceToken.glassControl)
+                    .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
                     .overlay {
-                        Circle()
+                        RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                             .stroke(KboSurfaceToken.glassBorder.opacity(0.70), lineWidth: 1)
                     }
             }
@@ -286,7 +285,7 @@ struct MenuBarDashboardView: View {
         .frame(maxWidth: .infinity, minHeight: Layout.statusRowHeight)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(KboSurfaceToken.glassControl.opacity(0.56))
+        .background(KboSurfaceToken.card)
         .clipShape(RoundedRectangle(cornerRadius: Layout.controlCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Layout.controlCornerRadius, style: .continuous)
@@ -309,9 +308,9 @@ struct MenuBarDashboardView: View {
         .padding(.horizontal, 8)
         .frame(minHeight: 22)
         .background(backendStatus.color.opacity(0.12))
-        .clipShape(Capsule(style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            Capsule(style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(backendStatus.color.opacity(0.34), lineWidth: 1)
         }
     }
@@ -522,10 +521,10 @@ private struct MenuBarFeaturedGameCardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(KboTheme.cardBackground.opacity(0.94))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(KboTheme.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                 .stroke(KboSurfaceToken.cardBorder, lineWidth: 1)
         }
     }
@@ -706,9 +705,9 @@ private struct MenuBarGameStateBlockView: View {
         .padding(.vertical, 9)
         .frame(width: 92)
         .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(KboSurfaceToken.cardBorder, lineWidth: 1)
         }
         .fixedSize(horizontal: true, vertical: true)

@@ -12,18 +12,8 @@ enum TeamMatchupGradient {
         )
     }
 
-    static var readabilityScrim: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color.black.opacity(0.72),
-                Color.black.opacity(0.64),
-                Color.black.opacity(0.64),
-                Color.black.opacity(0.72)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
+    /// Even layer that keeps white text readable without turning the team colors gray.
+    static let readabilityScrim = Color.black.opacity(0.28)
 
     static func pageTint(awayTeamID: String, homeTeamID: String) -> LinearGradient {
         let awayColor = TeamColorResolver.color(forTeamID: awayTeamID)
@@ -31,11 +21,11 @@ enum TeamMatchupGradient {
 
         return LinearGradient(
             colors: [
-                awayColor.opacity(0.28),
-                awayColor.opacity(0.12),
+                awayColor.opacity(0.18),
+                awayColor.opacity(0.07),
                 Color.clear,
-                homeColor.opacity(0.12),
-                homeColor.opacity(0.28)
+                homeColor.opacity(0.07),
+                homeColor.opacity(0.18)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
@@ -47,10 +37,10 @@ enum TeamMatchupGradient {
         let homeColor = TeamColorResolver.color(forTeamID: homeTeamID)
 
         return [
-            awayColor.opacity(0.44),
-            awayColor.opacity(0.26),
-            homeColor.opacity(0.26),
-            homeColor.opacity(0.44)
+            awayColor.opacity(0.52),
+            awayColor.opacity(0.20),
+            homeColor.opacity(0.20),
+            homeColor.opacity(0.52)
         ]
     }
 }

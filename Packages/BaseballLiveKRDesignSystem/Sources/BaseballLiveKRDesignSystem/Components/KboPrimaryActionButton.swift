@@ -53,7 +53,7 @@ public struct KboPrimaryActionButton: View {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
+        RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
     }
 
     private var foregroundColor: Color {

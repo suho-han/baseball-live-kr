@@ -23,7 +23,7 @@ public struct KboCommandBar<LeadingAccessory: View, Actions: View>: View {
     }
 
     public var body: some View {
-        KboGlassPanel(style: .navigation, cornerRadius: KboRadiusToken.xLarge) {
+        KboGlassPanel(style: .navigation, cornerRadius: KboRadiusToken.large) {
             HStack(alignment: .center, spacing: KboSpacingToken.large) {
                 leadingAccessory
 

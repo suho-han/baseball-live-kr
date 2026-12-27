@@ -51,12 +51,12 @@ public struct TeamBadgeView: View {
         .padding(.vertical, KboSpacingToken.xSmall + 2)
         .frame(width: fixedWidth, alignment: fixedWidth == nil ? .leading : .center)
         .background(badgeBackground)
-        .clipShape(Capsule())
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
         .overlay {
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
                 .stroke(borderColor, lineWidth: borderWidth)
             // A caller-set text color means the badge sits on dark artwork in both appearances.
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
                 .stroke(foregroundColor?.opacity(0.30) ?? KboColorToken.teamBorderLift, lineWidth: borderWidth)
         }
     }
@@ -105,14 +105,14 @@ public struct TeamBadgeView: View {
 public struct TeamLogoTokenView: View {
     private let teamID: String?
     private let fallbackName: String
-    private let cornerRadius: CGFloat
+    private let cornerRadius: CGFloat?
     private let borderWidth: CGFloat
     @Environment(\.kboFontScale) private var fontScale
 
     public init(
         teamID: String?,
         fallbackName: String = "",
-        cornerRadius: CGFloat = KboRadiusToken.small,
+        cornerRadius: CGFloat? = nil,
         borderWidth: CGFloat = 1
     ) {
         self.teamID = teamID
@@ -124,10 +124,12 @@ public struct TeamLogoTokenView: View {
     public var body: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
+            // Scales with the token like an app icon, so small tokens don't turn into circles.
+            let tokenRadius = cornerRadius ?? side * 0.22
             let style = TeamColorResolver.logoTokenStyle(forTeamID: teamID, fallbackName: fallbackName)
 
             ZStack {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: tokenRadius, style: .continuous)
                     .fill(style.background)
 
                 tokenGlyph(style: style, side: side)
@@ -135,7 +137,7 @@ public struct TeamLogoTokenView: View {
                     .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: tokenRadius, style: .continuous)
                     .stroke(style.fill.opacity(0.72), lineWidth: borderWidth)
             }
         }
