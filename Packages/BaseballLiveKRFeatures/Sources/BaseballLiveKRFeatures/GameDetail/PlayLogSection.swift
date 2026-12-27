@@ -100,7 +100,7 @@ struct PlayLogSection: View {
                     .font(.system(size: 12, weight: .regular))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(KboColorToken.textMuted)
+            .foregroundStyle(KboTheme.secondaryText)
             .padding(.leading, 12)
             .padding(.vertical, 5)
         case .baserunning:

@@ -979,7 +979,7 @@ private struct TeamStandingTableRowLayout: View {
             valueCell(losses, width: 44)
             valueCell(winRate, width: 66)
             valueCell(gamesBack, width: 60)
-            cell(recentTen, width: 112, alignment: .center, color: isHeader ? KboTheme.secondaryText : valueColor)
+            cell(recentTen, width: 100, alignment: .center, color: isHeader ? KboTheme.secondaryText : valueColor)
             cell(streak, width: 112, alignment: .center, color: streakColor)
         }
         .padding(.vertical, isHeader ? 9 : 10)
@@ -1641,7 +1641,7 @@ private struct TodayGameCardView: View {
     @Environment(\.kboFontScale) private var fontScale
 
     private enum Layout {
-        static let badgeWidth: CGFloat = 100
+        static let badgeWidth: CGFloat = 92
         static let nameWidth: CGFloat = 44
         static let scoreWidth: CGFloat = 46
         static let logoSize: CGFloat = 20
@@ -1786,7 +1786,7 @@ private struct TodayGameCardView: View {
                     secondOccupied: bases.second,
                     thirdOccupied: bases.third
                 )
-                .frame(width: 34, height: 34)
+                .frame(width: 40, height: 32)
             }
         }
     }

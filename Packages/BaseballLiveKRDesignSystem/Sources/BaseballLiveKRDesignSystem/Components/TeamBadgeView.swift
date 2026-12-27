@@ -67,7 +67,8 @@ public struct TeamBadgeView: View {
         }
 
         guard let teamID, TeamColorResolver.usesLightForeground(forTeamID: teamID) else {
-            return accentColor
+            // A bright team color is hard to read on its own tint, so pull it toward the text color.
+            return accentColor.mix(with: KboColorToken.textPrimary, by: 0.4)
         }
 
         return KboColorToken.textPrimary

@@ -493,7 +493,7 @@ private struct MenuBarFeaturedGameCardView: View {
                     .foregroundStyle(KboTheme.secondaryText)
             }
 
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: 6) {
                 teamColumn(
                     team: game.awayTeam,
                     score: game.score.away,
@@ -703,7 +703,7 @@ private struct MenuBarGameStateBlockView: View {
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 9)
-        .frame(width: 92)
+        .frame(width: 76)
         .background(KboSurfaceToken.glassControl)
         .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {

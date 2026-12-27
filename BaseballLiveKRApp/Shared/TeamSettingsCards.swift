@@ -18,13 +18,13 @@ struct TeamClearSelectionCard: View {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
-                        .fill(KboSurfaceToken.glassControl)
+                        .fill(KboSurfaceToken.contentBackground)
 
                     Image(systemName: "slash.circle")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(KboTheme.secondaryText)
                 }
-                .frame(width: 36, height: 36)
+                .frame(width: 48, height: 48)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("선택 안 함")
