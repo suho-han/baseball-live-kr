@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 @testable import BaseballLiveKRDesignSystem
 
@@ -23,6 +24,21 @@ struct TeamColorResolverTests {
         #expect(TeamColorResolver.foregroundColor(forTeamID: "KT", in: .dark) == KboColorToken.textPrimary)
         #expect(TeamColorResolver.foregroundColor(forTeamID: "KT", in: .light) == TeamColorResolver.color(forTeamID: "KT"))
         #expect(TeamColorResolver.foregroundColor(forTeamID: "HH", in: .dark) == TeamColorResolver.color(forTeamID: "HH"))
+    }
+
+    @Test func brightensOnlyDarkTeamColorsForGlow() {
+        func brightness(_ color: Color) -> Float {
+            let resolved = color.resolve(in: EnvironmentValues())
+            return max(resolved.red, resolved.green, resolved.blue)
+        }
+
+        for teamID in ["OB", "LT", "NC", "WO"] {
+            #expect(abs(brightness(TeamColorResolver.glowColor(forTeamID: teamID)) - 0.62) < 0.01)
+        }
+        #expect(abs(brightness(TeamColorResolver.glowColor(forTeamID: "KT")) - 0.46) < 0.01)
+
+        let hanwha = brightness(TeamColorResolver.color(forTeamID: "HH"))
+        #expect(abs(brightness(TeamColorResolver.glowColor(forTeamID: "HH")) - hanwha) < 0.01)
     }
 
     @Test func normalizesWhitespaceAndFullTeamIdentifiers() {

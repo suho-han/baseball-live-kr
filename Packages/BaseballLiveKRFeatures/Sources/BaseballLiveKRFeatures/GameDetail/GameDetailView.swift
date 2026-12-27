@@ -255,7 +255,7 @@ public struct GameDetailView: View {
             appBackgroundGradient
 
             if let game = viewModel.game {
-                TeamMatchupGradient.pageTint(
+                TeamMatchupPageTint(
                     awayTeamID: game.awayTeam.id,
                     homeTeamID: game.homeTeam.id
                 )

@@ -797,16 +797,9 @@ private struct MyTeamSummaryCardView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(14)
-            .background(
-                LinearGradient(
-                    colors: [
-                        accentColor.opacity(0.16),
-                        accentColor.opacity(0.04)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
+            .background {
+                TeamGlow(teamID: team.id, corner: .topLeading, strength: 0.34, reach: 1)
+            }
         }
     }
 
@@ -1131,9 +1124,7 @@ private struct FeaturedGameCardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .background {
-            KboColorToken.featuredGameBase
-            cardGradient
-            TeamMatchupGradient.readabilityScrim
+            TeamMatchupBackground(awayTeamID: game.awayTeam.id, homeTeamID: game.homeTeam.id)
         }
         .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
@@ -1172,13 +1163,6 @@ private struct FeaturedGameCardView: View {
         return "\(date) · \(time)"
     }
 
-    private var cardGradient: LinearGradient {
-        TeamMatchupGradient.background(
-            awayTeamID: game.awayTeam.id,
-            homeTeamID: game.homeTeam.id
-        )
-    }
-
     private var cardAccent: Color {
         switch game.status {
         case .live:
@@ -1203,7 +1187,7 @@ private struct FeaturedGameCardView: View {
     }
 
     private var cardSecondaryText: Color {
-        Color.white.opacity(0.68)
+        Color.white.opacity(0.78)
     }
 
     private var statusPillText: String {

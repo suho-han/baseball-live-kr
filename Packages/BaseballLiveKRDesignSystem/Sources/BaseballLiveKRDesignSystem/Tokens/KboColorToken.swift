@@ -15,8 +15,8 @@ public enum KboColorToken {
     public static let scoreboardSpotlightSurface = Color.white
     public static let surfaceCard = adaptive(light: RGB.hex(0xFFFFFF), dark: RGB.hex(0x242424))
     public static let surfaceElevated = adaptive(light: RGB.hex(0xFFFFFF), dark: RGB.hex(0x2C2C2C))
-    /// Opaque base under the team gradient of the featured game. White text sits on it in both appearances.
-    public static let featuredGameBase = adaptive(light: RGB.hex(0x3A3D42), dark: RGB.hex(0x24262A))
+    /// Opaque base under the team lights of the featured game. White text sits on it in both appearances.
+    public static let featuredGameBase = adaptive(light: RGB.hex(0x1B1E26), dark: RGB.hex(0x14161C))
     public static let borderMuted = adaptive(light: RGB.hex(0xC4C4C4), dark: RGB.hex(0xFFFFFF, alpha: 0.20))
     public static let borderEmphasized = adaptive(light: RGB.hex(0xA8A8A8), dark: RGB.hex(0x6E6E6E))
     /// Drawn over a border in a team color. Navy and black team colors vanish on dark surfaces without it.

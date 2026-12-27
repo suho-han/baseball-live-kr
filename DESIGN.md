@@ -17,7 +17,7 @@ Baseball LIVE KR feels like a compact game-day command center: glassy, live, and
 | Surface/scoreboard spotlight | `KboColorToken.scoreboardSpotlightSurface` | white | white | Game detail scoreboard center band |
 | Surface/card | `KboColorToken.surfaceCard` | #FFFFFF | #242424 | Cards and panels |
 | Surface/elevated | `KboColorToken.surfaceElevated` | #FFFFFF | #2C2C2C | Elevated panels |
-| Surface/featured game | `KboColorToken.featuredGameBase` | #3A3D42 | #24262A | Opaque base under the featured game's team gradient |
+| Surface/featured game | `KboColorToken.featuredGameBase` | #1B1E26 | #14161C | Opaque base under the featured game's team lights |
 | Text/primary | `KboColorToken.textPrimary` | rgb(13, 23, 33) | white | Headlines and high-emphasis labels |
 | Text/secondary | `KboColorToken.textSecondary` | #696969 | #A3A3A3 | Supporting labels |
 | Text/muted | `KboColorToken.textMuted` | rgb(115, 130, 150) 58% | white 58% | Muted metadata |
@@ -142,14 +142,12 @@ All spacing derives from a 4pt base.
 - Wording: plain Korean for app users. Preset names, URLs, and "backend" stay out of the screen.
 - States: status uses `SettingsStatusText` (icon plus words), and failures explain the next step in the row detail.
 
-### Team Matchup Gradient
+### Team Glow
 
-- Structure: four-stop team color gradient from away team to home team, with a separate five-stop transparent page tint variant for screen backgrounds.
-- Usage: featured game cards, game detail scoreboards, and game detail page tint.
-- Direction: `topLeading` to `bottomTrailing` so the away color leads and the home color resolves.
-- Color strength: team colors stay translucent enough to read as atmosphere, not a full saturated fill.
-- Base: the featured card draws the gradient over opaque `featuredGameBase`, so the page color never shows through.
-- Accessibility: text-bearing card and scoreboard gradients include an even dark readability scrim and use high-contrast white text rather than scoreboard spotlight text tokens.
+- Structure: `TeamGlow` is a radial light in the team color that fades from one corner with an eased falloff. `TeamMatchupBackground` puts the away team at the top left and the home team at the bottom right over opaque `featuredGameBase`, with a faint highlight on top and a darker bottom.
+- Usage: featured game card (strength 0.85), my-team card (0.34, one corner), and game detail page tint (`TeamMatchupPageTint`, 0.26).
+- Color: always `TeamColorResolver.glowColor(forTeamID:)`. It brightens navy, maroon, and black team colors within the same hue so they read as light. Borders and badges keep the plain team color.
+- Accessibility: text on the featured card is white at 78% or more in both appearances. Do not raise the strengths without checking the red teams.
 
 ## 6. Motion & Interaction
 
