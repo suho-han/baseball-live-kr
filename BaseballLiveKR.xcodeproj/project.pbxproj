@@ -73,6 +73,7 @@
 		1E572DCDD0FA31FC708BF33B /* PitchCountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2705B4D2B8C428A0CF8E2B /* PitchCountView.swift */; };
 		1F6AEEAE3FBE40714B5B31AF /* ballpark-generic-day.heic in Resources */ = {isa = PBXBuildFile; fileRef = 602CAB02B0D4E5418315393A /* ballpark-generic-day.heic */; };
 		1FF3112C13C7A611E5E400A5 /* GameFeedClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2C513576CB16FFA4DFFB71 /* GameFeedClient.swift */; };
+		FC01E75E9F4CAA48C4F9237E /* MatchupHistorySection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4451AA48CBA2565697D3D6E2 /* MatchupHistorySection.swift */; };
 		2142048BB7FA9FC7448E0A18 /* PlayLogSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD15C68FC0701DE56761B15 /* PlayLogSection.swift */; };
 		2166B792C8B6D86C3CDAE71D /* GameFeedClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2C513576CB16FFA4DFFB71 /* GameFeedClient.swift */; };
 		216E99DEC3E02BC67E1A8298 /* LiveGameActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D081FBC7C323B4649B661234 /* LiveGameActivityController.swift */; };
@@ -80,6 +81,7 @@
 		22795C8407E2629586ABCE58 /* ballpark-suwon-ground.heic in Resources */ = {isa = PBXBuildFile; fileRef = CC108C67E188DEBCB692B09C /* ballpark-suwon-ground.heic */; };
 		22B3DD6C5A71C5988E9462A6 /* ScoreDigitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6E37ABF240C383597D4C96 /* ScoreDigitsView.swift */; };
 		22C22DB5FEAF6F3859F384E0 /* KboGlassToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CDD53A6B2FB462EBB7D8EC /* KboGlassToken.swift */; };
+		3379ECBA6C822744C6A6F5D0 /* MatchupHistorySection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4451AA48CBA2565697D3D6E2 /* MatchupHistorySection.swift */; };
 		233AD23398D81920BDF4606D /* PlayLogSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD15C68FC0701DE56761B15 /* PlayLogSection.swift */; };
 		235C43DB73AA011D3A89CDB3 /* ballpark-changwon-seats-first.heic in Resources */ = {isa = PBXBuildFile; fileRef = 88CA0820965287B99D45E54C /* ballpark-changwon-seats-first.heic */; };
 		23DC427E19F9CFAD32003449 /* KboTypographyToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4172B08995C5C06FFCAA9AB6 /* KboTypographyToken.swift */; };
@@ -356,6 +358,7 @@
 		AE69564DF28F0571B866A2F2 /* KboMotionToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA686A8108A119D7AFD4739 /* KboMotionToken.swift */; };
 		AE83241555FB50374E030498 /* ballpark-ulsan-seats-third.heic in Resources */ = {isa = PBXBuildFile; fileRef = 1588C045BC50E51099B90A02 /* ballpark-ulsan-seats-third.heic */; };
 		AE87F7BFC1E65B60A9570B13 /* ballpark-jamsil-ground.heic in Resources */ = {isa = PBXBuildFile; fileRef = B6822F8210A9683F7D2147F2 /* ballpark-jamsil-ground.heic */; };
+		5BD578766125CC5481F54093 /* MatchupHistorySection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4451AA48CBA2565697D3D6E2 /* MatchupHistorySection.swift */; };
 		AF26176273B2A70A7879CABB /* PlayLogSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD15C68FC0701DE56761B15 /* PlayLogSection.swift */; };
 		AF6AFE7A427A11FEC3411628 /* ballpark-sajik-ground.heic in Resources */ = {isa = PBXBuildFile; fileRef = 5F6680F385BAEDE69E1F6389 /* ballpark-sajik-ground.heic */; };
 		AF7532892F3C08E5E6E7047F /* MockGameRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BA6DC41EB8B7BCCD76560E3 /* MockGameRepository.swift */; };
@@ -733,6 +736,7 @@
 		DAF56A1BC4D5F2F0AE8D3CD5 /* BaseballLiveKRmacOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BaseballLiveKRmacOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB3288E4B3FE7DFA4D90D28B /* GameWeatherDTOMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameWeatherDTOMapper.swift; sourceTree = "<group>"; };
 		DC6E37ABF240C383597D4C96 /* ScoreDigitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreDigitsView.swift; sourceTree = "<group>"; };
+		4451AA48CBA2565697D3D6E2 /* MatchupHistorySection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupHistorySection.swift; sourceTree = "<group>"; };
 		DCD15C68FC0701DE56761B15 /* PlayLogSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayLogSection.swift; sourceTree = "<group>"; };
 		DEC722B7BFCBAF5DB7937F59 /* BaseballLiveKRHomeRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseballLiveKRHomeRootView.swift; sourceTree = "<group>"; };
 		E0114598F9B0A1AABE9D9C1B /* BackendPresetPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendPresetPolicy.swift; sourceTree = "<group>"; };
@@ -1116,6 +1120,7 @@
 				5B147E4F42B694FAFCE352CC /* LiveBallparkAnchors.swift */,
 				4AEA1A2E45D8D8B735023C96 /* LiveBallparkScene.swift */,
 				C4935E43A8DB23D1698938E4 /* LiveBallparkView.swift */,
+				4451AA48CBA2565697D3D6E2 /* MatchupHistorySection.swift */,
 				DCD15C68FC0701DE56761B15 /* PlayLogSection.swift */,
 			);
 			path = GameDetail;
@@ -1635,6 +1640,7 @@
 				F09352C29B3A6E1FCB51E833 /* PitchCountView.swift in Sources */,
 				67DAFAAB82D6E5C97237BA8B /* PlayLog.swift in Sources */,
 				1C3ED0661AFA76DCDCC75F8A /* PlayLogDTO.swift in Sources */,
+				5BD578766125CC5481F54093 /* MatchupHistorySection.swift in Sources */,
 				AF26176273B2A70A7879CABB /* PlayLogSection.swift in Sources */,
 				351FCA73834BF1B52D60A63A /* SampleGameFactory.swift in Sources */,
 				22B3DD6C5A71C5988E9462A6 /* ScoreDigitsView.swift in Sources */,
@@ -1806,6 +1812,7 @@
 				1E572DCDD0FA31FC708BF33B /* PitchCountView.swift in Sources */,
 				95847415552ABB01AA1D1B5B /* PlayLog.swift in Sources */,
 				50E744B41D1A2F533BF9FD03 /* PlayLogDTO.swift in Sources */,
+				3379ECBA6C822744C6A6F5D0 /* MatchupHistorySection.swift in Sources */,
 				233AD23398D81920BDF4606D /* PlayLogSection.swift in Sources */,
 				843A31341BBE0513A1B1DF39 /* SampleGameFactory.swift in Sources */,
 				DA2A206CAF2C2380BCA0BE1D /* ScoreDigitsView.swift in Sources */,
@@ -1898,6 +1905,7 @@
 				761A7CDF627E05852E629851 /* PitchCountView.swift in Sources */,
 				CCD00679A7347EE552A8377D /* PlayLog.swift in Sources */,
 				92D1D16B7711D858194D00D7 /* PlayLogDTO.swift in Sources */,
+				FC01E75E9F4CAA48C4F9237E /* MatchupHistorySection.swift in Sources */,
 				2142048BB7FA9FC7448E0A18 /* PlayLogSection.swift in Sources */,
 				C150D709A50F5AA0D6AE870B /* SampleGameFactory.swift in Sources */,
 				C8B7AD43354A6BA99E76DDBF /* ScoreDigitsView.swift in Sources */,

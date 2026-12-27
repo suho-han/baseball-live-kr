@@ -92,17 +92,26 @@ function starterStatusForGame(input: {
   return input.date > tomorrow ? 'notDue' : 'missing'
 }
 
+function playerId(value: string | number | null | undefined): string | null {
+  const id = String(value ?? '').trim()
+  return /^[1-9]\d*$/.test(id) ? id : null
+}
+
 function mapCurrentMatchup(raw: RawKboGame, half: 'top' | 'bottom' | null): NonNullable<NormalizedGame['current']> {
   if (half === 'bottom') {
     return {
       batter: trimToNull(raw.B_P_NM),
-      pitcher: trimToNull(raw.T_P_NM)
+      pitcher: trimToNull(raw.T_P_NM),
+      batterId: playerId(raw.B_P_ID),
+      pitcherId: playerId(raw.T_P_ID)
     }
   }
 
   return {
     batter: trimToNull(raw.T_P_NM),
-    pitcher: trimToNull(raw.B_P_NM)
+    pitcher: trimToNull(raw.B_P_NM),
+    batterId: playerId(raw.T_P_ID),
+    pitcherId: playerId(raw.B_P_ID)
   }
 }
 

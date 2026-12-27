@@ -206,11 +206,22 @@ public struct MatchupRecord: Sendable, Equatable, Hashable {
     public let hitByPitch: Int
     public let strikeouts: Int
     public let avg: Double?
+    public let games: Int?
+    /// First and last game counted, `yyyyMMdd`. Only stored games count, so this is not a career record.
+    public let from: String?
+    public let to: String?
+    /// Newest first.
+    public let recent: [MatchupPlateAppearance]
 
     public init(
         plateAppearances: Int, atBats: Int, hits: Int, doubles: Int = 0, triples: Int = 0, homeRuns: Int = 0,
-        walks: Int = 0, hitByPitch: Int = 0, strikeouts: Int = 0, avg: Double? = nil
+        walks: Int = 0, hitByPitch: Int = 0, strikeouts: Int = 0, avg: Double? = nil,
+        games: Int? = nil, from: String? = nil, to: String? = nil, recent: [MatchupPlateAppearance] = []
     ) {
+        self.games = games
+        self.from = from
+        self.to = to
+        self.recent = recent
         self.plateAppearances = plateAppearances
         self.atBats = atBats
         self.hits = hits
@@ -221,6 +232,20 @@ public struct MatchupRecord: Sendable, Equatable, Hashable {
         self.hitByPitch = hitByPitch
         self.strikeouts = strikeouts
         self.avg = avg
+    }
+}
+
+/// One stored result between the batter and the pitcher.
+public struct MatchupPlateAppearance: Sendable, Equatable, Hashable {
+    /// `yyyyMMdd`.
+    public let date: String
+    public let inning: InningState
+    public let text: String
+
+    public init(date: String, inning: InningState, text: String) {
+        self.date = date
+        self.inning = inning
+        self.text = text
     }
 }
 

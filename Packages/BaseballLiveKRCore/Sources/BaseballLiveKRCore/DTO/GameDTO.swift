@@ -212,6 +212,17 @@ public struct MatchupRecordDTO: Decodable, Sendable {
     public let hitByPitch: Int?
     public let strikeouts: Int?
     public let avg: Double?
+    public let games: Int?
+    public let from: String?
+    public let to: String?
+    public let recent: [MatchupPlateAppearanceDTO]?
+}
+
+public struct MatchupPlateAppearanceDTO: Decodable, Sendable {
+    public let date: String
+    public let inning: Int
+    public let half: InningHalfDTO
+    public let text: String
 }
 
 public struct BatterSeasonDTO: Decodable, Sendable {

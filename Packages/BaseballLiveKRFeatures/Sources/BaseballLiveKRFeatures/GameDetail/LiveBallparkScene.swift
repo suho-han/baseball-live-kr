@@ -160,8 +160,6 @@ struct LiveBallparkExtras: Equatable, Sendable {
     var weather: BallparkWeather?
     /// Overrides `Game.defense` per position; used by previews and tests.
     var fielders: [FieldPosition: String] = [:]
-    /// Head-to-head line between the pitcher and batter, hidden when nil.
-    var matchupLine: String?
 
     static let none = LiveBallparkExtras()
 }

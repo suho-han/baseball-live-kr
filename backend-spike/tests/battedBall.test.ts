@@ -47,7 +47,7 @@ describe('parseBattedBall', () => {
   })
 
   it('separates at-bats without contact from sentences it cannot read', () => {
-    for (const text of ['삼진 아웃', '쓰리번트 삼진 아웃', '스트라이크 낫아웃 출루', '볼넷', '고의4구', '몸에 맞는 볼']) {
+    for (const text of ['삼진 아웃', '쓰리번트 삼진 아웃', '스트라이크 낫아웃 출루', '포수 스트라이크 낫 아웃', '볼넷', '고의4구', '몸에 맞는 볼']) {
       expect(parseBattedBall(text, null)).toEqual({ contact: 'none', battedBall: null })
     }
     expect(parseBattedBall('비디오 판독', null)).toEqual({ contact: null, battedBall: null })

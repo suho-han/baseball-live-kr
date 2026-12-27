@@ -31,6 +31,8 @@ export const rawKboGameSchema = z.object({
   B3_BAT_ORDER_NO: z.union([z.string(), z.number()]).optional().nullable(),
   T_P_NM: z.string().optional().nullable(),
   B_P_NM: z.string().optional().nullable(),
+  T_P_ID: z.union([z.string(), z.number()]).optional().nullable(),
+  B_P_ID: z.union([z.string(), z.number()]).optional().nullable(),
   RECENT_PLAY: z.string().optional().nullable(),
   RECENT_PLAY_TEXT: z.string().optional().nullable(),
   LAST_PLAY: z.string().optional().nullable(),

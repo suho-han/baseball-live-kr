@@ -94,7 +94,7 @@ describe('parseKboPlays', () => {
     expect(plays).toHaveLength(MAX_PLAYS_PER_GAME)
     expect(plays[0]).toMatchObject({ batter: '타자39', inning: null, half: null })
     expect(parseKboPlays('')).toEqual([])
-    expect(parseKboPlays(html(['3회말 두산 공격', '0-1 2out', '승리투수 : 양현종']))).toEqual([])
+    expect(parseKboPlays(html(['3회말 두산 공격', '0-1 2out', '승리투수 : 양현종', '무승부투수:유토 박상원']))).toEqual([])
   })
 })
 
