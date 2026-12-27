@@ -14,40 +14,45 @@ Baseball LIVE KR은 야구 중계를 계속 켜두지 않아도 지금 경기가
 
 ## 지금 볼 수 있는 것
 
+macOS용 0.1.2 버전 기준입니다. 아래 화면은 테스트용 샘플 경기로 찍었습니다.
+
 ### 편하게 경기 보기
 
-- 메뉴바에서 앱을 크게 열지 않고도 경기 요약 확인
-- 화면을 자주 열지 않아도 바뀐 점수와 상황을 놓치지 않게
+- 메뉴바에서 응원팀 경기 점수를 바로 확인 (응원팀 경기가 없으면 진행 중인 다른 경기)
+- 메뉴바 점수를 누르면 이닝, 볼카운트, 주자 상황까지 요약해서 확인
+- 응원팀을 고르면 메인 화면과 메뉴바에서 응원팀 경기를 먼저 표시
 
 메뉴바에서 경기 확인:
 
-<img src="images/menubar.png" alt="Baseball LIVE KR 메뉴바 화면" width="360">
+<img src="images/releases/0.1.2/menubar-score.jpg" alt="Baseball LIVE KR 메뉴바 점수와 경기 요약" width="360">
 
 ### 경기 확인
 
 - 오늘 열리는 KBO 경기 목록과 경기별 점수 확인
-- 진행 중 경기의 현재 상황과 이닝별 흐름 확인
+- 진행 중 경기의 현재 상황과 이닝별 점수 확인
+- 경기가 열리는 구장 그림 위에서 투수, 타자, 주자 확인
+- 타석별 결과를 최근 플레이에서 이닝별로 확인
 
 macOS 앱 메인 화면:
 
-<img src="images/main.png" alt="Baseball LIVE KR 메인 화면" width="720">
+<img src="images/releases/0.1.2/main.jpg" alt="Baseball LIVE KR 메인 화면" width="720">
 
-## 추후 추가 내용
+경기 상세 화면:
+
+<img src="images/releases/0.1.2/live-ballpark.jpg" alt="Baseball LIVE KR 라이브 경기장 화면" width="720">
 
 ### 기록 보기
 
-- 팀 순위와 주요 기록 확인
-- 선수 검색과 시즌 기록 확인
-- 응원팀을 더 빨리 찾도록 팀 로고와 워드마크 표시
-
+- 팀 순위, 승률, 승차, 최근 10경기 확인
+- 예정 경기의 선발 투수 기록 확인
 
 ## 앱 여는 법
 
-GitHub Releases의 [Baseball LIVE KR 0.1.0](https://github.com/suho-han/baseball-live-kr/releases/tag/v0.1.0)에서 `BaseballLiveKR-0.1.0-macOS.dmg`를 내려받습니다.
+GitHub Releases의 [Baseball LIVE KR 0.1.2](https://github.com/suho-han/baseball-live-kr/releases/tag/v0.1.2)에서 `BaseballLiveKR-0.1.2-macOS.dmg`를 내려받습니다. macOS 15 이상이 필요합니다.
 
 1. `.dmg` 파일을 열고, 왼쪽의 큰 `BaseballLiveKR.app` 아이콘을 오른쪽 `Applications` 폴더로 드래그합니다.
 2. `Applications`에서 `BaseballLiveKR.app`을 엽니다.
-3. 현재 공개된 0.1.0 DMG를 처음 열 때는 "Apple에서 'BaseballLiveKR'에 멀웨어가 없음을 확인할 수 없습니다" 보안 경고가 나옵니다. 이 파일은 아직 Apple 공증(notarization)을 거치지 않은 ad-hoc 서명 빌드라서 나오는 정상적인 안내입니다. Developer ID로 서명하고 공증한 릴리즈부터는 macOS가 인터넷에서 받은 앱임을 확인하는 `Open` 경고만 표시하고 바로 열 수 있습니다.
+3. 0.1.2 DMG를 처음 열 때는 "Apple에서 'BaseballLiveKR'에 멀웨어가 없음을 확인할 수 없습니다" 보안 경고가 나옵니다. 아직 Apple 공증(notarization)을 거치지 않은 ad-hoc 서명 빌드라서 나오는 안내입니다.
    1. 경고 창에서 `완료`를 누릅니다. (`휴지통으로 이동`은 누르지 않습니다.)
 
       <img src="images/error.png" alt="Baseball LIVE KR 열면 에러" width="360">
@@ -66,11 +71,13 @@ GitHub Releases의 [Baseball LIVE KR 0.1.0](https://github.com/suho-han/baseball
 
 4. 메뉴바에서 Baseball LIVE KR 아이콘을 눌러 오늘 경기를 확인합니다.
 
-다운로드 파일을 확인하려면 같은 릴리즈에 있는 `BaseballLiveKR-0.1.0-macOS.dmg.sha256` 파일을 함께 내려받아 아래처럼 비교합니다.
+0.1.1 이상을 쓰고 있다면 앱의 `설정` > `업데이트`에서 새 버전을 확인하고 설치할 수 있습니다. 0.1.0에는 이 기능이 없으므로 위 순서대로 새로 설치합니다.
+
+다운로드 파일을 확인하려면 같은 릴리즈에 있는 `BaseballLiveKR-0.1.2-macOS.dmg.sha256` 파일을 함께 내려받아 아래처럼 비교합니다.
 
 ```bash
-shasum -a 256 BaseballLiveKR-0.1.0-macOS.dmg
-cat BaseballLiveKR-0.1.0-macOS.dmg.sha256
+shasum -a 256 BaseballLiveKR-0.1.2-macOS.dmg
+cat BaseballLiveKR-0.1.2-macOS.dmg.sha256
 ```
 
 ## 개발 및 검증
@@ -79,7 +86,7 @@ cat BaseballLiveKR-0.1.0-macOS.dmg.sha256
 
 ## 추후 계획
 
-- 새 버전 알림과 업데이트 안내를 더 자연스럽게 만들기
+- 선수 검색과 시즌 기록 보기
 - macOS 앱을 더 쉽게 내려받고 실행할 수 있도록 배포 과정 정리하기
 - iPhone에서 오늘 경기와 관심 경기를 빠르게 보는 화면 만들기
 - 위젯과 라이브 액티비티로 경기 흐름을 바로 확인하기
