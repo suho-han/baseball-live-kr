@@ -237,6 +237,47 @@ const migrations: Migration[] = [
       alter table player_pitching_season_records add column opponent_slg real;
       alter table player_pitching_season_records add column opponent_ops real;
     `
+  },
+  {
+    version: 5,
+    name: 'collection_runs',
+    sql: `
+      create table if not exists collection_runs (
+        run_key text primary key,
+        kind text not null,
+        target_date text not null,
+        status text not null,
+        started_at text not null,
+        finished_at text not null,
+        summary_json text
+      );
+
+      create index if not exists idx_collection_runs_target_date
+        on collection_runs(kind, target_date, finished_at desc);
+    `
+  },
+  {
+    version: 6,
+    name: 'collection_day_stats',
+    sql: `
+      create table if not exists collection_day_stats (
+        date text primary key,
+        status text not null,
+        collected_at text not null,
+        duration_ms integer not null,
+        request_count integer not null,
+        schedule_games integer not null,
+        game_list_games integer not null,
+        games integer not null,
+        snapshots integer not null,
+        team_records integer not null,
+        statuses_json text not null,
+        error_message text
+      );
+
+      create index if not exists idx_collection_day_stats_collected_at
+        on collection_day_stats(collected_at desc);
+    `
   }
 ]
 
