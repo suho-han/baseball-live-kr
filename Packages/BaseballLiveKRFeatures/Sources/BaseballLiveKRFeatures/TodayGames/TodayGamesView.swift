@@ -432,7 +432,7 @@ public struct TodayGamesView: View {
     private var favoriteSectionHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 12) {
-                Text("오늘의 초점")
+                Text("응원팀")
                     .font(KboTypographyToken.headline(scaledBy: fontScale))
                     .foregroundStyle(KboTheme.primaryText)
 
@@ -465,10 +465,10 @@ public struct TodayGamesView: View {
         }
 
         if viewModel.favoriteGame == nil {
-            return "응원팀 현황"
+            return "시즌 성적"
         }
 
-        return "응원팀 현황 · 대표 경기"
+        return "시즌 성적 · 대표 경기"
     }
 
     private var filterPicker: some View {
