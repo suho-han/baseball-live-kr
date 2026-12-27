@@ -87,7 +87,7 @@ describe('parsePlateAppearances', () => {
   })
 
   it('does not count the pitchers named after the last out', () => {
-    const items = parse(FIRST, ['승리투수: 양현종', '패전투수: 임찬규', '세이브투수: 전상현'])
+    const items = parse(FIRST, ['승리투수: 양현종', '패전투수: 임찬규', '세이브투수: 전상현', '무승부투수:양현종 임찬규'])
     expect(items.map((item) => item.batter)).toEqual(['홍창기', '신민재'])
   })
 
@@ -133,6 +133,13 @@ describe('readSavedLiveTextPage', () => {
     const { game, page } = readSavedLiveTextPage(savedPage([...FIRST, ...FIRST_BOTTOM]), '문자중계.html')
     expect(game).toEqual({ gameId: GAME_ID, date: '20260601', awayTeamId: 'LG', homeTeamId: 'HT' })
     expect(page.appearances).toHaveLength(3)
+  })
+
+  it('reads the game from the page script when the browser did not save the address', () => {
+    const page = (seriesId: string) =>
+      `<script>var seriesId = "${seriesId}"; var gameId = "${GAME_ID}";</script><a href="?gameId=20260601NCKT0">NC</a>${blocks(FIRST)}`
+    expect(readSavedLiveTextPage(page('0'), '1.html').game.gameId).toBe(GAME_ID)
+    expect(() => readSavedLiveTextPage(page('1'), '1.html')).toThrow('정규시즌')
   })
 
   it('falls back to the file name or a given id', () => {

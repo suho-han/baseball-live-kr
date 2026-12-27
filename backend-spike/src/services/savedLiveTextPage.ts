@@ -31,6 +31,11 @@ function savedAddress(html: string): string {
   return (/<!--\s*saved from url=\([0-9]+\)(\S+)/.exec(html)?.[1] ?? '').replace(/&amp;/g, '&')
 }
 
+/** The page's own script names the game it loads: `var gameId = "20260616HHNC0"`. */
+function scriptValue(html: string, name: 'gameId' | 'seriesId'): string {
+  return new RegExp(`\\bvar ${name}\\s*=\\s*["']([0-9A-Z]+)["']`).exec(html)?.[1] ?? ''
+}
+
 function findGameId(html: string, fileName: string, given: string | undefined): string {
   if (given !== undefined) {
     if (GAME_ID.exec(given)?.[0] !== given) {
@@ -39,7 +44,9 @@ function findGameId(html: string, fileName: string, given: string | undefined): 
     return given
   }
 
-  const named = GAME_ID.exec(savedAddress(html))?.[0] ?? GAME_ID.exec(basename(fileName))?.[0]
+  const named = GAME_ID.exec(savedAddress(html))?.[0]
+    ?? GAME_ID.exec(scriptValue(html, 'gameId'))?.[0]
+    ?? GAME_ID.exec(basename(fileName))?.[0]
   if (named) {
     return named
   }
@@ -70,7 +77,7 @@ export function readSavedLiveTextPage(html: string, fileName: string, givenGameI
 
   const gameId = findGameId(html, fileName, givenGameId)
   const [, date = '', awayTeamId = '', homeTeamId = ''] = GAME_ID.exec(gameId) ?? []
-  const series = /[?&]seriesId=([0-9]+)/.exec(savedAddress(html))?.[1]
+  const series = /[?&]seriesId=([0-9]+)/.exec(savedAddress(html))?.[1] ?? (scriptValue(html, 'seriesId') || undefined)
   if (series !== undefined && series !== '0') {
     throw new SavedPageError('정규시즌 경기가 아니라서 상대 전적에 넣지 않아요')
   }

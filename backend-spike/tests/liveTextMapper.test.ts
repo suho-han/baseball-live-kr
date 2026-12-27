@@ -50,6 +50,10 @@ describe('parsePreviousAtBatResult', () => {
     expect(parsePreviousAtBatResult('세이브투수: 전사민<br />이원석 : 삼진 아웃<br />9회초 한화 공격<br />')).toBe('이원석 : 삼진 아웃')
   })
 
+  it('ignores the pitchers named after a draw', () => {
+    expect(parsePreviousAtBatResult('무승부투수:유토 박상원<br />이원석 : 삼진 아웃<br />11회초 한화 공격<br />')).toBe('이원석 : 삼진 아웃')
+  })
+
   it('returns null for blank or malformed HTML without a result line', () => {
     expect(parsePreviousAtBatResult('')).toBeNull()
     expect(parsePreviousAtBatResult('<div>현재 타석 박찬호</div>')).toBeNull()
