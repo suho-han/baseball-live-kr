@@ -19,6 +19,12 @@ struct TeamColorResolverTests {
         #expect(!TeamColorResolver.usesLightForeground(forTeamID: "HANWHA"))
     }
 
+    @Test func lightensOnlyDarkTeamForegroundsInDarkMode() {
+        #expect(TeamColorResolver.foregroundColor(forTeamID: "KT", in: .dark) == KboColorToken.textPrimary)
+        #expect(TeamColorResolver.foregroundColor(forTeamID: "KT", in: .light) == TeamColorResolver.color(forTeamID: "KT"))
+        #expect(TeamColorResolver.foregroundColor(forTeamID: "HH", in: .dark) == TeamColorResolver.color(forTeamID: "HH"))
+    }
+
     @Test func normalizesWhitespaceAndFullTeamIdentifiers() {
         #expect(TeamColorResolver.usesLightForeground(forTeamID: " kt "))
         #expect(TeamColorResolver.usesLightForeground(forTeamID: "Doosan"))

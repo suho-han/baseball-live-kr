@@ -71,6 +71,7 @@ struct TeamSelectionCard: View {
     let team: KboTeamOption
     let isSelected: Bool
     let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     private var accentColor: Color {
         TeamColorResolver.color(forTeamID: team.id)
@@ -102,6 +103,10 @@ struct TeamSelectionCard: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(isSelected ? accentColor.opacity(0.78) : KboSurfaceToken.cardBorder.opacity(0.82), lineWidth: isSelected ? 1.5 : 1)
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .stroke(KboColorToken.teamBorderLift, lineWidth: 1.5)
+                }
             }
             .shadow(color: isSelected ? accentColor.opacity(0.14) : .clear, radius: 8, x: 0, y: 4)
         }
@@ -120,6 +125,8 @@ struct TeamSelectionCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(accentColor.opacity(isSelected ? 0.72 : 0.38), lineWidth: isSelected ? 1.5 : 1)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(KboColorToken.teamBorderLift, lineWidth: isSelected ? 1.5 : 1)
         }
     }
 
@@ -137,7 +144,7 @@ struct TeamSelectionCard: View {
     private var selectionMark: some View {
         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
             .font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(isSelected ? accentColor : KboTheme.secondaryText.opacity(0.72))
+            .foregroundStyle(isSelected ? TeamColorResolver.foregroundColor(forTeamID: team.id, in: colorScheme) : KboTheme.secondaryText.opacity(0.72))
     }
 }
 

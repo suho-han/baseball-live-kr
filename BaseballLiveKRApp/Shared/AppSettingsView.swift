@@ -64,6 +64,7 @@ struct AppSettingsView: View {
     @EnvironmentObject private var sparkleUpdater: SparkleUpdateModel
     @AppStorage("kboLiveFontScale") private var fontScale = Double(KboFontScale.defaultValue)
 #endif
+    @Environment(\.colorScheme) private var colorScheme
     @State private var tabSelection: AppSettingsTab
     @Binding var appearanceMode: KboAppearanceMode
     @Binding var isMenuBarEnabled: Bool
@@ -298,6 +299,7 @@ struct AppSettingsView: View {
     private var teamSettingsHeader: some View {
         let selectedTeam = viewModel.selectedTeam
         let accentColor = selectedTeam.map { TeamColorResolver.color(forTeamID: $0.id) } ?? KboSemanticColorToken.accentBlue
+        let foregroundColor = selectedTeam.map { TeamColorResolver.foregroundColor(forTeamID: $0.id, in: colorScheme) } ?? accentColor
 
         return KboGlassPanel(style: .navigation, cornerRadius: 22) {
             HStack(spacing: KboSpacingToken.medium) {
@@ -307,7 +309,7 @@ struct AppSettingsView: View {
 
                     Image(systemName: selectedTeam == nil ? "star" : "star.fill")
                         .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(accentColor)
+                        .foregroundStyle(foregroundColor)
                 }
                 .frame(width: 46, height: 46)
 
@@ -325,13 +327,13 @@ struct AppSettingsView: View {
 
                 Spacer(minLength: 0)
 
-                selectedTeamStatusPill(selectedTeam: selectedTeam, accentColor: accentColor)
+                selectedTeamStatusPill(selectedTeam: selectedTeam, accentColor: accentColor, foregroundColor: foregroundColor)
             }
             .padding(KboSpacingToken.large)
         }
     }
 
-    private func selectedTeamStatusPill(selectedTeam: KboTeamOption?, accentColor: Color) -> some View {
+    private func selectedTeamStatusPill(selectedTeam: KboTeamOption?, accentColor: Color, foregroundColor: Color) -> some View {
         HStack(spacing: 6) {
             Image(systemName: selectedTeam == nil ? "circle" : "checkmark.circle.fill")
                 .font(.system(size: 13, weight: .semibold))
@@ -340,7 +342,7 @@ struct AppSettingsView: View {
                 .font(KboTypographyToken.caption)
                 .lineLimit(1)
         }
-        .foregroundStyle(selectedTeam == nil ? KboTheme.secondaryText : accentColor)
+        .foregroundStyle(selectedTeam == nil ? KboTheme.secondaryText : foregroundColor)
         .padding(.horizontal, KboSpacingToken.medium)
         .padding(.vertical, KboSpacingToken.small)
         .background(accentColor.opacity(selectedTeam == nil ? 0.08 : 0.14))
@@ -348,6 +350,8 @@ struct AppSettingsView: View {
         .overlay {
             Capsule()
                 .stroke(accentColor.opacity(selectedTeam == nil ? 0.18 : 0.38), lineWidth: 1)
+            Capsule()
+                .stroke(selectedTeam == nil ? Color.clear : KboColorToken.teamBorderLift, lineWidth: 1)
         }
     }
 

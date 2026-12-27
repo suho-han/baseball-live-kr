@@ -999,7 +999,7 @@ private struct LiveMatchupSection: View {
             HStack(spacing: 5) {
                 ForEach(0..<total, id: \.self) { index in
                     Circle()
-                        .fill(index < lit ? color : KboColorToken.borderEmphasized)
+                        .fill(index < lit ? color : KboColorToken.countLampOff)
                         .frame(width: 13, height: 13)
                 }
             }

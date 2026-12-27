@@ -87,6 +87,13 @@ public enum TeamColorResolver {
         }
     }
 
+    /// Color for text and icons in the team's color. Most team colors are too dark to read on dark surfaces.
+    public static func foregroundColor(forTeamID teamID: String, in colorScheme: ColorScheme) -> Color {
+        colorScheme == .dark && usesLightForeground(forTeamID: teamID)
+            ? KboColorToken.textPrimary
+            : color(forTeamID: teamID)
+    }
+
     public static func logoLetter(forTeamID teamID: String?, fallbackName: String) -> String {
         let normalizedTeamID = teamID.map(normalize) ?? ""
 

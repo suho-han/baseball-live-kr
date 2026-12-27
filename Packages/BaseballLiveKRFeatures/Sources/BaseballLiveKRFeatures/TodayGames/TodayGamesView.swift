@@ -790,6 +790,7 @@ private struct MyTeamSummaryCardView: View {
 
                 Divider()
                     .overlay(accentColor.opacity(0.42))
+                    .overlay(KboColorToken.teamBorderLift)
 
                 KboMetricRow(metrics, layout: .vertical)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1686,6 +1687,10 @@ private struct TodayGameCardView: View {
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(borderColor, lineWidth: 1)
+            if game.involves(teamID: favoriteTeamID ?? "") {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(KboColorToken.teamBorderLift, lineWidth: 1)
+            }
         }
         .shadow(color: KboColorToken.shadow.opacity(0.12), radius: 10, x: 0, y: 6)
     }

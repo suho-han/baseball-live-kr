@@ -106,7 +106,7 @@ struct MenuBarDashboardView: View {
 
                 Text(headerSubtitle)
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(headerTextColor)
+                    .foregroundStyle(KboTheme.primaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.78)
                     .fixedSize(horizontal: true, vertical: false)
@@ -118,6 +118,8 @@ struct MenuBarDashboardView: View {
                     .overlay {
                         Capsule(style: .continuous)
                             .stroke(headerAccentColor.opacity(0.5), lineWidth: 1.5)
+                        Capsule(style: .continuous)
+                            .stroke(KboColorToken.teamBorderLift, lineWidth: 1.5)
                     }
             }
 
@@ -275,7 +277,7 @@ struct MenuBarDashboardView: View {
                     .clipShape(Circle())
                     .overlay {
                         Circle()
-                            .stroke(KboSurfaceToken.glassBorder.opacity(0.55), lineWidth: 1)
+                            .stroke(KboSurfaceToken.glassBorder.opacity(0.70), lineWidth: 1)
                     }
             }
             .buttonStyle(.plain)
@@ -288,7 +290,7 @@ struct MenuBarDashboardView: View {
         .clipShape(RoundedRectangle(cornerRadius: Layout.controlCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Layout.controlCornerRadius, style: .continuous)
-                .stroke(KboSurfaceToken.glassBorder.opacity(0.48), lineWidth: 1)
+                .stroke(KboSurfaceToken.glassBorder.opacity(0.70), lineWidth: 1)
         }
         .help(backendStatus.helpText)
     }
@@ -411,23 +413,10 @@ struct MenuBarDashboardView: View {
         return KboTheme.secondaryText
     }
 
+    // No canImport check here: the app target compiles the design system sources directly, so the
+    // module never exists and the check always picked the gray fallback.
     private func teamColor(for teamID: String) -> Color {
-#if canImport(BaseballLiveKRDesignSystem)
         TeamColorResolver.color(forTeamID: teamID)
-#else
-        .secondary
-#endif
-    }
-
-    private var headerTextColor: Color {
-#if canImport(BaseballLiveKRDesignSystem)
-        if let selectedTeamID = viewModel.selectedTeam?.id ?? viewModel.selectedTeamID,
-           TeamColorResolver.usesLightForeground(forTeamID: selectedTeamID) {
-            return KboColorToken.textPrimary
-        }
-#endif
-
-        return KboTheme.primaryText
     }
 
     private func teamID(forKoreanName teamName: String) -> String? {
