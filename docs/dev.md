@@ -150,6 +150,46 @@ cd backend-spike
 BASEBALL_LIVE_KR_DB_ENABLED=1 npm run collect:probable-pitchers -- --date 20260630 --write
 ```
 
+## 자동 원천 데이터 수집
+
+`NODE_ENV=production` backend는 매일 02:10 KST에 전날까지의 최근 7일(KST) KBO 원천 데이터를 하루씩 순차 조회해 SQLite에 반영합니다. 날짜별 게임/일정/순위를 먼저 수집하고 선수 기록은 실행당 한 번만 수집하며, 모든 원격 요청 사이에 기본 1.5초 간격을 둡니다. 성공한 날짜는 `collection_day_stats`에 남아 이후 실행에서 건너뛰고, 실행 단위 결과는 `collection_runs`에 summary JSON으로 저장됩니다. 실패는 15분 간격으로 최대 3회 재시도하며, 재시도 시 이미 성공한 날짜는 다시 조회하지 않습니다.
+
+저장 대상:
+
+- `games`, `game_snapshots`
+- `team_season_records`
+- `players`, `player_batting_season_records`, `player_pitching_season_records`
+- `raw_sources`
+- `collection_runs` (실행별 상태, 대상 날짜, started/finished, 집계 summary JSON)
+- `collection_day_stats` (날짜별 성공/실패, 요청 수, 소요 시간, 게임/스냅샷/팀 순위 수, 상태별 게임 수, 오류 메시지)
+
+로그:
+
+- 서버 로그에 스케줄 시작/설정, 실행 계획(요청/대기/건너뜀 날짜), 날짜별 저장 결과와 실패, 선수 기록 결과, 실행 최종 집계(수집/건너뜀/실패 날짜 수, 게임·스냅샷·팀 순위 합계, 요청 수, 소요 시간)를 구조화 로그로 남깁니다.
+- `collect:auto`는 진행 상황과 최종 집계를 stderr에 `[collect:auto]` prefix로, 전체 summary JSON을 stdout에 출력합니다.
+
+주요 환경변수:
+
+- `BASEBALL_LIVE_KR_AUTO_COLLECT_ENABLED=1|0` (production 기본 1, 그 외 기본 0)
+- `BASEBALL_LIVE_KR_AUTO_COLLECT_HOUR_KST=2`
+- `BASEBALL_LIVE_KR_AUTO_COLLECT_MINUTE_KST=10`
+- `BASEBALL_LIVE_KR_AUTO_COLLECT_WINDOW_DAYS=7` (1~31)
+- `BASEBALL_LIVE_KR_AUTO_COLLECT_DELAY_MS=1500`
+- `BASEBALL_LIVE_KR_AUTO_COLLECT_INITIAL_DELAY_MS=2000`
+- `BASEBALL_LIVE_KR_AUTO_COLLECT_RETRY_MS=900000`
+- `BASEBALL_LIVE_KR_AUTO_COLLECT_PLAYER_RECORDS=1|0`
+
+임의 날짜를 일별로 나눠 수동 수집(기본 대상은 어제까지 최근 `WINDOW_DAYS`일):
+
+```bash
+cd backend-spike
+BASEBALL_LIVE_KR_DB_ENABLED=1 npm run collect:auto -- --date 20261003 --delay-ms 2000
+BASEBALL_LIVE_KR_DB_ENABLED=1 npm run collect:auto -- --from 20261001 --to 20261003 --delay-ms 2000 --no-player-records
+BASEBALL_LIVE_KR_DB_ENABLED=1 npm run collect:auto -- --to 20261003 --days 7 --delay-ms 2000
+```
+
+`--dates 20261001,20261002`처럼 날짜 목록을 지정할 수도 있습니다. 기본적으로 이미 성공한 날짜는 건너뛰며, 강제로 다시 수집하려면 `--force`를 붙입니다. `collect:auto`는 날짜를 순서대로 처리하며 월별 일정 요청은 실행 중 한 번만 재사용합니다.
+
 ## 배포 준비
 
 macOS 배포와 원격 테스트 체크리스트는 `CONTEXT/macos-release-operations.md`를 기준으로 유지합니다.

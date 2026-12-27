@@ -151,3 +151,18 @@ manifest에서 확인한다.
 ## 6. 보존 정책
 
 `artifacts/source-collection/`은 수집 산출물이며 git에는 넣지 않는다. 회귀 가치가 있는 날짜만 선별해 `backend-spike/fixtures/catalog/` 또는 `backend-spike/fixtures/202606-completed/`로 승격한다.
+
+## 7. 자동 DB 수집
+
+Updated: 2026-12-27
+
+- `NODE_ENV=production` backend는 매일 02:10 KST에 전날까지의 최근 7일(KST, `BASEBALL_LIVE_KR_AUTO_COLLECT_WINDOW_DAYS`로 조정)을 하루씩 순차 자동 수집한다. 개발/테스트에서는 `BASEBALL_LIVE_KR_AUTO_COLLECT_ENABLED=1`일 때만 동작한다.
+- 날짜별로 일정(월 1회 캐시)/게임 목록/일별 순위를 순차 요청하고, 선수 기록 6개 페이지는 실행당 한 번만 이어서 요청한다. 기본 요청 간격은 1.5초다.
+- DB 반영: `games`, `game_snapshots`, `team_season_records`, `players`, `player_batting_season_records`, `player_pitching_season_records`, `raw_sources`.
+- 성공 날짜는 `collection_day_stats`(migration 6)에 날짜별 요청 수/소요 시간/행 수/상태 분포/오류와 함께 기록하고, 이후 실행에서 이미 성공한 날짜는 건너뛴다. 실행 단위 결과는 `collection_runs`(migration 5)에 from/to/window/집계 summary JSON으로 저장한다.
+- 로그: scheduler가 계획(요청/대기/건너뜀 날짜), 날짜별 저장/실패, 선수 기록 결과, 최종 집계(수집/건너뜀/실패 날짜 수, 게임·스냅샷·팀 순위 합계, 요청 수, 소요 시간)를 구조화 로그로 남긴다. CLI는 `[collect:auto]` 진행/집계 로그와 전체 summary JSON을 출력한다.
+- 실패는 15분 간격 최대 3회 재시도 후 다음 날 스케줄로 넘기며, 재시도 시 성공한 날짜는 건너뛴다. 다음 날 window에도 실패한 날짜가 포함되어 다시 시도된다.
+- 수동 CLI: `npm run collect:auto -- --date YYYYMMDD --delay-ms 2000` (`--dates`, `--from/--to`, `--to`+`--days`, `--force`, `--no-player-records` 지원). 기본 대상은 어제까지 최근 7일이며 이미 성공한 날짜는 건너뛴다. 자세한 환경변수는 `docs/dev.md` 참고.
+- 검증(2026-12-27): typecheck, `npm test` 38 files/226 tests, `npm run build` 통과.
+- 실제 원격 KBO 7일 수집(`--to 20261003 --days 7 --delay-ms 2000`): 20260927~20261003 7/7 날짜 성공, games 23, snapshots 23, team records 70, 요청 22회, 43,572ms, player records batting 20/pitching 18. `collection_runs` 1행(집계 summary 포함), `collection_day_stats` 7행 저장 확인. 로컬 DB 최종: games 23, game_snapshots 28(과거 20261003 5건 포함 append), team_season_records 92, players 38, batting 20, pitching 18, raw_sources 60, migration 6 적용.
+- 재실행 중복 방지 확인(`--no-player-records`): 7일 모두 skipped, 원격 요청 0회, 소요 1ms, `collection_runs`에 manual-cli 실행 1행 추가 기록.
