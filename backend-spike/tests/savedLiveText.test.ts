@@ -28,6 +28,7 @@ const GAME_ID = '20260601LGHT0'
 const FIRST = ['1회초 LG 공격', '1번타자 홍창기', '홍창기 : 중견수 앞 1루타', '2번타자 신민재', '1루주자 홍창기 : 2루까지 진루', '신민재 : 볼넷']
 const FIRST_BOTTOM = ['1회말 KIA 공격', '1번타자 김도영', '김도영 : 좌월 홈런 (홈런거리:120M)']
 const SECOND = ['2회초 LG 공격', '1번타자 홍창기', '투수 양현종 : 투수 전상현 (으)로 교체', '홍창기 : 삼진 아웃']
+const END = ['승리투수: 양현종', '경기종료']
 const TEAMS = { away: 'LG', home: 'KIA' }
 
 /** Like the real page: innings ascend, and each inning block lists its newest line first. */
@@ -75,7 +76,7 @@ describe('classifyOutcome', () => {
 
 describe('parsePlateAppearances', () => {
   it('pairs each batter with the pitcher on the mound, also for a team that never changed pitchers', () => {
-    expect(parse(FIRST, FIRST_BOTTOM, SECOND).map((item) => [
+    expect(parse(FIRST, FIRST_BOTTOM, SECOND, END).map((item) => [
       item.inning, item.half, item.sequence, item.batter, item.pitcher, item.outcome
     ])).toEqual([
       [1, 'top', 1, '홍창기', '양현종', 'single'],
@@ -110,6 +111,11 @@ describe('parsePlateAppearances', () => {
     expect(pitchers(FIRST, ['3회초 LG 공격', change('전상현', '정해영'), '문보경 : 볼넷'])).toEqual([null, null, '정해영'])
     // The next change names the same pitcher, so nobody else pitched in between.
     expect(pitchers(SECOND, fourth, [change('전상현', '정해영')])).toEqual(['전상현', '전상현'])
+  })
+
+  it('uses the box score pitcher only when the text reaches the end of the game', () => {
+    expect(parse(FIRST).map((item) => item.pitcher)).toEqual([null, null])
+    expect(parse(FIRST, END).map((item) => item.pitcher)).toEqual(['전상현', '전상현'])
   })
 
   it('does not take a review notice for an inning header or a steal for a result', () => {
@@ -215,7 +221,7 @@ describe('from a saved file to the response', () => {
     seedPitcherRecord(tempDirs, 'baseball-live-kr-matchup-')
     const dir = mkdtempSync(join(tmpdir(), 'saved-live-text-'))
     tempDirs.push(dir)
-    writeFileSync(join(dir, 'game.html'), savedPage([...FIRST, ...FIRST_BOTTOM, ...SECOND]))
+    writeFileSync(join(dir, 'game.html'), savedPage([...FIRST, ...FIRST_BOTTOM, ...SECOND, ...END]))
     const run = (...args: string[]) =>
       execFileSync('npx', ['tsx', 'scripts/import-saved-live-text.ts', dir, ...args], { encoding: 'utf8' })
     const current = async () => {

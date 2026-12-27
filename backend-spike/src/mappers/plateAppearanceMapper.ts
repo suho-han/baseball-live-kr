@@ -23,6 +23,7 @@ type TeamEvent = { inning: number } & ({ change: PitchingChange } | { appearance
 
 const RESULT_LINE = /^([가-힣A-Za-z0-9.·-]{1,25})\s*:\s*(\S.*)$/
 const PITCHING_CHANGE = /^(?:(투수)\s+)?([^:]+?)\s*:\s*투수\s+(\S+)\s*\(으\)로 교체$/
+const GAME_END = /^경기\s*종료$/
 const NOT_A_RESULT = /\(으\)로 교체$|수비위치 변경/
 const NON_BATTER_LABEL = /^(?:승리투수|패전투수|세이브(?:투수)?|홀드(?:투수)?|주심|심판)$/
 
@@ -106,6 +107,7 @@ export function parsePlateAppearances(html: string, teamNames: { away: string, h
   let section = null as InningHalf | null
   let last = null as PlateAppearance | null
   let sequence = 0
+  let ended = false
 
   for (const line of chronologicalLines(html)) {
     const header = parseInningHeader(line)
@@ -120,6 +122,10 @@ export function parsePlateAppearances(html: string, teamNames: { away: string, h
       continue
     }
     if (!section) {
+      continue
+    }
+    if (GAME_END.test(line)) {
+      ended = true
       continue
     }
 
@@ -150,11 +156,13 @@ export function parsePlateAppearances(html: string, teamNames: { away: string, h
     events[section.half].push({ inning: section.inning, appearance: last })
   }
 
-  // A team that never changed its pitcher used only the one in its box score. The home team pitches in the top half.
-  const unbroken = isUnbroken(halves)
+  // A team that never changed its pitcher used only the one in its box score, which names the latest pitcher.
+  // That needs the whole game: a change can also be in innings missing from the end.
+  // The home team pitches in the top half.
+  const complete = ended && isUnbroken(halves)
   const inningsOf = (half: InningHalf['half']): Set<number> =>
     new Set(halves.filter((item) => item.half === half).map((item) => item.inning))
-  assignPitchers(events.top, inningsOf('top'), unbroken ? parseBoxScorePitcher(html, teamNames.home) : null)
-  assignPitchers(events.bottom, inningsOf('bottom'), unbroken ? parseBoxScorePitcher(html, teamNames.away) : null)
+  assignPitchers(events.top, inningsOf('top'), complete ? parseBoxScorePitcher(html, teamNames.home) : null)
+  assignPitchers(events.bottom, inningsOf('bottom'), complete ? parseBoxScorePitcher(html, teamNames.away) : null)
   return { halves, appearances }
 }
