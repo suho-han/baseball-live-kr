@@ -790,6 +790,7 @@ private struct MyTeamSummaryCardView: View {
 
                 Divider()
                     .overlay(accentColor.opacity(0.42))
+                    .overlay(KboColorToken.teamBorderLift)
 
                 KboMetricRow(metrics, layout: .vertical)
                     .fixedSize(horizontal: false, vertical: true)

@@ -71,6 +71,7 @@ struct TeamSelectionCard: View {
     let team: KboTeamOption
     let isSelected: Bool
     let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     private var accentColor: Color {
         TeamColorResolver.color(forTeamID: team.id)
@@ -143,7 +144,7 @@ struct TeamSelectionCard: View {
     private var selectionMark: some View {
         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
             .font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(isSelected ? accentColor : KboTheme.secondaryText.opacity(0.72))
+            .foregroundStyle(isSelected ? TeamColorResolver.foregroundColor(forTeamID: team.id, in: colorScheme) : KboTheme.secondaryText.opacity(0.72))
     }
 }
 
