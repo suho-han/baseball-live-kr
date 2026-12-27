@@ -40,6 +40,27 @@ export function toKboDate(input?: string, now?: Date): string {
   return normalizeInputDate(input, now).replaceAll('-', '')
 }
 
+export function shiftKboDate(kboDate: string, days: number): string {
+  const normalized = toKboDate(kboDate)
+  const date = new Date(Date.UTC(
+    Number(normalized.slice(0, 4)),
+    Number(normalized.slice(4, 6)) - 1,
+    Number(normalized.slice(6, 8)) + days
+  ))
+  return [
+    String(date.getUTCFullYear()).padStart(4, '0'),
+    String(date.getUTCMonth() + 1).padStart(2, '0'),
+    String(date.getUTCDate()).padStart(2, '0')
+  ].join('')
+}
+
+/** Chronological KBO dates ending at `endKboDate`, inclusive. */
+export function kboDateWindow(endKboDate: string, days: number): string[] {
+  const normalizedEnd = toKboDate(endKboDate)
+  const count = Number.isFinite(days) ? Math.max(1, Math.trunc(days)) : 1
+  return Array.from({ length: count }, (_, index) => shiftKboDate(normalizedEnd, index - (count - 1)))
+}
+
 /** Game start times come as `2026-06-13T18:30:00+09:00` or, from KBO, `20260613T18:30:00+09:00`, which Date.parse rejects. */
 export function parseStartTime(value: string | null | undefined): Date | null {
   const trimmed = value?.trim()

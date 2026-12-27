@@ -17,6 +17,7 @@
     "collect:probable-pitchers": "tsx scripts/collect-probable-pitcher-records.ts",
     "validate:data": "tsx scripts/validate-data-quality.ts",
     "collect:source": "tsx scripts/collect-source-data.ts",
+    "collect:auto": "tsx scripts/collect-auto.ts",
     "extract:league-records": "tsx scripts/extract-league-record-data.ts",
     "dump:players": "tsx scripts/dump-player-records-source.ts"
   },

@@ -1,5 +1,6 @@
 import { prepareDatabaseFile } from './db/databaseFile.js'
 import { buildServer } from './server.js'
+import { startAutoSourceCollection, type AutoCollectionScheduler } from './services/autoCollectionScheduler.js'
 import { backendVersion } from './version.js'
 
 const port = Number(process.env.PORT ?? 17361)
@@ -19,9 +20,15 @@ try {
   server.log.error({ err: error }, 'failed to prepare the database file')
 }
 
+let autoCollection: AutoCollectionScheduler | null = null
+server.addHook('onClose', async () => {
+  autoCollection?.stop()
+})
+
 try {
   await server.listen({ port, host })
   server.log.info({ port, host, version: backendVersion }, 'backend-spike server started')
+  autoCollection = startAutoSourceCollection(server.log)
 } catch (error) {
   const startError = error instanceof Error ? error : new Error(String(error))
   server.log.error(startError, 'failed to start backend-spike server')
