@@ -774,7 +774,7 @@ private struct MyTeamSummaryCardView: View {
                 VStack(alignment: .leading, spacing: 7) {
                     Text("응원팀 현황")
                         .font(KboTypographyToken.caption(scaledBy: fontScale))
-                        .foregroundStyle(KboTheme.secondaryText)
+                        .foregroundStyle(KboTheme.primaryText.opacity(0.78))
 
                     HStack(spacing: 8) {
                         TeamLogoTokenView(teamID: team.id, fallbackName: team.name)
@@ -1136,6 +1136,11 @@ private struct FeaturedGameCardView: View {
     private var featuredHeader: some View {
         HStack(alignment: .center, spacing: 9) {
             LiveBadgeView(text: statusPillText, style: badgeStyle)
+                .overlay {
+                    // Keeps the red LIVE badge apart from a red team's light.
+                    RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
+                        .stroke(Color.white.opacity(0.45), lineWidth: 1)
+                }
 
             Text(gameDateTimeText)
                 .font(KboTypographyToken.caption(scaledBy: fontScale))
@@ -1599,7 +1604,7 @@ private struct CountLampsView: View {
         HStack(spacing: 4) {
             Text(label)
                 .font(.system(size: 9, weight: .black))
-                .foregroundStyle(KboTheme.secondaryText)
+                .foregroundStyle(KboTheme.primaryText.opacity(0.78))
                 .frame(width: 8, alignment: .leading)
 
             ForEach(0..<total, id: \.self) { index in

@@ -145,7 +145,7 @@ All spacing derives from a 4pt base.
 ### Team Glow
 
 - Structure: `TeamGlow` is a radial light in the team color that fades from one corner with an eased falloff. `TeamMatchupBackground` puts the away team at the top left and the home team at the bottom right over opaque `featuredGameBase`, with a faint highlight on top and a darker bottom.
-- Usage: featured game card (strength 0.85), my-team card (0.34, one corner), and game detail page tint (`TeamMatchupPageTint`, 0.26).
+- Usage: featured game card (strength 0.85), my-team card (0.34, one corner), and game detail page tint (`TeamMatchupPageTint`, 0.20).
 - Color: always `TeamColorResolver.glowColor(forTeamID:)`. It brightens navy, maroon, and black team colors within the same hue so they read as light. Borders and badges keep the plain team color.
 - Accessibility: text on the featured card is white at 78% or more in both appearances. Do not raise the strengths without checking the red teams.
 

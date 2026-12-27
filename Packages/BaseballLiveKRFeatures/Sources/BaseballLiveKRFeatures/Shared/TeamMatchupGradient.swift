@@ -72,8 +72,8 @@ struct TeamMatchupPageTint: View {
 
     var body: some View {
         ZStack {
-            TeamGlow(teamID: homeTeamID, corner: .bottomTrailing, strength: 0.26)
-            TeamGlow(teamID: awayTeamID, corner: .topLeading, strength: 0.26)
+            TeamGlow(teamID: homeTeamID, corner: .bottomTrailing, strength: 0.20)
+            TeamGlow(teamID: awayTeamID, corner: .topLeading, strength: 0.20)
         }
     }
 }
