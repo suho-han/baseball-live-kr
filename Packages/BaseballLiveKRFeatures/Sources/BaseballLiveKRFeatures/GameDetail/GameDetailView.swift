@@ -129,7 +129,7 @@ public struct GameDetailView: View {
 
             Text(topLineDetail(for: game))
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(KboTheme.secondaryText)
+                .foregroundStyle(KboTheme.primaryText.opacity(0.78))
 
             Spacer()
         }
