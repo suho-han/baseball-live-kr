@@ -100,6 +100,18 @@ describe('parsePlateAppearances', () => {
       .map((item) => item.pitcher)).toEqual([null, null, '정해영'])
   })
 
+  it('does not carry a pitching change across a missing inning', () => {
+    const fourth = ['4회초 LG 공격', '문보경 : 볼넷']
+    const change = (from: string, to: string) => `투수 ${from} : 투수 ${to} (으)로 교체`
+    const pitchers = (...lines: string[][]) => parse(...lines).map((item) => item.pitcher)
+
+    expect(pitchers(SECOND, fourth)).toEqual(['전상현', null])
+    expect(pitchers(SECOND, ['3회초 LG 공격', '박동원 : 볼넷'], fourth)).toEqual(['전상현', '전상현', '전상현'])
+    expect(pitchers(FIRST, ['3회초 LG 공격', change('전상현', '정해영'), '문보경 : 볼넷'])).toEqual([null, null, '정해영'])
+    // The next change names the same pitcher, so nobody else pitched in between.
+    expect(pitchers(SECOND, fourth, [change('전상현', '정해영')])).toEqual(['전상현', '전상현'])
+  })
+
   it('does not take a review notice for an inning header or a steal for a result', () => {
     const items = parse(FIRST, [
       '1루주자 신민재 : 도루로 2루까지 진루',

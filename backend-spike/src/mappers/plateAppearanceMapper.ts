@@ -19,7 +19,7 @@ export interface PlateAppearance extends InningHalf {
 }
 
 interface PitchingChange { from: string | null, to: string }
-type TeamEvent = { change: PitchingChange } | { appearance: PlateAppearance }
+type TeamEvent = { inning: number } & ({ change: PitchingChange } | { appearance: PlateAppearance })
 
 const RESULT_LINE = /^([가-힣A-Za-z0-9.·-]{1,25})\s*:\s*(\S.*)$/
 const PITCHING_CHANGE = /^(?:(투수)\s+)?([^:]+?)\s*:\s*투수\s+(\S+)\s*\(으\)로 교체$/
@@ -46,23 +46,39 @@ export function classifyOutcome(text: string): PlateAppearanceOutcome {
   return OUTCOMES.find(([pattern]) => pattern.test(result))?.[1] ?? 'unknown'
 }
 
-/** Works out who was pitching from the changes before and after each plate appearance. */
-function assignPitchers(events: readonly TeamEvent[], onlyPitcher: string | null): void {
-  const changes = events.flatMap((event, index) => 'change' in event ? [{ index, ...event.change }] : [])
+/**
+ * Works out who was pitching from the changes before and after each plate appearance.
+ * `innings` are the innings on the page for this half: a missing one can hide a change.
+ */
+function assignPitchers(events: readonly TeamEvent[], innings: ReadonlySet<number>, onlyPitcher: string | null): void {
+  const hasEveryInning = (from: number, to: number): boolean => {
+    for (let inning = from; inning <= to; inning += 1) {
+      if (!innings.has(inning)) {
+        return false
+      }
+    }
+    return true
+  }
+  const changes = events.flatMap((event, index) => 'change' in event ? [{ index, inning: event.inning, ...event.change }] : [])
   events.forEach((event, index) => {
     if (!('appearance' in event)) {
       return
     }
 
-    const arrived = changes.filter((change) => change.index < index).at(-1)?.to ?? null
-    const left = changes.find((change) => change.index > index)?.from ?? null
+    const previous = changes.filter((change) => change.index < index).at(-1)
+    const next = changes.find((change) => change.index > index)
+    const arrived = previous?.to ?? null
+    const left = next?.from ?? null
     if (changes.length === 0) {
       event.appearance.pitcher = onlyPitcher
     } else if (arrived && left) {
-      // A mismatch means a change is missing from the text.
+      // A mismatch means a change is missing from the text. A match holds even across a missing
+      // inning, because a pitcher who left cannot return.
       event.appearance.pitcher = arrived === left ? arrived : null
-    } else {
-      event.appearance.pitcher = arrived ?? left
+    } else if (previous && arrived) {
+      event.appearance.pitcher = hasEveryInning(previous.inning, event.inning) ? arrived : null
+    } else if (next && left) {
+      event.appearance.pitcher = hasEveryInning(event.inning, next.inning) ? left : null
     }
   })
 }
@@ -109,7 +125,7 @@ export function parsePlateAppearances(html: string, teamNames: { away: string, h
 
     const change = PITCHING_CHANGE.exec(line)
     if (change?.[2] && change[3]) {
-      events[section.half].push({ change: { from: change[1] ? change[2] : null, to: change[3] } })
+      events[section.half].push({ inning: section.inning, change: { from: change[1] ? change[2] : null, to: change[3] } })
       continue
     }
 
@@ -131,12 +147,14 @@ export function parsePlateAppearances(html: string, teamNames: { away: string, h
     sequence += 1
     last = { ...section, sequence, batter: result[1], pitcher: null, outcome, text: result[2] }
     appearances.push(last)
-    events[section.half].push({ appearance: last })
+    events[section.half].push({ inning: section.inning, appearance: last })
   }
 
   // A team that never changed its pitcher used only the one in its box score. The home team pitches in the top half.
   const unbroken = isUnbroken(halves)
-  assignPitchers(events.top, unbroken ? parseBoxScorePitcher(html, teamNames.home) : null)
-  assignPitchers(events.bottom, unbroken ? parseBoxScorePitcher(html, teamNames.away) : null)
+  const inningsOf = (half: InningHalf['half']): Set<number> =>
+    new Set(halves.filter((item) => item.half === half).map((item) => item.inning))
+  assignPitchers(events.top, inningsOf('top'), unbroken ? parseBoxScorePitcher(html, teamNames.home) : null)
+  assignPitchers(events.bottom, inningsOf('bottom'), unbroken ? parseBoxScorePitcher(html, teamNames.away) : null)
   return { halves, appearances }
 }
