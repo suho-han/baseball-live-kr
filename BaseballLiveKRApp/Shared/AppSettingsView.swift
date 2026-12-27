@@ -342,7 +342,7 @@ struct AppSettingsView: View {
                 .font(KboTypographyToken.caption)
                 .lineLimit(1)
         }
-        .foregroundStyle(selectedTeam == nil ? KboTheme.secondaryText : foregroundColor)
+        .foregroundStyle(selectedTeam == nil ? KboTheme.secondaryText : foregroundColor.mix(with: KboTheme.primaryText, by: 0.45))
         .padding(.horizontal, KboSpacingToken.medium)
         .padding(.vertical, KboSpacingToken.small)
         .background(accentColor.opacity(selectedTeam == nil ? 0.08 : 0.14))

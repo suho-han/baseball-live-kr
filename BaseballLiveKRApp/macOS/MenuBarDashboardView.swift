@@ -787,11 +787,11 @@ private enum BackendServerStatus {
         case .checking:
             return .secondary
         case .active:
-            return .green
+            return KboColorToken.success
         case .inactive:
-            return .red
+            return KboColorToken.danger
         case .notConfigured:
-            return .orange
+            return KboColorToken.warning
         }
     }
 
