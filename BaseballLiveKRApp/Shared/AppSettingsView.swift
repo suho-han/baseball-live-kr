@@ -348,6 +348,8 @@ struct AppSettingsView: View {
         .overlay {
             Capsule()
                 .stroke(accentColor.opacity(selectedTeam == nil ? 0.18 : 0.38), lineWidth: 1)
+            Capsule()
+                .stroke(selectedTeam == nil ? Color.clear : KboColorToken.teamBorderLift, lineWidth: 1)
         }
     }
 

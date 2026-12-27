@@ -54,7 +54,10 @@ public struct TeamBadgeView: View {
         .clipShape(Capsule())
         .overlay {
             Capsule()
-                .stroke(borderColor, lineWidth: emphasis == .highlighted ? 1.5 : 1)
+                .stroke(borderColor, lineWidth: borderWidth)
+            // A caller-set text color means the badge sits on dark artwork in both appearances.
+            Capsule()
+                .stroke(foregroundColor?.opacity(0.30) ?? KboColorToken.teamBorderLift, lineWidth: borderWidth)
         }
     }
 
@@ -77,6 +80,10 @@ public struct TeamBadgeView: View {
         case .highlighted:
             return accentColor.opacity(0.30)
         }
+    }
+
+    private var borderWidth: CGFloat {
+        emphasis == .highlighted ? 1.5 : 1
     }
 
     private var borderColor: Color {

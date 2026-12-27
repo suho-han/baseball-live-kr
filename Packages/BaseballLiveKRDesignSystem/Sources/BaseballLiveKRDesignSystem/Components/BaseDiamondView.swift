@@ -49,7 +49,7 @@ private struct DiamondBase: View {
     }
 
     private var borderColor: Color {
-        isOccupied ? KboSemanticColorToken.statusScheduled : KboSurfaceToken.glassBorder.opacity(0.68)
+        isOccupied ? KboSemanticColorToken.statusScheduled : KboSurfaceToken.glassBorder
     }
 
     private var baseCornerRadius: CGFloat {

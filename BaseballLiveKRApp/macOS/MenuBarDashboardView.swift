@@ -275,7 +275,7 @@ struct MenuBarDashboardView: View {
                     .clipShape(Circle())
                     .overlay {
                         Circle()
-                            .stroke(KboSurfaceToken.glassBorder.opacity(0.55), lineWidth: 1)
+                            .stroke(KboSurfaceToken.glassBorder.opacity(0.70), lineWidth: 1)
                     }
             }
             .buttonStyle(.plain)
@@ -288,7 +288,7 @@ struct MenuBarDashboardView: View {
         .clipShape(RoundedRectangle(cornerRadius: Layout.controlCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Layout.controlCornerRadius, style: .continuous)
-                .stroke(KboSurfaceToken.glassBorder.opacity(0.48), lineWidth: 1)
+                .stroke(KboSurfaceToken.glassBorder.opacity(0.70), lineWidth: 1)
         }
         .help(backendStatus.helpText)
     }

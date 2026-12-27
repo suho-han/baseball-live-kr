@@ -102,6 +102,10 @@ struct TeamSelectionCard: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(isSelected ? accentColor.opacity(0.78) : KboSurfaceToken.cardBorder.opacity(0.82), lineWidth: isSelected ? 1.5 : 1)
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .stroke(KboColorToken.teamBorderLift, lineWidth: 1.5)
+                }
             }
             .shadow(color: isSelected ? accentColor.opacity(0.14) : .clear, radius: 8, x: 0, y: 4)
         }
@@ -120,6 +124,8 @@ struct TeamSelectionCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(accentColor.opacity(isSelected ? 0.72 : 0.38), lineWidth: isSelected ? 1.5 : 1)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(KboColorToken.teamBorderLift, lineWidth: isSelected ? 1.5 : 1)
         }
     }
 
