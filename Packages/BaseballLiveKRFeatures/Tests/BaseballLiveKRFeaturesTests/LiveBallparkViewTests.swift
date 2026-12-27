@@ -258,7 +258,14 @@ struct LiveBallparkViewTests {
                     strikeoutsPerNine: 9.6, walksPerNine: 2.1, opponentOps: 0.64
                 ),
                 scoringPosition: ScoringPositionNote(avg: 0.345, seasonAvg: 0.287, comparedToSeason: .higher),
-                matchup: MatchupRecord(plateAppearances: 5, atBats: 4, hits: 2, homeRuns: 1, walks: 1, avg: 0.5)
+                matchup: MatchupRecord(
+                    plateAppearances: 5, atBats: 4, hits: 2, homeRuns: 1, walks: 1, avg: 0.5,
+                    games: 2, from: "20260418", to: "20260520",
+                    recent: [
+                        ("20260520", 7, "좌월 홈런 (홈런거리:120M)"), ("20260520", 4, "볼넷"), ("20260520", 2, "유격수 땅볼 아웃"),
+                        ("20260418", 6, "중견수 앞 1루타"), ("20260418", 3, "우익수 플라이 아웃")
+                    ].map { MatchupPlateAppearance(date: $0.0, inning: InningState(number: $0.1, half: .bottom), text: $0.2) }
+                )
             ),
             probablePitchers: ProbablePitchers(away: ProbablePitcher(name: field[0]), home: ProbablePitcher(name: sample.homeStarter)),
             recentPlay: "6회말 \(sample.home.name) \(sample.doubled) 좌중간 2루타, 1사 2,3루",

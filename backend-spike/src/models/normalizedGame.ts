@@ -54,6 +54,10 @@ export interface NormalizedGame {
   current: {
     batter: string | null
     pitcher: string | null
+    batterId?: string | null
+    pitcherId?: string | null
+    /** This batter against this pitcher. Null until one of their plate appearances is stored. */
+    matchup?: MatchupRecord | null
   } | null
   probablePitchers: {
     away: ProbablePitcherSummary
@@ -89,6 +93,33 @@ export interface NormalizedGame {
     rawTopBottomCode: string | null
     fetchedAt: string
   }
+}
+
+export interface MatchupRecord {
+  /** Show this next to the average: most pairs have only a few. */
+  plateAppearances: number
+  atBats: number
+  hits: number
+  doubles: number
+  triples: number
+  homeRuns: number
+  walks: number
+  hitByPitch: number
+  strikeouts: number
+  avg: number | null
+  games: number
+  /** First and last game counted (YYYYMMDD). Only imported games count, so this is not a career record. */
+  from: string
+  to: string
+  /** Newest first. */
+  recent: MatchupPlateAppearance[]
+}
+
+export interface MatchupPlateAppearance {
+  date: string
+  inning: number
+  half: 'top' | 'bottom'
+  text: string
 }
 
 export type StarterStatus = 'ready' | 'missing' | 'notDue'

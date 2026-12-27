@@ -6,6 +6,7 @@ import { recordCacheHit, recordCacheMiss, recordCacheStale, recordSourceFailure,
 import { listLatestGameSnapshots } from '../repositories/gameSnapshotRepository.js'
 import { listTeamSeasonRecords, upsertTeamSeasonRecords } from '../repositories/teamRecordRepository.js'
 import { announcedGamesAhead } from './announcedSchedule.js'
+import { attachMatchup } from './matchupEnrichment.js'
 import { enrichPreviousAtBatResult } from './liveTextEnrichment.js'
 import { clearMonthScheduleSourceCacheForTests, loadKboMonthGameSource } from './monthScheduleSource.js'
 import { enrichProbablePitcherRecords } from './probablePitcherEnrichment.js'
@@ -121,7 +122,7 @@ async function loadMonthGames(kboDate: string) {
 
   const teamRecords = teamRecordsById(await loadTeamStandingsEntries(kboDate))
   const games = enrichedGames
-    .map((game) => enrichTeamRecords(game, teamRecords))
+    .map((game) => attachMatchup(enrichTeamRecords(game, teamRecords)))
     .sort((lhs, rhs) => {
       const lhsStart = lhs.startTime ?? lhs.date
       const rhsStart = rhs.startTime ?? rhs.date
@@ -152,7 +153,7 @@ export async function getTodayGames(date?: string) {
   if (dbGames.length > 0) {
     return {
       date: kboDate,
-      games: dbGames
+      games: dbGames.map(attachMatchup)
     }
   }
 

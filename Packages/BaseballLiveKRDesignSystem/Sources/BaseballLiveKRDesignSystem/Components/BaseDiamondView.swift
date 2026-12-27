@@ -22,6 +22,8 @@ public struct BaseDiamondView: View {
             DiamondBase(isOccupied: firstOccupied, baseName: "1B")
                 .offset(x: KboSpacingToken.medium)
         }
+        // Second base sits above the other two, so center the group or it spills over the top of the frame.
+        .offset(y: KboSpacingToken.medium / 2)
         .frame(width: 40, height: 32)
     }
 }

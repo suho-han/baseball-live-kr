@@ -237,6 +237,33 @@ const migrations: Migration[] = [
       alter table player_pitching_season_records add column opponent_slg real;
       alter table player_pitching_season_records add column opponent_ops real;
     `
+  },
+  {
+    // 5 to 8 are taken by unmerged work, so this number stays clear of them. Order does not matter.
+    version: 9,
+    name: 'plate_appearances',
+    sql: `
+      create table if not exists plate_appearances (
+        source text not null,
+        game_id text not null,
+        game_date text not null,
+        season integer not null,
+        inning integer not null,
+        half text not null,
+        sequence integer not null,
+        batting_team_id text not null,
+        pitching_team_id text not null,
+        batter_name text not null,
+        pitcher_name text,
+        outcome text not null,
+        result_text text not null,
+        updated_at text not null,
+        primary key (game_id, inning, half, sequence)
+      );
+
+      create index if not exists idx_plate_appearances_matchup
+        on plate_appearances(batter_name, pitcher_name, game_date);
+    `
   }
 ]
 

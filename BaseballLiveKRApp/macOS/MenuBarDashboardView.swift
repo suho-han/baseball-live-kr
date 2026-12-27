@@ -698,7 +698,6 @@ private struct MenuBarGameStateBlockView: View {
                     secondOccupied: bases.second,
                     thirdOccupied: bases.third
                 )
-                .frame(width: 31, height: 24)
             }
         }
         .padding(.horizontal, 11)

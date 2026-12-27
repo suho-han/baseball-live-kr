@@ -371,6 +371,11 @@ curl -fsS https://api.baseball-live.kro.kr/v1/health
 - macOS에서 내려받아 실행할 수 있는 파일 묶음 준비하기
 - 정식 배포에 필요한 서명과 보안 확인은 다음 단계로 분리하기
 
+## 커밋과 PR 작성
+
+- PR 제목, 본문, 댓글과 커밋 메시지에 Claude 세션 링크(`https://claude.ai/code/session_...`)를 넣지 않습니다. 커밋 끝의 `Claude-Session:` 줄도 넣지 않습니다.
+- 도구가 자동으로 붙였다면 올리기 전에 지웁니다.
+
 ## 참고 문서
 
 - `CONTEXT/README.md`

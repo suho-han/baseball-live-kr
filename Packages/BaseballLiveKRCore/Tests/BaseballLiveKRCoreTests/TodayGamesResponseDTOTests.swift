@@ -396,13 +396,19 @@ struct CurrentPlayerStatTests {
                           "strikeoutsPerNine":9.6,"walksPerNine":2.1,"opponentOps":0.64},
          "scoringPosition":{"avg":0.345,"seasonAvg":0.287,"comparedToSeason":"higher"},
          "matchup":{"plateAppearances":5,"atBats":4,"hits":2,"doubles":0,"triples":0,"homeRuns":1,"walks":1,
-                    "hitByPitch":0,"strikeouts":1,"avg":0.5,"sources":[{"source":"kbo","from":"20270401","to":"20270612"}]}}
+                    "hitByPitch":0,"strikeouts":1,"avg":0.5,"games":2,"from":"20270401","to":"20270612",
+                    "recent":[{"date":"20270612","inning":3,"half":"bottom","text":"좌월 홈런"}]}}
         """#
         let current = try #require(GameDTOMapper.mapCurrentMatchup(JSONDecoder().decode(CurrentMatchupDTO.self, from: Data(json.utf8))))
         #expect(GameProjectionFormatter.seasonLine(for: current.batterSeason) == "타율 .287 · 14홈런 · 51타점 · OPS .871")
         #expect(GameProjectionFormatter.seasonLine(for: current.pitcherSeason) == "7승 3패 · ERA 2.84 · WHIP 1.09 · 52⅓이닝 · 88K")
         #expect(GameProjectionFormatter.rateLine(for: current.pitcherSeason) == "K/9 9.6 · BB/9 2.1 · 피OPS .640")
         #expect(GameProjectionFormatter.matchupLine(for: current.matchup) == "5타석 4타수 2안타 1홈런 1볼넷 1삼진 · .500")
+        let matchup = try #require(current.matchup)
+        #expect(GameProjectionFormatter.matchupPeriod(for: matchup) == "2027.4.1 ~ 2027.6.12 · 2경기")
+        #expect(matchup.recent == [
+            MatchupPlateAppearance(date: "20270612", inning: InningState(number: 3, half: .bottom), text: "좌월 홈런")
+        ])
         #expect(GameProjectionFormatter.scoringPositionLine(for: current.scoringPosition) == "득점권 .345 (시즌 .287)")
         #expect(current.scoringPosition?.comparedToSeason == .higher)
         #expect(GameProjectionFormatter.staleStatNote(asOf: "20260612", gameDate: "20260614") == "6.12 기준")

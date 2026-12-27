@@ -10,7 +10,7 @@ const RUNNER_LINE = /^([123])(?:루)?주자\s+([^:]+?)\s*:\s*(.+)$/
 const SUBSTITUTION_LINE = /^([^:]+?)\s*:\s*(.+?)\s*\(으\)로 교체$/
 const POSITION_CHANGE_LINE = /^([^:]+?)\s*:\s*([^\s:(]+)\(으\)로 수비위치 변경$/
 const RESULT_LINE = /^([가-힣A-Za-z0-9.·-]{1,25})\s*:\s*(\S.*)$/
-const NON_BATTER_LABEL = /^(?:승리투수|패전투수|세이브|홀드|주심|심판)$/
+const NON_BATTER_LABEL = /^(?:승리투수|패전투수|무승부투수|세이브(?:투수)?|홀드(?:투수)?|주심|심판)$/
 const SCORING_TEXT = /홈인|홈런/
 
 type PlayDraft = Omit<Play, 'id'>

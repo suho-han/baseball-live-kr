@@ -5,7 +5,7 @@ function isAtBatResultLine(line: string): boolean {
     return false
   }
 
-  if (/^(?:승리투수|패전투수|세이브|홀드)\s*:/.test(line)) {
+  if (/^(?:승리투수|패전투수|무승부투수|세이브(?:투수)?|홀드(?:투수)?)\s*:/.test(line)) {
     return false
   }
 
