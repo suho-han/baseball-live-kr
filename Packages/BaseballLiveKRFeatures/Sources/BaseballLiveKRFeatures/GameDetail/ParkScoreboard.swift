@@ -198,7 +198,7 @@ private struct ParkScoreboardContent {
                 HStack(spacing: 0) {
                     Text("\(batter.battingOrder)")
                         .font(style.font(13, .bold))
-                        .foregroundStyle(palette.number)
+                        .foregroundStyle(isUp ? palette.text : palette.number)
                         .frame(width: 17, height: 16)
                         .background(palette.numberBox ?? .clear)
                         .padding(.leading, 6)
@@ -220,7 +220,8 @@ private struct ParkScoreboardContent {
                             .padding(.trailing, 8)
                     }
                 }
-                .frame(height: 20)
+                // Rows share out the height when the middle is the taller part.
+                .frame(minHeight: 20, maxHeight: .infinity)
                 .background(isUp ? palette.batter : .clear)
             }
             if let pitcher = lineup.pitcher {
@@ -246,7 +247,7 @@ private struct ParkScoreboardContent {
                             .padding(.trailing, 8)
                     }
                 }
-                .frame(height: 21)
+                .frame(minHeight: 21, maxHeight: .infinity)
             }
         }
     }
@@ -260,7 +261,7 @@ private struct ParkScoreboardContent {
                 bases: game.bases,
                 style: style
             )
-            .frame(height: 202)
+            .frame(minHeight: 202, maxHeight: .infinity)
         }
     }
 
@@ -344,15 +345,16 @@ private struct ParkScoreboardContent {
     }
 
     private func pitcherBlock(isLarge: Bool) -> some View {
-        playerBlock(role: "투수", name: game.current?.pitcher, note: nil, stats: pitcherStats, isLarge: isLarge)
+        // The label color is picked for the board, not for a panel in another color.
+        playerBlock(role: "투수", roleColor: palette.pitcherPanel == nil ? palette.accent : palette.text, name: game.current?.pitcher, note: nil, stats: pitcherStats, isLarge: isLarge)
             .background(palette.pitcherPanel ?? .clear)
     }
 
-    private func playerBlock(role: String, name: String?, note: String?, stats: [(String, String)], isLarge: Bool) -> some View {
+    private func playerBlock(role: String, roleColor: Color? = nil, name: String?, note: String?, stats: [(String, String)], isLarge: Bool) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
                 Text(role)
-                    .foregroundStyle(palette.accent)
+                    .foregroundStyle(roleColor ?? palette.accent)
                 if let note {
                     Text(note)
                         .foregroundStyle(palette.text.opacity(0.78))
@@ -684,6 +686,11 @@ struct ParkLinescore: View {
                     Rectangle()
                         .fill(paint?.accent ?? Color.clear)
                         .frame(width: 4)
+                }
+                .overlay {
+                    // Keeps navy and black team colors from sinking into a dark board.
+                    Rectangle()
+                        .strokeBorder(paint == nil ? Color.clear : Color.white.opacity(0.3), lineWidth: 1)
                 }
                 .padding(.leading, 12)
                 .padding(.trailing, 8)
