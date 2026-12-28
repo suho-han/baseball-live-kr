@@ -93,7 +93,7 @@ export function makeTestLiveGame(date: string, fetchedAt = new Date().toISOStrin
           { battingOrder: 1, position: '9', name: '페라자', atBats: 4, hits: 1 },
           { battingOrder: 2, position: '7', name: '손아섭', atBats: 4, hits: 2 },
           { battingOrder: 3, position: '8', name: '문현빈', atBats: 4, hits: 2 },
-          { battingOrder: 4, position: '5', name: '노시환', atBats: 3, hits: 1 },
+          { battingOrder: 4, position: '5', name: '노시환', atBats: 3, hits: 1, results: ['유격수 땅볼 아웃', '볼넷', '중견수 앞 1루타', '삼진 아웃'] },
           { battingOrder: 5, position: '3', name: '채은성', atBats: 3, hits: 2 },
           { battingOrder: 6, position: 'D', name: '강백호', atBats: 3, hits: 1 },
           { battingOrder: 7, position: '4', name: '하주석', atBats: 3, hits: 1 },

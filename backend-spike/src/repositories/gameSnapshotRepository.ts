@@ -48,7 +48,8 @@ const lineupSchema = z.object({
     position: z.string(),
     name: z.string(),
     atBats: z.number().nullable(),
-    hits: z.number().nullable()
+    hits: z.number().nullable(),
+    results: z.array(z.string()).nullable().optional()
   })),
   pitcher: z.object({
     name: z.string(),

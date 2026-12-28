@@ -518,6 +518,7 @@ public struct TeamLineupDTO: Decodable, Sendable {
         public let name: String
         public let atBats: Int?
         public let hits: Int?
+        public let results: [String]?
     }
 
     public struct Pitcher: Decodable, Sendable {

@@ -627,8 +627,11 @@ public struct LineupBatter: Sendable, Equatable, Hashable {
     /// Today's at-bats and hits.
     public let atBats: Int?
     public let hits: Int?
+    /// Today's results, first plate appearance first. Nil when the backend could not settle them.
+    public let results: [String]?
 
-    public init(battingOrder: Int, position: String, name: String, atBats: Int? = nil, hits: Int? = nil) {
+    public init(battingOrder: Int, position: String, name: String, atBats: Int? = nil, hits: Int? = nil, results: [String]? = nil) {
+        self.results = results
         self.battingOrder = battingOrder
         self.position = position
         self.name = name

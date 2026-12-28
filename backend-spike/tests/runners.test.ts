@@ -99,7 +99,7 @@ describe('mapLineups', () => {
     const hanwha = LOTTE.map(([position], index): [string, string] => [position, `한화${index + 1}`])
     const lineups = mapLineups(boxScore('롯데', LOTTE, '김원중') + boxScore('한화', hanwha, '김서현'), game)
     expect(lineups?.away?.batters).toHaveLength(9)
-    expect(lineups?.away?.batters[3]).toEqual({ battingOrder: 4, position: 'D', name: '전준우', atBats: null, hits: null })
+    expect(lineups?.away?.batters[3]).toEqual({ battingOrder: 4, position: 'D', name: '전준우', atBats: null, hits: null, results: null })
     expect(lineups?.away?.pitcher).toEqual({ name: '김원중', pitches: null, strikeouts: null })
     expect(lineups?.home?.batters[0]?.name).toBe('한화1')
     expect(lineups?.home?.pitcher?.name).toBe('김서현')

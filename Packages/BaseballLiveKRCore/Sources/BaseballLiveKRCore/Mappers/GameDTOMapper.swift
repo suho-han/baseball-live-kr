@@ -84,7 +84,9 @@ public enum GameDTOMapper {
             guard let lineup, lineup.batters.count == 9 else { return nil }
             return TeamLineup(
                 batters: lineup.batters.map {
-                    LineupBatter(battingOrder: $0.battingOrder, position: $0.position, name: $0.name, atBats: $0.atBats, hits: $0.hits)
+                    LineupBatter(
+                        battingOrder: $0.battingOrder, position: $0.position, name: $0.name, atBats: $0.atBats, hits: $0.hits, results: $0.results
+                    )
                 },
                 pitcher: lineup.pitcher.map { LineupPitcher(name: $0.name, pitches: $0.pitches, strikeouts: $0.strikeouts) }
             )
