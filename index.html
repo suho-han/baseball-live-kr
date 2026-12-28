@@ -132,7 +132,8 @@ document.getElementById("track").addEventListener("click",e=>{
  const i=+b.dataset.i;
  if(i===curStadium){closeStadium();return}
  curStadium=i;const[n,t,,slug]=s[i];
- svImg.src=`assets/ballpark-${slug}.jpg`;svImg.alt=`${n} 구장`;
+ svImg.removeAttribute('src');svImg.alt=`${n} 구장`;
+ (window.STADIUM_IMGS?Promise.resolve():new Promise(r=>{const sc=document.createElement('script');sc.src='assets/stadiums.js';sc.onload=r;document.head.appendChild(sc)})).then(()=>{if(curStadium===i)svImg.src=window.STADIUM_IMGS[slug]});
  document.getElementById("svName").textContent=`${n} 구장`;
  document.getElementById("svTeam").textContent=t;
  sv.hidden=false;mq.classList.add("paused");
