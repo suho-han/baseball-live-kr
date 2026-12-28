@@ -37,6 +37,7 @@ public enum GameDTOMapper {
             bases: bases,
             runners: suppressPregameLiveState ? nil : mapRunners(dto.runners),
             defense: suppressPregameLiveState ? nil : mapDefense(dto.defense),
+            lineups: suppressPregameLiveState ? nil : mapLineups(dto.lineups),
             current: current,
             probablePitchers: probablePitchers,
             recentPlay: recentPlay,
@@ -75,6 +76,23 @@ public enum GameDTOMapper {
             center: nilIfBlank(dto.center),
             right: nilIfBlank(dto.right)
         )
+    }
+
+    static func mapLineups(_ dto: TeamLineupsDTO?) -> TeamLineups? {
+        func map(_ lineup: TeamLineupDTO?) -> TeamLineup? {
+            // The board shows a full order or none.
+            guard let lineup, lineup.batters.count == 9 else { return nil }
+            return TeamLineup(
+                batters: lineup.batters.map {
+                    LineupBatter(
+                        battingOrder: $0.battingOrder, position: $0.position, name: $0.name, atBats: $0.atBats, hits: $0.hits, results: $0.results
+                    )
+                },
+                pitcher: lineup.pitcher.map { LineupPitcher(name: $0.name, pitches: $0.pitches, strikeouts: $0.strikeouts) }
+            )
+        }
+        let lineups = TeamLineups(away: map(dto?.away), home: map(dto?.home))
+        return lineups.away == nil && lineups.home == nil ? nil : lineups
     }
 
     static func mapPlayLog(_ dto: PlayLogDTO?) -> PlayLog? {

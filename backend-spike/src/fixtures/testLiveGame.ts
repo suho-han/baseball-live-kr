@@ -73,6 +73,36 @@ export function makeTestLiveGame(date: string, fetchedAt = new Date().toISOStrin
       center: '황성빈',
       right: '윤동희'
     },
+    lineups: {
+      away: {
+        batters: [
+          { battingOrder: 1, position: '8', name: '황성빈', atBats: 5, hits: 2 },
+          { battingOrder: 2, position: '9', name: '윤동희', atBats: 4, hits: 2 },
+          { battingOrder: 3, position: '7', name: '레이예스', atBats: 5, hits: 3 },
+          { battingOrder: 4, position: 'D', name: '전준우', atBats: 4, hits: 1 },
+          { battingOrder: 5, position: '3', name: '나승엽', atBats: 4, hits: 2 },
+          { battingOrder: 6, position: '5', name: '손호영', atBats: 4, hits: 1 },
+          { battingOrder: 7, position: '4', name: '고승민', atBats: 3, hits: 1 },
+          { battingOrder: 8, position: '2', name: '유강남', atBats: 3, hits: 1 },
+          { battingOrder: 9, position: '6', name: '이호준', atBats: 4, hits: 1 }
+        ],
+        pitcher: { name: '김원중', pitches: 18, strikeouts: 2 }
+      },
+      home: {
+        batters: [
+          { battingOrder: 1, position: '9', name: '페라자', atBats: 4, hits: 1 },
+          { battingOrder: 2, position: '7', name: '손아섭', atBats: 4, hits: 2 },
+          { battingOrder: 3, position: '8', name: '문현빈', atBats: 4, hits: 2 },
+          { battingOrder: 4, position: '5', name: '노시환', atBats: 3, hits: 1, results: ['유격수 땅볼 아웃', '볼넷', '중견수 앞 1루타', '삼진 아웃'] },
+          { battingOrder: 5, position: '3', name: '채은성', atBats: 3, hits: 2 },
+          { battingOrder: 6, position: 'D', name: '강백호', atBats: 3, hits: 1 },
+          { battingOrder: 7, position: '4', name: '하주석', atBats: 3, hits: 1 },
+          { battingOrder: 8, position: '2', name: '최재훈', atBats: 2, hits: 0 },
+          { battingOrder: 9, position: '6', name: '심우준', atBats: 3, hits: 1 }
+        ],
+        pitcher: { name: '김서현', pitches: 11, strikeouts: 1 }
+      }
+    },
     current: {
       batter: '노시환',
       pitcher: '김원중'

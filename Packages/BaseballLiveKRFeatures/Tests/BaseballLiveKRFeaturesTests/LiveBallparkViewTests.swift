@@ -101,6 +101,8 @@ struct LiveBallparkViewTests {
             ("incheon", makeParkGame(.incheon, weather: weather(.clear, .night)), .none, 840),
             ("incheon-day", makeParkGame(.incheon, weather: weather(.clear, .day)), .none, 840),
             ("jamsil", makeParkGame(.jamsil, weather: weather(.clear, .night)), .none, 840),
+            ("jamsil-lg", makeParkGame(.jamsilLG, weather: weather(.clear, .night)), .none, 840),
+            ("sajik-no-lineups", makeParkGame(.sajik, hasLineups: false), .none, 840),
             ("jamsil-day", makeParkGame(.jamsil, weather: weather(.clear, .day)), .none, 840),
             ("pohang", makeParkGame(.pohang, weather: weather(.clear, .night)), .none, 840),
             ("pohang-day", makeParkGame(.pohang, weather: weather(.clear, .day)), .none, 840),
@@ -109,6 +111,9 @@ struct LiveBallparkViewTests {
             ("cheongju", makeParkGame(.cheongju, weather: weather(.clear, .night)), .none, 840),
             ("cheongju-day", makeParkGame(.cheongju, weather: weather(.clear, .day)), .none, 840),
             ("gwangju", makeParkGame(.gwangju, weather: weather(.clear, .night)), .none, 840),
+            ("daejeon-away", makeAwayBatting(.daejeon), .none, 840),
+            ("incheon-away", makeAwayBatting(.incheon), .none, 840),
+            ("changwon-away", makeAwayBatting(.changwon), .none, 840),
             ("gwangju-day", makeParkGame(.gwangju, weather: weather(.clear, .day)), .none, 840)
         ]
 
@@ -160,6 +165,10 @@ struct LiveBallparkViewTests {
         /// Pitcher, catcher, first, second, third, short, left, center, right.
         let fielders: [String]
         let homeStarter: String
+        /// Batting order of the home team. The batter is up fourth; made-up names fill the rest.
+        var homeOrder: [String] {
+            ["김민준", walked, doubled, batter, "이서준", "박도윤", "최하준", "정지호", "강우진"]
+        }
         var date = "20260614"
 
         static let daejeon = ParkSample(
@@ -222,13 +231,41 @@ struct LiveBallparkViewTests {
             batter: "김도영", doubled: "김선빈", walked: "김호령",
             fielders: ["김광현", "이지영", "고명준", "정준재", "최정", "박성한", "에레디아", "최지훈", "한유섬"], homeStarter: "양현종"
         )
+        static let jamsilLG = ParkSample(
+            venue: "잠실", away: Team(id: "WO", name: "키움"), home: Team(id: "LG", name: "LG"),
+            batter: "문보경", doubled: "오스틴", walked: "신민재",
+            fielders: ["하영민", "김건희", "최주환", "송성문", "여동욱", "어준서", "이주형", "박주홍", "임지열"], homeStarter: "임찬규"
+        )
+
+        var lineups: TeamLineups {
+            func batters(_ names: [String], _ positions: [String], _ hits: [Int]) -> [LineupBatter] {
+                names.indices.map {
+                    LineupBatter(
+                        battingOrder: $0 + 1, position: positions[$0], name: names[$0], atBats: $0 < 4 ? 3 : 2, hits: hits[$0],
+                        results: $0 == 3 ? ["유격수 땅볼 아웃", hits[3] == 2 ? "우중간 2루타" : "삼진 아웃", "중견수 앞 1루타"] : nil
+                    )
+                }
+            }
+            // The visitors' designated hitter bats fourth; their eight fielders fill the rest.
+            let visitors = [fielders[7], fielders[3], fielders[8], "한지훈", fielders[2], fielders[4], fielders[6], fielders[1], fielders[5]]
+            return TeamLineups(
+                away: TeamLineup(
+                    batters: batters(visitors, ["8", "4", "9", "D", "3", "5", "7", "2", "6"], [1, 1, 0, 2, 1, 0, 1, 1, 0]),
+                    pitcher: LineupPitcher(name: fielders[0], pitches: 84, strikeouts: 6)
+                ),
+                home: TeamLineup(
+                    batters: batters(homeOrder, ["8", "7", "9", "5", "3", "D", "4", "2", "6"], [1, 0, 2, 1, 1, 1, 0, 1, 1]),
+                    pitcher: LineupPitcher(name: homeStarter, pitches: 91, strikeouts: 4)
+                )
+            )
+        }
     }
 
     private func makeDaejeonGame(weather: GameWeather? = nil) -> Game {
         makeParkGame(.daejeon, weather: weather)
     }
 
-    private func makeParkGame(_ sample: ParkSample, weather: GameWeather? = nil) -> Game {
+    private func makeParkGame(_ sample: ParkSample, weather: GameWeather? = nil, hasLineups: Bool = true) -> Game {
         let bottom6 = InningState(number: 6, half: .bottom)
         let field = sample.fielders
         return Game(
@@ -249,10 +286,13 @@ struct LiveBallparkViewTests {
                 teamId: sample.away.id, pitcher: field[0], catcher: field[1], first: field[2], second: field[3], third: field[4],
                 short: field[5], left: field[6], center: field[7], right: field[8]
             ),
+            lineups: hasLineups ? sample.lineups : nil,
             current: CurrentMatchup(
                 batter: sample.batter,
                 pitcher: field[0],
-                batterSeason: BatterSeason(season: 2026, asOf: "20260612", homeRuns: 14, rbi: 51, avg: 0.287, ops: 0.871),
+                batterSeason: BatterSeason(
+                    season: 2026, asOf: "20260612", games: 61, atBats: 230, hits: 66, homeRuns: 14, rbi: 51, avg: 0.287, obp: 0.358, slg: 0.513, ops: 0.871
+                ),
                 pitcherSeason: PitcherSeason(
                     season: 2026, asOf: "20260614", wins: 7, losses: 3, inningsPitchedOuts: 247, strikeouts: 88, era: 2.84, whip: 1.09,
                     strikeoutsPerNine: 9.6, walksPerNine: 2.1, opponentOps: 0.64
@@ -282,6 +322,34 @@ struct LiveBallparkViewTests {
                     + [InningScore(inning: 6, away: 0, home: nil)]
             ),
             sourceMeta: SourceMeta(rawStatusCode: "1", rawTopBottomCode: "B", fetchedAt: "2026-06-14T19:42:00.000+09:00")
+        )
+    }
+
+    /// The same game in the top of the sixth: the visitors' fourth batter against the home starter.
+    private func makeAwayBatting(_ sample: ParkSample) -> Game {
+        let game = makeParkGame(sample)
+        let top6 = InningState(number: 6, half: .top)
+        let order = sample.homeOrder
+        return Game(
+            id: game.id, date: game.date, venue: game.venue, startTime: nil, status: .live,
+            awayTeam: game.awayTeam, homeTeam: game.homeTeam, score: game.score, inning: top6, count: game.count,
+            bases: BasesState(first: false, second: false, third: false),
+            defense: Defense(
+                teamId: game.homeTeam.id, pitcher: sample.homeStarter, catcher: order[7], first: order[4], second: "고은성", third: order[3],
+                short: order[8], left: order[6], center: order[0], right: order[2]
+            ),
+            lineups: game.lineups,
+            current: CurrentMatchup(
+                batter: "한지훈", pitcher: sample.homeStarter,
+                batterSeason: game.current?.batterSeason, pitcherSeason: game.current?.pitcherSeason
+            ),
+            probablePitchers: game.probablePitchers,
+            recentPlay: nil,
+            boxScore: BoxScore(
+                away: TeamBoxScore(runs: 3, hits: 7, errors: 0, walks: 2), home: TeamBoxScore(runs: 4, hits: 8, errors: 1, walks: 3),
+                linescore: game.boxScore?.linescore.filter { $0.inning < 6 } ?? []
+            ),
+            sourceMeta: game.sourceMeta
         )
     }
 
@@ -376,6 +444,96 @@ struct LiveBallparkViewTests {
             )
             #expect(LiveSituation.fielderNames(in: wrongSide).isEmpty)
         }
+    }
+
+    @Test func parkScreensLieInsideThePicture() {
+        let picture = CGSize(width: 800, height: 450)
+        for park in LiveBallparkArt.manifest.parks {
+            // The seats hide nearly all of the board at 잠실(임시), so its picture keeps the rendered one.
+            #expect((park.screens ?? []).isEmpty == (park.key == "jamsilmain"), "\(park.key)")
+            for screen in park.screens ?? [] {
+                let placement = ParkScreenPlacement(screen: screen, in: picture)
+                #expect(placement.corners.allSatisfy { CGRect(origin: .zero, size: picture).contains($0) }, "\(park.key)")
+                // The text box stays within two points of every corner.
+                let box = [
+                    CGPoint.zero, CGPoint(x: placement.size.width, y: 0),
+                    CGPoint(x: placement.size.width, y: placement.size.height), CGPoint(x: 0, y: placement.size.height)
+                ].map { $0.applying(placement.transform) }
+                for (corner, text) in zip(placement.corners, box) {
+                    #expect(hypot(corner.x - text.x, corner.y - text.y) < 2, "\(park.key)")
+                }
+            }
+        }
+    }
+
+    @Test func parkScreenLayoutFollowsItsSizeAndData() {
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 118, height: 65), hasLineups: true) == .full)
+        // An older server sends no lineups.
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 118, height: 65), hasLineups: false) == .brief)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 92, height: 29), hasLineups: true) == .full)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 57, height: 18), hasLineups: true) == .brief)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 28, height: 24), hasLineups: true) == .portrait)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 93, height: 14), hasLineups: true) == .linescore)
+    }
+
+    @Test func parkBoardSwapsFieldersWithTheHalfInning() {
+        let game = makeAwayBatting(.changwon)
+        let columns = ParkScoreboardColumn.pair(for: .style(for: game), in: game)
+        guard case let .lineup(batting, _) = columns.left, case let .field(fielding, names) = columns.right else {
+            Issue.record("unexpected columns")
+            return
+        }
+        #expect(batting.id == "SS")
+        #expect(fielding.id == "NC")
+        #expect(names[.centerField] == "김민준")
+    }
+
+    @Test func parkScreenShortensResults() {
+        #expect(ParkScreenBoard.shortResult("유격수 땅볼 아웃") == "땅볼")
+        #expect(ParkScreenBoard.shortResult("중견수 앞 1루타") == "안타")
+        #expect(ParkScreenBoard.shortResult("좌월 홈런 (홈런거리:120M)") == "홈런")
+        #expect(ParkScreenBoard.shortResult("우익수 플라이 아웃") == "뜬공")
+        #expect(ParkScreenBoard.shortResult("삼진 아웃") == "삼진")
+    }
+
+    @Test func scoreboardFollowsTheParkAndAtJamsilTheHomeTeam() {
+        #expect(ParkScoreboardStyle.style(for: makeParkGame(.jamsil)).palette == .jamsilOB)
+        #expect(ParkScoreboardStyle.style(for: makeParkGame(.jamsilLG)).palette == .jamsilLG)
+        #expect(ParkScoreboardStyle.style(for: makeParkGame(.daegu)).left == .homeLineup)
+        #expect(ParkScoreboardStyle.style(parkKey: "masan", homeTeamID: "NC").palette == .neutral)
+    }
+
+    @Test func scoreboardColumnsUseOnlyTheDataTheyHave() {
+        let game = makeParkGame(.gocheok)
+        let columns = ParkScoreboardColumn.pair(for: .style(for: game), in: game)
+        // Bottom of the sixth: the visitors field, the home team bats.
+        guard case let .field(fielding, names) = columns.left, case let .lineup(batting, lineup) = columns.right else {
+            Issue.record("unexpected columns")
+            return
+        }
+        #expect(fielding.id == "LG")
+        #expect(names[.catcher] == "박동원")
+        #expect(batting.id == "WO")
+        #expect(lineup.batters[3].name == game.current?.batter)
+
+        // An older server sends no lineups: the fielders alone are left.
+        let older = makeParkGame(.sajik, hasLineups: false)
+        let fallback = ParkScoreboardColumn.pair(for: .style(for: older), in: older)
+        #expect(fallback.left == nil)
+        guard case .field = fallback.right else {
+            Issue.record("expected the fielders")
+            return
+        }
+    }
+
+    @Test func matchupSectionLeavesOutWhatTheBoardShows() {
+        let details = LiveMatchupDetails(game: makeParkGame(.sajik))
+        #expect(details.pitcherLines == ["7승 3패 · 82⅓이닝 · 88K", "K/9 9.6 · BB/9 2.1 · 피OPS .640"])
+        #expect(details.batterLines == ["시즌 기록 6.12 기준"])
+        #expect(details.scoringPosition?.avg == 0.345)
+
+        // Names and the count alone are on the board, so the section goes away.
+        #expect(LiveMatchupDetails(game: makeGame()).isEmpty)
     }
 
     @Test func lastBattedBallOnlyComesFromTheHalfInningBeingPlayed() {

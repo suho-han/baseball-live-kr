@@ -315,6 +315,10 @@ struct BallparkArtwork: View {
 
                 crowdTint(key: key, homeSide: park?.homeSideByTeam?[game.homeTeam.id] ?? park?.homeSide ?? "first")
 
+                if let screens = park?.screens {
+                    ParkScreensOverlay(game: game, screens: screens)
+                }
+
                 if conditions.sky == .rain || conditions.sky == .snow, park?.dome != true {
                     BallparkRainView(isSnow: conditions.sky == .snow, isAnimated: reduceMotion == false)
                 }

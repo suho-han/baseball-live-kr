@@ -12,7 +12,7 @@ import BaseballLiveKRDesignSystem
 #endif
 
 /// Live game panel: a rendered ballpark with the game state drawn onto it,
-/// the inning-by-inning board attached underneath, and the matchup below.
+/// the park's own scoreboard attached underneath, and the matchup below.
 struct LiveBallparkView: View {
     let game: Game
     var extras: LiveBallparkExtras = .none
@@ -20,17 +20,23 @@ struct LiveBallparkView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             BallparkBlock(game: game, extras: extras) {
-                LiveLinescoreBoard(game: game)
+                ParkScoreboard(game: game)
             }
 
+            let details = LiveMatchupDetails(game: game)
             HStack(alignment: .top, spacing: 24) {
-                VStack(alignment: .leading, spacing: 20) {
-                    LiveMatchupSection(game: game)
-                    if let record = game.current?.matchup {
-                        MatchupHistorySection(record: record)
+                // Without details or a record against this pitcher, the plays take the full width.
+                if details.isEmpty == false || game.current?.matchup != nil {
+                    VStack(alignment: .leading, spacing: 20) {
+                        if details.isEmpty == false {
+                            LiveMatchupSection(game: game, details: details)
+                        }
+                        if let record = game.current?.matchup {
+                            MatchupHistorySection(record: record)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 LivePlaySection(game: game)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -678,134 +684,6 @@ struct LiveScoreBug: View {
     }
 }
 
-// MARK: - Linescore board
-
-struct LiveLinescoreBoard: View {
-    let game: Game
-
-    private var innings: [Int] {
-        let last = max(9, game.boxScore?.linescore.map(\.inning).max() ?? 0, game.inning?.number ?? 0)
-        return Array(1...last)
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            row(
-                label: nil,
-                team: nil,
-                cells: innings.map { "\($0)" },
-                totals: ["R", "H", "E", "B"],
-                isHeader: true,
-                half: nil
-            )
-            Rectangle()
-                .fill(LiveBallparkStyle.boardRule)
-                .frame(height: 1)
-            row(
-                label: game.awayTeam.name,
-                team: game.awayTeam,
-                cells: innings.map { text(for: $0, keyPath: \.away) },
-                totals: totals(game.boxScore?.away, runs: game.score.away),
-                isHeader: false,
-                half: .top
-            )
-            row(
-                label: game.homeTeam.name,
-                team: game.homeTeam,
-                cells: innings.map { text(for: $0, keyPath: \.home) },
-                totals: totals(game.boxScore?.home, runs: game.score.home),
-                isHeader: false,
-                half: .bottom
-            )
-        }
-        .padding(.vertical, 6)
-        .background(LiveBallparkStyle.board)
-    }
-
-    private func row(
-        label: String?,
-        team: Team?,
-        cells: [String],
-        totals: [String],
-        isHeader: Bool,
-        half: InningHalf?
-    ) -> some View {
-        HStack(spacing: 0) {
-            Text(label ?? "")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(paint(for: team)?.text ?? LiveBallparkStyle.boardText)
-                .lineLimit(1)
-                .padding(.horizontal, 8)
-                .frame(width: 64, height: isHeader ? 20 : 22, alignment: .leading)
-                .background(paint(for: team)?.fill ?? Color.clear)
-                .overlay(alignment: .leading) {
-                    Rectangle()
-                        .fill(paint(for: team)?.accent ?? Color.clear)
-                        .frame(width: 4)
-                }
-                .padding(.leading, 12)
-                .padding(.trailing, 12)
-
-            ForEach(Array(cells.enumerated()), id: \.offset) { index, value in
-                let inningNumber = innings[index]
-                let isCurrentInning = game.status == .live && inningNumber == game.inning?.number
-                let isAtBat = isCurrentInning && half != nil && half == game.inning?.half
-
-                Text(isAtBat && value.isEmpty ? "·" : value)
-                    .font(isHeader ? LiveBallparkStyle.label(10) : LiveBallparkStyle.condensed(15, .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(cellColor(isHeader: isHeader, isCurrentInning: isCurrentInning, isAtBat: isAtBat))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: isHeader ? 20 : 26)
-                    .background(isCurrentInning ? Color.white.opacity(0.07) : Color.clear)
-            }
-
-            Rectangle()
-                .fill(LiveBallparkStyle.boardRule)
-                .frame(width: 1, height: isHeader ? 20 : 26)
-
-            ForEach(Array(totals.enumerated()), id: \.offset) { index, value in
-                Text(value)
-                    .font(isHeader ? LiveBallparkStyle.label(10) : LiveBallparkStyle.condensed(15, index == 0 ? .heavy : .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(
-                        isHeader || index > 0 ? LiveBallparkStyle.boardSecondaryText : LiveBallparkStyle.boardText
-                    )
-                    .frame(width: 30)
-            }
-            .padding(.trailing, 0)
-        }
-        .padding(.trailing, 8)
-    }
-
-    private func paint(for team: Team?) -> TeamPaint? {
-        guard let team else { return nil }
-        let paints = TeamPaintResolver.paints(away: game.awayTeam, home: game.homeTeam)
-        return team.id == game.awayTeam.id ? paints.away : paints.home
-    }
-
-    private func cellColor(isHeader: Bool, isCurrentInning: Bool, isAtBat: Bool) -> Color {
-        if isAtBat || (isHeader && isCurrentInning) {
-            return LiveBallparkStyle.runner
-        }
-        return isHeader ? LiveBallparkStyle.boardSecondaryText : LiveBallparkStyle.boardText
-    }
-
-    private func text(for inning: Int, keyPath: KeyPath<InningScore, Int?>) -> String {
-        guard let score = game.boxScore?.linescore.first(where: { $0.inning == inning }) else { return "" }
-        return score[keyPath: keyPath].map(String.init) ?? ""
-    }
-
-    private func totals(_ box: TeamBoxScore?, runs: Int) -> [String] {
-        [
-            "\(runs)",
-            box?.hits.map(String.init) ?? "-",
-            box?.errors.map(String.init) ?? "-",
-            box?.walks.map(String.init) ?? "-"
-        ]
-    }
-}
-
 // MARK: - Sections below the board
 
 struct RuledHairline: View {
@@ -850,79 +728,73 @@ enum AnalysisOriginNote {
     }
 }
 
+/// What the matchup section adds to the scoreboard above it. The board already shows the count, the
+/// pitcher's ERA and WHIP, and the batter's average, home runs, RBI and OPS, so none of them repeat here.
+struct LiveMatchupDetails: Equatable {
+    let pitcherLines: [String]
+    let batterLines: [String]
+    let scoringPosition: ScoringPositionNote?
+
+    init(game: Game) {
+        let current = game.current
+        let pitcherNote = GameProjectionFormatter.staleStatNote(asOf: current?.pitcherSeason?.asOf, gameDate: game.date)
+        let batterNote = GameProjectionFormatter.staleStatNote(asOf: current?.batterSeason?.asOf, gameDate: game.date)
+
+        var lines = [
+            GameProjectionFormatter.seasonLine(for: current?.pitcherSeason, includesRates: false),
+            GameProjectionFormatter.rateLine(for: current?.pitcherSeason)
+        ].compactMap { $0 }
+        if let pitcherNote {
+            if lines.isEmpty == false {
+                lines[lines.count - 1] += " · \(pitcherNote)"
+            } else if GameProjectionFormatter.seasonLine(for: current?.pitcherSeason) != nil {
+                lines = ["시즌 기록 \(pitcherNote)"]
+            }
+        }
+        pitcherLines = lines
+
+        // The board has no room for the day its season numbers were collected, so it is said here.
+        let hasBatterSeason = GameProjectionFormatter.seasonLine(for: current?.batterSeason) != nil
+        batterLines = hasBatterSeason ? [batterNote.map { "시즌 기록 \($0)" }].compactMap { $0 } : []
+        scoringPosition = GameProjectionFormatter.scoringPositionLine(for: current?.scoringPosition) == nil
+            ? nil : current?.scoringPosition
+    }
+
+    var hasPitcher: Bool { pitcherLines.isEmpty == false }
+    var hasBatter: Bool { batterLines.isEmpty == false || scoringPosition != nil }
+    var isEmpty: Bool { hasPitcher == false && hasBatter == false }
+}
+
 private struct LiveMatchupSection: View {
     let game: Game
+    let details: LiveMatchupDetails
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             RuledSectionHeader(title: "현재 승부")
 
-            playerRow(
-                role: "투수",
-                name: game.current?.pitcher,
-                team: LiveSituation.fieldingTeam(in: game),
-                lines: statLines(
-                    GameProjectionFormatter.seasonLine(for: game.current?.pitcherSeason),
-                    GameProjectionFormatter.rateLine(for: game.current?.pitcherSeason),
-                    asOf: game.current?.pitcherSeason?.asOf
-                ),
-                note: nil
-            )
-            hairline
-            playerRow(
-                role: "타자",
-                name: game.current?.batter,
-                team: LiveSituation.battingTeam(in: game),
-                lines: statLines(
-                    GameProjectionFormatter.seasonLine(for: game.current?.batterSeason),
-                    asOf: game.current?.batterSeason?.asOf
-                ),
-                note: game.current?.scoringPosition
-            )
-            hairline
-
-            if let count = game.count {
-                HStack(alignment: .center, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 7) {
-                        lampRow("B", lit: count.balls, total: 3, color: KboColorToken.broadcastBall)
-                        lampRow("S", lit: count.strikes, total: 2, color: KboColorToken.broadcastStrike)
-                        lampRow("O", lit: count.outs, total: 2, color: KboColorToken.broadcastOut)
-                    }
-
-                    Spacer(minLength: 0)
-
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text("\(count.balls) - \(count.strikes)")
-                            .font(LiveBallparkStyle.condensed(40, .heavy))
-                            .monospacedDigit()
-                            .foregroundStyle(KboTheme.primaryText)
-                        Text("볼 - 스트라이크")
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(KboTheme.secondaryText)
-                    }
-                }
-                .padding(.vertical, 12)
-            } else {
-                Text("카운트 정보 없음")
-                    .font(KboTypographyToken.body)
-                    .foregroundStyle(KboTheme.secondaryText)
-                    .padding(.vertical, 12)
+            if details.hasPitcher {
+                playerRow(
+                    role: "투수",
+                    name: game.current?.pitcher,
+                    team: LiveSituation.fieldingTeam(in: game),
+                    lines: details.pitcherLines,
+                    note: nil
+                )
+            }
+            if details.hasPitcher, details.hasBatter {
+                RuledHairline()
+            }
+            if details.hasBatter {
+                playerRow(
+                    role: "타자",
+                    name: game.current?.batter,
+                    team: LiveSituation.battingTeam(in: game),
+                    lines: details.batterLines,
+                    note: details.scoringPosition
+                )
             }
         }
-    }
-
-    private var hairline: some View {
-        RuledHairline()
-    }
-
-    /// The season line, with the day it was collected appended when that is before the game.
-    private func statLines(_ lines: String?..., asOf: String?) -> [String] {
-        var shown = lines.compactMap { $0 }
-        guard shown.isEmpty == false else { return [] }
-        if let note = GameProjectionFormatter.staleStatNote(asOf: asOf, gameDate: game.date) {
-            shown[shown.count - 1] += " · \(note)"
-        }
-        return shown
     }
 
     private func playerRow(role: String, name: String?, team: Team?, lines: [String], note: ScoringPositionNote?) -> some View {
@@ -988,25 +860,6 @@ private struct LiveMatchupSection: View {
         }
         .padding(.vertical, 10)
     }
-
-    private func lampRow(_ label: String, lit: Int, total: Int, color: Color) -> some View {
-        HStack(spacing: 8) {
-            Text(label)
-                .font(LiveBallparkStyle.condensed(14, .heavy))
-                .foregroundStyle(KboTheme.primaryText)
-                .frame(width: 12, alignment: .leading)
-
-            HStack(spacing: 5) {
-                ForEach(0..<total, id: \.self) { index in
-                    Circle()
-                        .fill(index < lit ? color : KboColorToken.countLampOff)
-                        .frame(width: 13, height: 13)
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label) \(lit)")
-    }
 }
 
 private struct LivePlaySection: View {
@@ -1065,6 +918,8 @@ enum LiveBallparkArt {
             var usesOpenStreetMap: Bool?
             /// `[angle, distance, wallHeight]` rows from the left pole to the right pole.
             var fence: [[Double]]?
+            /// Scoreboard screens in the picture that show the game.
+            var screens: [Screen]?
 
             func covers(_ date: String?) -> Bool {
                 guard let date else { return validFrom == nil && validUntil == nil }

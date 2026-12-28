@@ -1,9 +1,11 @@
 import { fetchKboLiveTextView } from '../clients/kboClient.js'
 import { mapDefense } from '../mappers/defenseMapper.js'
+import { mapLiveBoxScore } from '../mappers/liveBoxScoreMapper.js'
+import { mapLineups } from '../mappers/lineupMapper.js'
 import { parsePreviousAtBatResult } from '../mappers/liveTextMapper.js'
 import { parseKboPlays } from '../mappers/playLogMapper.js'
 import { nameRunners } from '../mappers/runnerMapper.js'
-import type { BaseRunners, Defense, NormalizedGame } from '../models/normalizedGame.js'
+import type { BaseRunners, Defense, Lineups, NormalizedGame } from '../models/normalizedGame.js'
 import type { Play, PlaySourceId } from '../models/playLog.js'
 
 export interface PlaySourceResult {
@@ -11,6 +13,8 @@ export interface PlaySourceResult {
   readonly plays: Play[]
   readonly runners?: BaseRunners | null
   readonly defense?: Defense | null
+  readonly lineups?: Lineups | null
+  readonly boxScore?: NormalizedGame['boxScore']
 }
 
 export interface PlaySource {
@@ -33,7 +37,9 @@ const kboPlaySource: PlaySource = {
       recentPlay: parsePreviousAtBatResult(html),
       plays: parseKboPlays(html),
       runners: nameRunners(html, game),
-      defense: mapDefense(html, game)
+      defense: mapDefense(html, game),
+      lineups: mapLineups(html, game),
+      boxScore: mapLiveBoxScore(html, game)
     }
   }
 }

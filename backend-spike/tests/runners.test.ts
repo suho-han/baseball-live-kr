@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { makeTestLiveGame } from '../src/fixtures/testLiveGame.js'
 import { mapRunners } from '../src/mappers/baseMapper.js'
 import { mapDefense } from '../src/mappers/defenseMapper.js'
+import { mapLineups } from '../src/mappers/lineupMapper.js'
 import { nameRunners } from '../src/mappers/runnerMapper.js'
 
 const on = (battingOrder: number) => ({ battingOrder, name: null })
@@ -90,6 +91,24 @@ describe('mapDefense', () => {
   it('returns nothing for another team or an incomplete table', () => {
     expect(mapDefense(boxScore('한화', LOTTE, '김원중') + HALF_7_BOTTOM, game)).toBeNull()
     expect(mapDefense(boxScore('롯데', LOTTE.slice(1), '김원중') + HALF_7_BOTTOM, game)).toBeNull()
+  })
+})
+
+describe('mapLineups', () => {
+  it('lists both batting orders with the pitchers', () => {
+    const hanwha = LOTTE.map(([position], index): [string, string] => [position, `한화${index + 1}`])
+    const lineups = mapLineups(boxScore('롯데', LOTTE, '김원중') + boxScore('한화', hanwha, '김서현'), game)
+    expect(lineups?.away?.batters).toHaveLength(9)
+    expect(lineups?.away?.batters[3]).toEqual({ battingOrder: 4, position: 'D', name: '전준우', atBats: null, hits: null, results: null })
+    expect(lineups?.away?.pitcher).toEqual({ name: '김원중', pitches: null, strikeouts: null })
+    expect(lineups?.home?.batters[0]?.name).toBe('한화1')
+    expect(lineups?.home?.pitcher?.name).toBe('김서현')
+  })
+
+  it('leaves out a team whose table is incomplete, and returns null without any table', () => {
+    const page = boxScore('롯데', LOTTE, '김원중') + boxScore('한화', LOTTE.slice(1), '김서현')
+    expect(mapLineups(page, game)).toMatchObject({ away: { pitcher: { name: '김원중' } }, home: null })
+    expect(mapLineups('', game)).toBeNull()
   })
 })
 

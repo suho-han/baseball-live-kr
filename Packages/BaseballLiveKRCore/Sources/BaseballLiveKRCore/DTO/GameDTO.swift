@@ -39,6 +39,7 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
     public let bases: BasesDTO?
     public let runners: BaseRunnersDTO?
     public let defense: DefenseDTO?
+    public let lineups: TeamLineupsDTO?
     public let current: CurrentMatchupDTO?
     public let probablePitchers: ProbablePitchersDTO
     public let recentPlay: String?
@@ -70,6 +71,7 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
         bases: BasesDTO?,
         runners: BaseRunnersDTO? = nil,
         defense: DefenseDTO? = nil,
+        lineups: TeamLineupsDTO? = nil,
         current: CurrentMatchupDTO?,
         probablePitchers: ProbablePitchersDTO,
         recentPlay: String?,
@@ -98,6 +100,7 @@ public struct GameDTO: Decodable, Identifiable, Sendable {
         self.bases = bases
         self.runners = runners
         self.defense = defense
+        self.lineups = lineups
         self.current = current
         self.probablePitchers = probablePitchers
         self.recentPlay = recentPlay
@@ -501,4 +504,29 @@ public struct DefenseDTO: Decodable, Sendable {
     public let left: String?
     public let center: String?
     public let right: String?
+}
+
+public struct TeamLineupsDTO: Decodable, Sendable {
+    public let away: TeamLineupDTO?
+    public let home: TeamLineupDTO?
+}
+
+public struct TeamLineupDTO: Decodable, Sendable {
+    public struct Batter: Decodable, Sendable {
+        public let battingOrder: Int
+        public let position: String
+        public let name: String
+        public let atBats: Int?
+        public let hits: Int?
+        public let results: [String]?
+    }
+
+    public struct Pitcher: Decodable, Sendable {
+        public let name: String
+        public let pitches: Int?
+        public let strikeouts: Int?
+    }
+
+    public let batters: [Batter]
+    public let pitcher: Pitcher?
 }

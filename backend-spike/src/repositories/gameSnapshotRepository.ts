@@ -42,6 +42,22 @@ const runnerSchema = z.object({
   name: z.string().nullable()
 }).nullable()
 
+const lineupSchema = z.object({
+  batters: z.array(z.object({
+    battingOrder: z.number(),
+    position: z.string(),
+    name: z.string(),
+    atBats: z.number().nullable(),
+    hits: z.number().nullable(),
+    results: z.array(z.string()).nullable().optional()
+  })),
+  pitcher: z.object({
+    name: z.string(),
+    pitches: z.number().nullable(),
+    strikeouts: z.number().nullable()
+  }).nullable()
+}).nullable()
+
 const playLogSchema = z.object({
   source: z.enum(['kbo-official']),
   plays: z.array(z.object({
@@ -131,6 +147,10 @@ const normalizedGameSchema: z.ZodType<NormalizedGame> = z.object({
     left: z.string().nullable(),
     center: z.string().nullable(),
     right: z.string().nullable()
+  }).nullable().optional(),
+  lineups: z.object({
+    away: lineupSchema,
+    home: lineupSchema
   }).nullable().optional(),
   current: z.object({
     batter: z.string().nullable(),

@@ -233,7 +233,8 @@
       "setback": 16.0,
       "base": 9.0,
       "layout": "plain",
-      "support": "legs"
+      "support": "legs",
+      "live": 0.93
     }
   ],
   "wall": {

@@ -89,7 +89,13 @@
         "words": "BALLPARK",
         "glow": 0.1
       }
-    ]
+    ],
+    "live": 0.76,
+    "liveCorner": {
+      "side": -1,
+      "width": 0.09,
+      "live": 1.0
+    }
   },
   "sources": [
     "https://en.wikipedia.org/wiki/Changwon_NC_Park",

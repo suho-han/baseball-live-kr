@@ -187,6 +187,8 @@ npm run import:live-text -- ~/Downloads/문자중계 --write  # DB에 저장
 - `playLog.plays[].battedBall`은 문장에 적힌 타구 방향·종류·홈런 비거리만 담고, 없는 값은 `null`임. `contact: none`은 삼진·볼넷·사구
 - `runners`는 `GetKboGameList`의 베이스별 타순에 같은 문자중계 응답의 이름을 붙인 값이며, 확실하지 않은 이름은 `null`임
 - `defense`는 같은 문자중계 페이지의 박스스코어에서 읽은 수비 팀(`teamId`) 9명이며, 페이지와 경기 목록의 이닝이 다르면 전체가 `null`이고, 대타가 아직 수비에 들어가지 않은 자리 등은 `null`임
+- `lineups`는 같은 박스스코어에서 읽은 양 팀의 현재 타순(포지션 코드, 오늘 타수·안타, 타석 결과 `results`)과 투수(오늘 투구 수·삼진)임. `results`는 문자중계 전체에서 읽고, 공식 타수와 맞지 않으면 `null`. 표를 읽지 못한 팀은 `null`
+- live 경기의 `boxScore.linescore`는 같은 문자중계의 득점 문장을 이닝별로 센 값이며, 합계가 공식 점수와 맞을 때만 채움. 중계가 점수보다 늦으면 진행 중인 이닝만 `null`, 그 밖에 맞지 않으면 빈 배열임. `hits`·`errors`·`walks`는 박스스코어 합계이고 `walks`는 KBO 전광판처럼 몸에 맞는 볼을 포함함
 - 문자중계 소스는 `src/services/playSources.ts`의 우선순위 목록으로 관리하고, 현재 승인된 소스는 KBO 하나임
 - API 오류 응답은 `{ "error": { "code": "...", "message": "...", "statusCode": 400 } }` 형태로 표준화함
 
