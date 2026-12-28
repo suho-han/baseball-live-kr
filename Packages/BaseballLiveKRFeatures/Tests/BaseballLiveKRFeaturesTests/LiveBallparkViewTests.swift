@@ -309,6 +309,7 @@ struct LiveBallparkViewTests {
                      contact: .batted, battedBall: BattedBall(zone: .leftCenter, kind: .double)),
                 Play(id: "6b-1", kind: .atBat, inning: bottom6, batter: sample.walked, result: "볼넷", contact: Play.Contact.none),
                 Play(id: "4b-1", kind: .atBat, inning: InningState(number: 4, half: .bottom), batter: sample.batter, result: "중견수 앞 1루타"),
+                Play(id: "3b-1", kind: .atBat, inning: InningState(number: 3, half: .bottom), batter: sample.batter, result: "삼진 아웃"),
                 Play(id: "1b-1", kind: .atBat, inning: InningState(number: 1, half: .bottom), batter: sample.batter, result: "유격수 땅볼 아웃")
             ]),
             boxScore: BoxScore(
