@@ -91,7 +91,7 @@ def render(config: pathlib.Path, day: bool) -> None:
 DEFAULT_BOARD = {"angle": 0.0, "width": 54.0, "height": 16.5, "setback": 32.0, "base": 15.75}
 
 
-def live_screens(park: dict, fence: list[list[float]]) -> list[dict[str, float]]:
+def live_screens(park: dict, fence: list[list[float]]) -> list[dict]:
     """Where the park's scoreboard screens stand, for the app to draw the game on. In meters from home plate.
 
     A board's "live" is the share of its height the camera sees, from the top down (default all of it):
@@ -107,10 +107,18 @@ def live_screens(park: dict, fence: list[list[float]]) -> list[dict[str, float]]
         (a0, d0, _), (a1, d1, _) = fence[after - 1], fence[after]
         distance = d0 + (d1 - d0) * (angle - a0) / (a1 - a0) + board["setback"]
         top = board["base"] + board["height"]
-        screens.append({
+        screen = {
             "angle": angle, "distance": round(distance, 2), "width": board["width"],
             "bottom": round(top - board["height"] * live, 2), "top": round(top, 2)
-        })
+        }
+        # A stretch at one end that shows further down, where a railing in front stops short.
+        if corner := board.get("liveCorner"):
+            edge, inner = board["width"] / 2, board["width"] * (0.5 - corner["width"])
+            left, right = (inner, edge) if corner["side"] > 0 else (-edge, -inner)
+            screen["corner"] = {
+                "left": round(left, 2), "right": round(right, 2), "bottom": round(top - board["height"] * corner["live"], 2)
+            }
+        screens.append(screen)
     return screens
 
 

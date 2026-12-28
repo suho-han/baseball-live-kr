@@ -113,7 +113,12 @@
      "distance": 138.19,
      "width": 33.0,
      "bottom": 14.32,
-     "top": 28.0
+     "top": 28.0,
+     "corner": {
+      "left": -16.5,
+      "right": -13.53,
+      "bottom": 10.0
+     }
     },
     {
      "angle": -42.0,
@@ -710,14 +715,24 @@
      "distance": 126.35,
      "width": 28.32,
      "bottom": 20.08,
-     "top": 28.0
+     "top": 28.0,
+     "corner": {
+      "left": 9.91,
+      "right": 14.16,
+      "bottom": 19.18
+     }
     },
     {
      "angle": 36.0,
      "distance": 126.35,
      "width": 28.32,
      "bottom": 20.08,
-     "top": 28.0
+     "top": 28.0,
+     "corner": {
+      "left": -14.16,
+      "right": -9.35,
+      "bottom": 19.18
+     }
     }
    ]
   },
@@ -1533,6 +1548,13 @@
      "width": 27.84,
      "bottom": 10.0,
      "top": 18.88
+    },
+    {
+     "angle": -24.0,
+     "distance": 130.14,
+     "width": 8.0,
+     "bottom": 10.04,
+     "top": 17.0
     }
    ]
   },

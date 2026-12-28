@@ -90,7 +90,12 @@
       "layout": "lineupLeft",
       "support": "none",
       "words": "PLAY BALL",
-      "live": 0.66
+      "live": 0.66,
+      "liveCorner": {
+        "side": 1,
+        "width": 0.15,
+        "live": 0.735
+      }
     },
     {
       "angle": 36.0,
@@ -101,7 +106,12 @@
       "layout": "lineupRight",
       "support": "none",
       "words": "PLAY BALL",
-      "live": 0.66
+      "live": 0.66,
+      "liveCorner": {
+        "side": -1,
+        "width": 0.17,
+        "live": 0.735
+      }
     }
   ],
   "ribbonBoard": false,
