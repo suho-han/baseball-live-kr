@@ -117,7 +117,7 @@ systemctl --user daemon-reload
 systemctl --user enable '${SERVICE_NAME}.service'"
 
 printf 'Installing backend release and checking health: %s\n' "${HEALTH_URL}"
-remote_sh "chmod 755 ~/.local/bin/baseball-live-kr-backend-install-release && status=0; INSTALL_ROOT='${REMOTE_DIR}' SERVICE_NAME='${SERVICE_NAME}' PORT='${PORT}' HEALTH_URL='${HEALTH_URL}' ~/.local/bin/baseball-live-kr-backend-install-release '${REMOTE_ARCHIVE}' '${RELEASE_NAME}' || status=\$?; rm -f '${REMOTE_ARCHIVE}'; exit \$status"
+remote_sh "chmod 755 ~/.local/bin/baseball-live-kr-backend-install-release && install_status=0; INSTALL_ROOT='${REMOTE_DIR}' SERVICE_NAME='${SERVICE_NAME}' PORT='${PORT}' HEALTH_URL='${HEALTH_URL}' ~/.local/bin/baseball-live-kr-backend-install-release '${REMOTE_ARCHIVE}' '${RELEASE_NAME}' || install_status=\$?; rm -f '${REMOTE_ARCHIVE}'; exit \$install_status"
 
 cat <<EOF
 
