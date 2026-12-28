@@ -59,6 +59,15 @@ struct ParkScreenPlacement {
     }
 }
 
+extension ParkScreenPlacement {
+    /// The corners moved out a little, so no line of the rendered screen shows along the edges.
+    func corners(grownBy margin: CGFloat) -> [CGPoint] {
+        zip(corners, [(-1, -1), (1, -1), (1, 1), (-1, 1)]).map { corner, side in
+            CGPoint(x: corner.x + margin * CGFloat(side.0), y: corner.y + margin * CGFloat(side.1))
+        }
+    }
+}
+
 /// The game on the scoreboard screens inside the ballpark picture.
 struct ParkScreensOverlay: View {
     let game: Game
@@ -77,7 +86,7 @@ struct ParkScreensOverlay: View {
                             .transformEffect(placement.transform)
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-                    .clipShape(Quadrilateral(corners: placement.corners))
+                    .clipShape(Quadrilateral(corners: placement.corners(grownBy: proxy.size.width / 1000)))
                 }
             }
         }
@@ -291,7 +300,9 @@ private struct ParkScreenContent: View {
                         .font(style.font(row * 0.84, .bold))
                         .foregroundStyle(palette.lineText)
                         .fixedSize()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        // A fixed height: an empty inning's text is taller than the row and would cover the other team.
+                        .frame(maxWidth: .infinity)
+                        .frame(height: row)
                         .background(isAtBat ? palette.accent : .clear)
                 }
                 Text("\(runs)")
