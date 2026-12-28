@@ -63,6 +63,7 @@ struct ParkScoreboardStyle: Equatable {
     /// Characters like an old lamp board.
     var usesLampType = false
 
+    @MainActor
     static func style(for game: Game) -> ParkScoreboardStyle {
         style(parkKey: LiveBallparkArt.parkKey(forVenue: game.venue, date: game.date), homeTeamID: game.homeTeam.id)
     }
