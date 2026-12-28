@@ -77,7 +77,10 @@ struct TodayGamesResponseDTOTests {
         #expect(mapped.defense?.right == "윤동희")
 
         #expect(mapped.lineups?.home?.batters.count == 9)
-        #expect(mapped.lineups?.home?.batters[3] == LineupBatter(battingOrder: 4, position: "5", name: "노시환", atBats: 3, hits: 1))
+        #expect(mapped.lineups?.home?.batters[3] == LineupBatter(
+            battingOrder: 4, position: "5", name: "노시환", atBats: 3, hits: 1, results: ["유격수 땅볼 아웃", "볼넷", "중견수 앞 1루타", "삼진 아웃"]
+        ))
+        #expect(mapped.lineups?.home?.batters[0].results == nil)
         #expect(mapped.lineups?.home?.batters[3].positionLabel == "3B")
         #expect(mapped.lineups?.away?.pitcher == LineupPitcher(name: "김원중", pitches: 18, strikeouts: 2))
 

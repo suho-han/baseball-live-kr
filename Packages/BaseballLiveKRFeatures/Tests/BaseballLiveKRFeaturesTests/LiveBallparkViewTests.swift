@@ -240,7 +240,10 @@ struct LiveBallparkViewTests {
         var lineups: TeamLineups {
             func batters(_ names: [String], _ positions: [String], _ hits: [Int]) -> [LineupBatter] {
                 names.indices.map {
-                    LineupBatter(battingOrder: $0 + 1, position: positions[$0], name: names[$0], atBats: $0 < 4 ? 3 : 2, hits: hits[$0])
+                    LineupBatter(
+                        battingOrder: $0 + 1, position: positions[$0], name: names[$0], atBats: $0 < 4 ? 3 : 2, hits: hits[$0],
+                        results: $0 == 3 ? ["유격수 땅볼 아웃", hits[3] == 2 ? "우중간 2루타" : "삼진 아웃", "중견수 앞 1루타"] : nil
+                    )
                 }
             }
             // The visitors' designated hitter bats fourth; their eight fielders fill the rest.
@@ -310,10 +313,7 @@ struct LiveBallparkViewTests {
                 Play(id: "6b-2", kind: .atBat, inning: bottom6, batter: sample.doubled, result: "좌중간 2루타",
                      runners: [PlayRunner(name: sample.walked, fromBase: 1, text: "3루까지 진루", scored: false)],
                      contact: .batted, battedBall: BattedBall(zone: .leftCenter, kind: .double)),
-                Play(id: "6b-1", kind: .atBat, inning: bottom6, batter: sample.walked, result: "볼넷", contact: Play.Contact.none),
-                Play(id: "4b-1", kind: .atBat, inning: InningState(number: 4, half: .bottom), batter: sample.batter, result: "중견수 앞 1루타"),
-                Play(id: "3b-1", kind: .atBat, inning: InningState(number: 3, half: .bottom), batter: sample.batter, result: "삼진 아웃"),
-                Play(id: "1b-1", kind: .atBat, inning: InningState(number: 1, half: .bottom), batter: sample.batter, result: "유격수 땅볼 아웃")
+                Play(id: "6b-1", kind: .atBat, inning: bottom6, batter: sample.walked, result: "볼넷", contact: Play.Contact.none)
             ]),
             boxScore: BoxScore(
                 away: TeamBoxScore(runs: 3, hits: 7, errors: 0, walks: 2),
@@ -345,10 +345,6 @@ struct LiveBallparkViewTests {
             ),
             probablePitchers: game.probablePitchers,
             recentPlay: nil,
-            playLog: PlayLog(source: "kbo-official", plays: [
-                Play(id: "4t-1", kind: .atBat, inning: InningState(number: 4, half: .top), batter: "한지훈", result: "우중간 2루타"),
-                Play(id: "2t-1", kind: .atBat, inning: InningState(number: 2, half: .top), batter: "한지훈", result: "우익수 플라이 아웃")
-            ]),
             boxScore: BoxScore(
                 away: TeamBoxScore(runs: 3, hits: 7, errors: 0, walks: 2), home: TeamBoxScore(runs: 4, hits: 8, errors: 1, walks: 3),
                 linescore: game.boxScore?.linescore.filter { $0.inning < 6 } ?? []

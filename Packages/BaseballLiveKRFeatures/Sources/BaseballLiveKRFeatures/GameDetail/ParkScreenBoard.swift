@@ -112,9 +112,12 @@ struct ParkScreenBoard: View {
         lineup(of: battingTeam)?.batters.first { $0.name == game.current?.batter }
     }
 
-    private var batterToday: String? {
-        guard let atBats = batterSlot?.atBats, let hits = batterSlot?.hits else { return nil }
-        return "\(atBats)-\(hits)"
+    private var todayText: String {
+        if let results = todayResults, results.isEmpty == false {
+            return results.joined(separator: " ")
+        }
+        guard let atBats = batterSlot?.atBats, let hits = batterSlot?.hits else { return "-" }
+        return "\(atBats)타수 \(hits)안타"
     }
 
     private var batter: Player {
@@ -164,13 +167,9 @@ struct ParkScreenBoard: View {
         return showsBatter ? (batter, pitcher) : (pitcher, batter)
     }
 
-    /// The batter's results today, first at-bat first.
-    private var todayResults: [String] {
-        guard let name = game.current?.batter, let half = game.inning?.half else { return [] }
-        return (game.playLog?.plays ?? [])
-            .filter { $0.kind == .atBat && $0.batter == name && $0.inning?.half == half }
-            .reversed()
-            .map { Self.shortResult($0.result) }
+    /// The batter's results today, first plate appearance first. The play log can't tell: it keeps only the newest plays.
+    private var todayResults: [String]? {
+        batterSlot?.results?.map(Self.shortResult)
     }
 
     /// "유격수 땅볼 아웃" as the "땅볼" a scoreboard has room for.
@@ -367,7 +366,6 @@ struct ParkScreenBoard: View {
         let strip = width * 0.075
         let center = width - sideWidth * 2 - strip
         let middle = height - lineHeight
-        let results = todayResults
         return HStack(spacing: 0) {
             lineupColumn(game.homeTeam, width: sideWidth, height: height)
             VStack(spacing: 0) {
@@ -384,7 +382,7 @@ struct ParkScreenBoard: View {
                             .background(palette.header)
                             HStack(spacing: 6) {
                                 label("오늘", 20, .bold, palette.inning, width: 44)
-                                label(results.isEmpty ? batterToday ?? "-" : results.joined(separator: " "), 27, .bold, palette.inning, width: center * 0.56 - 56)
+                                label(todayText, 27, .bold, palette.inning, width: center * 0.56 - 56)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -602,25 +600,34 @@ struct ParkScreenBoard: View {
         .background(palette.pitcherPanel ?? palette.column)
     }
 
-    /// The batter's trips to the plate today, one diamond each.
+    /// The batter's trips to the plate today, one diamond each, or the totals when the trips aren't known.
+    @ViewBuilder
     private func diamonds(width: CGFloat, height: CGFloat) -> some View {
-        let results = todayResults
-        let count = max(results.count, 5)
-        let cell = width / CGFloat(count)
-        return HStack(spacing: 0) {
-            ForEach(0..<count, id: \.self) { index in
-                ZStack {
-                    Rectangle()
-                        .stroke(palette.text.opacity(0.7), lineWidth: 2)
-                        .frame(width: height * 0.68, height: height * 0.68)
-                        .rotationEffect(.degrees(45))
-                    label(index < results.count ? results[index] : "\(index + 1)", 17, .bold, index < results.count ? nil : palette.position, width: cell - 4, alignment: .center)
+        if let results = todayResults {
+            let count = max(results.count, 5)
+            let cell = width / CGFloat(count)
+            HStack(spacing: 0) {
+                ForEach(0..<count, id: \.self) { index in
+                    ZStack {
+                        Rectangle()
+                            .stroke(palette.text.opacity(0.7), lineWidth: 2)
+                            .frame(width: height * 0.68, height: height * 0.68)
+                            .rotationEffect(.degrees(45))
+                        label(
+                            index < results.count ? results[index] : "\(index + 1)", 17, .bold,
+                            index < results.count ? nil : palette.position, width: cell - 4, alignment: .center
+                        )
+                    }
+                    .frame(width: cell, height: height)
                 }
-                .frame(width: cell, height: height)
             }
+            .frame(width: width, height: height)
+            .background(palette.board)
+        } else {
+            label("오늘 \(todayText)", 28, .bold, palette.today, width: width - 24, alignment: .center)
+                .frame(width: width, height: height)
+                .background(palette.board)
         }
-        .frame(width: width, height: height)
-        .background(palette.board)
     }
 
     private func nextBatters(width: CGFloat, height: CGFloat) -> some View {

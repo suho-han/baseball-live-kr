@@ -80,6 +80,23 @@ it('adds pitch counts and today\'s hits to the lineups', () => {
   const slots = `<table><caption>롯데 타자</caption>${rows}</table>`
     + '<table><caption>롯데 투수</caption><tr><th scope="row">P</th><td>김원중</td></tr></table>'
   const lineups = mapLineups(slots + TABLES, game(3, 'bottom', 2, 2))
-  expect(lineups?.away?.batters[2]).toEqual({ battingOrder: 3, position: '3', name: '선수2', atBats: 3, hits: 2 })
+  expect(lineups?.away?.batters[2]).toEqual({ battingOrder: 3, position: '3', name: '선수2', atBats: 3, hits: 2, results: null })
   expect(lineups?.away?.pitcher).toEqual({ name: '김원중', pitches: 11, strikeouts: 1 })
+})
+
+it('lists a batter\'s results from the whole game, only when they match the at-bats', () => {
+  const rows = (atBats: number) => Array.from({ length: 9 }, (_, index) => (
+    `<tr><th scope="row">${index + 1}</th><td>8</td><td>${index === 0 ? '윤동희' : `선수${index}`}</td><td>${index === 0 ? atBats : 0}</td><td>0</td><td>1</td><td>0</td></tr>`
+  )).join('')
+  const innings = Array.from({ length: 5 }, (_, index) => block(
+    index + 1,
+    [`${index + 1}회초 롯데 공격`, '1번타자 윤동희', index === 1 ? '윤동희 : 볼넷' : '윤동희 : 삼진 아웃',
+      ...Array.from({ length: 9 }, (__, out) => `대타${out} : 유격수 땅볼 아웃`)]
+  )).join('')
+  const page = (atBats: number) => `<table><caption>롯데 타자</caption>${rows(atBats)}</table>${innings}`
+  const first = (atBats: number) => mapLineups(page(atBats), game(5, 'top', 0, 0))?.away?.batters[0]?.results
+
+  // Fifty plays, more than the play log keeps.
+  expect(first(4)).toEqual(['삼진 아웃', '볼넷', '삼진 아웃', '삼진 아웃', '삼진 아웃'])
+  expect(first(5)).toBeNull()
 })

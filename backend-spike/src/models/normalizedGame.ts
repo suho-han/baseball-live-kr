@@ -176,6 +176,8 @@ export interface LineupSlot {
   /** Today's at-bats and hits. */
   atBats: number | null
   hits: number | null
+  /** Today's results, first plate appearance first. Null when they don't match the at-bats. */
+  results?: string[] | null
 }
 
 export interface LineupPitcher {
