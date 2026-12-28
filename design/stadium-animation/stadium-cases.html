@@ -270,9 +270,7 @@ const SCENES=[
   {h:'G',who:'f2',a:3.94,swap:4.22},
   {f:1,a:4.42,b:5.1,from:{who:'f2',h:'T'},to:{who:'f1',h:'G'},H:7},
   {h:'G',who:'f1',a:5.1}]);
- const n=el('text',{x:286,y:262,class:'note'},svg),marks=['①','②','③',' 송구 순서'].map(c=>{const s=el('tspan',{},n);s.textContent=c;return s});
- return {A,ball,flights:[[PITCH,HIT],[HIT,2.93],[3.5,3.94],[4.42,5.1]],
-  note:t=>[HIT,3.5,4.42].forEach((a,i)=>marks[i].setAttribute('fill-opacity',n2(.3+.7*ease(t,a,a+.2))))};
+ return {A,ball,flights:[[PITCH,HIT],[HIT,2.93],[3.5,3.94],[4.42,5.1]]};
 }},
 {no:2,title:'플라이아웃',desc:'투구 → 타구 아크 → 중견수가 달려가 글러브로 잡아요.',dur:7000,setup(svg){
  const A=actors(svg,{
