@@ -261,7 +261,9 @@ private struct ParkScoreboardContent {
                 bases: game.bases,
                 style: style
             )
-            .frame(minHeight: 202, maxHeight: .infinity)
+            // The foul lines pass through first and third only at this shape.
+            .aspectRatio(190.0 / 202.0, contentMode: .fit)
+            .frame(maxHeight: .infinity)
         }
     }
 
