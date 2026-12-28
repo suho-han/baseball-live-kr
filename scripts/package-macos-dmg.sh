@@ -257,11 +257,16 @@ elif command -v sign_update >/dev/null 2>&1; then
   SPARKLE_SIGN_UPDATE_BIN="$(command -v sign_update)"
 else
   printf 'Sparkle sign_update is required to sign the DMG and generate appcast.xml.\n' >&2
-  printf 'Set SPARKLE_TOOLS_DIR to a directory containing sign_update (keychain EdDSA key required).\n' >&2
+  printf 'Set SPARKLE_TOOLS_DIR to a directory containing sign_update (EdDSA key in the keychain or SPARKLE_PRIVATE_KEY required).\n' >&2
   exit 1
 fi
 
-SIGNATURE_OUTPUT="$("$SPARKLE_SIGN_UPDATE_BIN" "$DMG_PATH")"
+if [[ -n "${SPARKLE_PRIVATE_KEY:-}" ]]; then
+  # CI has no keychain entry, so the key arrives on standard input.
+  SIGNATURE_OUTPUT="$(printf '%s\n' "$SPARKLE_PRIVATE_KEY" | "$SPARKLE_SIGN_UPDATE_BIN" --ed-key-file - "$DMG_PATH")"
+else
+  SIGNATURE_OUTPUT="$("$SPARKLE_SIGN_UPDATE_BIN" "$DMG_PATH")"
+fi
 ED_SIGNATURE="$(printf '%s\n' "$SIGNATURE_OUTPUT" | sed -n 's/.*sparkle:edSignature="\([^"]*\)".*/\1/p')"
 SIGNATURE_LENGTH="$(printf '%s\n' "$SIGNATURE_OUTPUT" | sed -n 's/.*length="\([0-9]*\)".*/\1/p')"
 

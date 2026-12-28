@@ -1,0 +1,119 @@
+{
+  "key": "masan",
+  "name": "마산(2013~2015)",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        97
+      ],
+      [
+        -22.5,
+        110
+      ],
+      [
+        0,
+        116
+      ],
+      [
+        22.5,
+        110
+      ],
+      [
+        45,
+        97
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 3.8
+  },
+  "turf": {
+    "type": "artificial",
+    "mowing": "none"
+  },
+  "roof": {
+    "type": "open"
+  },
+  "board": {
+    "angle": 0.0,
+    "width": 20.16,
+    "height": 7.2,
+    "setback": 8.0,
+    "base": 16.5
+  },
+  "sources": [
+    "https://www.seoul.co.kr/news/2015/03/07/20150307015038",
+    "https://ko.wikipedia.org/wiki/마산종합운동장_야구장",
+    "https://sports.khan.co.kr/article/201109082146323"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 지금 앱 데이터에 나오지 않는 구장이며, 같은 지명을 쓰는 현재 구장과 겹칠 수 있음",
+    "2016년부터는 천연 잔디",
+    "좌우중간 각도 ±22.5도(출처에는 거리만 있음)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "관중석 규모와 모양, 좌석 색, 담장 색, 전광판, 조명, 주변 풍경은 조사하지 않은 일반형임. 이 구장에서 실제와 맞춘 것은 외야 거리(와 출처가 있는 담장 높이, 잔디 종류)뿐",
+    "1·3루 쪽 그라운드 가까이 둔 다이나믹존은 보도 기준(계획 290석), 위치와 간격은 추정. 검은 그물과 불펜 위치는 넣지 않음"
+  ],
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 14.0,
+      "lowerRise": 6.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#3a5f8f",
+    "upper": "#3a5f8f",
+    "outfield": "#3a5f8f",
+    "crowd": 0.9
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  },
+  "foulTerritory": {
+    "atPlate": 16.0,
+    "atPole": 4.0,
+    "profile": [
+      [
+        0,
+        16.0
+      ],
+      [
+        32,
+        15.0
+      ],
+      [
+        35,
+        7.0
+      ],
+      [
+        62,
+        6.0
+      ],
+      [
+        97,
+        4.0
+      ]
+    ]
+  }
+}

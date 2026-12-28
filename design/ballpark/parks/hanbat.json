@@ -1,0 +1,163 @@
+{
+  "key": "hanbat",
+  "name": "대전 한밭(2014~2024)",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        98.6
+      ],
+      [
+        -22.5,
+        112
+      ],
+      [
+        0,
+        122
+      ],
+      [
+        22.5,
+        112
+      ],
+      [
+        45,
+        100
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 3.2,
+    "sections": [
+      {
+        "from": -6,
+        "to": 6,
+        "height": 4.0
+      }
+    ]
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "stripes"
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/대전한화생명이글스파크",
+    "https://en.wikipedia.org/wiki/Hanbat_Baseball_Stadium",
+    "https://www.osen.co.kr/article/G1109801139",
+    "https://www.osen.co.kr/article/G1109797380",
+    "https://ko.wikipedia.org/wiki/한화생명_이글스파크"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 지금 앱 데이터에 나오지 않는 구장이며, 같은 지명을 쓰는 현재 구장과 겹칠 수 있음",
+    "좌측 98.6은 한국어 위키 값(영문 위키는 100)",
+    "우중간 112는 영문 위키 값",
+    "좌우중간 각도 ±22.5도(출처에는 거리만 있음)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "백네트까지 16m(2014년), 좌측 담장 뒤에 나란한 두 불펜(폴 쪽이 홈), 3층 내야석, 진한 주황색 좌석, 진녹색 더그아웃, 주 전광판 폭 22m와 좌측 외야 보조 전광판 15×8m는 위키백과·보도 기준",
+    "불펜과 중앙 4m 담장의 각도 범위, 익사이팅존(2012년, 그라운드에서 약 10m) 위치, 전광판 높이와 위치, 주변 풍경은 추정"
+  ],
+  "stands": {
+    "infield": {
+      "lowerDepth": 28.0,
+      "lowerRise": 14.0,
+      "upperDepth": 14.0
+    },
+    "outfield": {
+      "lowerDepth": 14.0,
+      "lowerRise": 6.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -45,
+        "to": -24,
+        "style": "none"
+      },
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#d9772a",
+    "upper": "#d9772a",
+    "outfield": "#d9772a",
+    "crowd": 0.9
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "board": {
+    "angle": 0.0,
+    "width": 22.0,
+    "height": 9.0,
+    "setback": 8.0,
+    "base": 16.5
+  },
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  },
+  "homeSide": "first",
+  "foulTerritory": {
+    "atPlate": 16.0,
+    "atPole": 4.0,
+    "backstop": 16.0,
+    "profile": [
+      [
+        0,
+        16.0
+      ],
+      [
+        32,
+        15.0
+      ],
+      [
+        35,
+        10.0
+      ],
+      [
+        70,
+        7.0
+      ],
+      [
+        100,
+        4.0
+      ]
+    ]
+  },
+  "bullpens": [
+    {
+      "from": -44,
+      "to": -36,
+      "depth": 10,
+      "levels": 1
+    },
+    {
+      "from": -33,
+      "to": -25,
+      "depth": 10,
+      "levels": 1
+    }
+  ],
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#1f4a34"
+  },
+  "extraBoards": [
+    {
+      "angle": -34,
+      "width": 15,
+      "height": 8,
+      "setback": 16,
+      "base": 12
+    }
+  ]
+}

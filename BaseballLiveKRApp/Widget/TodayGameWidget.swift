@@ -81,7 +81,7 @@ private struct TodayGameWidgetView: View {
                 .padding(.vertical, 3)
                 .foregroundStyle(statusForegroundColor)
                 .background(statusBackgroundColor)
-                .clipShape(Capsule())
+                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                 .lineLimit(1)
         }
     }

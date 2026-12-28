@@ -22,6 +22,7 @@ public enum GameDTOMapper {
             id: dto.gameId,
             date: dto.date,
             venue: nilIfBlank(dto.venue),
+            weather: GameWeatherDTOMapper.map(dto.weather),
             startTime: startTime,
             broadcastChannels: (dto.broadcastChannels ?? []).compactMap(nilIfBlank),
             homepageLinks: mapHomepageLinks(dto.homepageLinks),
@@ -34,9 +35,12 @@ public enum GameDTOMapper {
             inning: inning,
             count: count,
             bases: bases,
+            runners: suppressPregameLiveState ? nil : mapRunners(dto.runners),
+            defense: suppressPregameLiveState ? nil : mapDefense(dto.defense),
             current: current,
             probablePitchers: probablePitchers,
             recentPlay: recentPlay,
+            playLog: suppressPregameLiveState ? nil : mapPlayLog(dto.playLog),
             teamRecords: mapTeamRecords(dto.teamRecords),
             boxScore: mapBoxScore(dto.boxScore),
             lineupPreview: mapLineupPreview(dto.lineupPreview),
@@ -49,6 +53,71 @@ public enum GameDTOMapper {
         )
     }
 
+    static func mapRunners(_ dto: BaseRunnersDTO?) -> BaseRunners? {
+        guard let dto else { return nil }
+        func map(_ runner: BaseRunnerDTO?) -> BaseRunner? {
+            runner.map { BaseRunner(battingOrder: $0.battingOrder, name: nilIfBlank($0.name)) }
+        }
+        return BaseRunners(first: map(dto.first), second: map(dto.second), third: map(dto.third))
+    }
+
+    static func mapDefense(_ dto: DefenseDTO?) -> Defense? {
+        guard let dto else { return nil }
+        return Defense(
+            teamId: nilIfBlank(dto.teamId),
+            pitcher: nilIfBlank(dto.pitcher),
+            catcher: nilIfBlank(dto.catcher),
+            first: nilIfBlank(dto.first),
+            second: nilIfBlank(dto.second),
+            third: nilIfBlank(dto.third),
+            short: nilIfBlank(dto.short),
+            left: nilIfBlank(dto.left),
+            center: nilIfBlank(dto.center),
+            right: nilIfBlank(dto.right)
+        )
+    }
+
+    static func mapPlayLog(_ dto: PlayLogDTO?) -> PlayLog? {
+        guard let dto else { return nil }
+        let plays = dto.plays.compactMap(mapPlay)
+        return plays.isEmpty ? nil : PlayLog(source: dto.source, plays: plays)
+    }
+
+    private static func mapPlay(_ dto: PlayDTO) -> Play? {
+        guard let kind = Play.Kind(rawValue: dto.kind), let result = nilIfBlank(dto.result) else {
+            return nil
+        }
+
+        var inning: InningState?
+        if let number = dto.inning, let half = dto.half.flatMap(InningHalf.init(rawValue:)) {
+            inning = InningState(number: number, half: half)
+        }
+
+        return Play(
+            id: dto.id,
+            kind: kind,
+            inning: inning,
+            batter: nilIfBlank(dto.batter),
+            result: result,
+            detail: nilIfBlank(dto.detail),
+            runners: dto.runners.map {
+                PlayRunner(name: $0.name, fromBase: $0.fromBase, text: $0.text, scored: $0.scored)
+            },
+            isScoring: dto.isScoring,
+            contact: dto.contact.flatMap(Play.Contact.init(rawValue:)),
+            battedBall: dto.battedBall.map {
+                BattedBall(
+                    zone: $0.zone.flatMap(BattedBall.Zone.init(rawValue:)),
+                    kind: $0.kind.flatMap(BattedBall.Kind.init(rawValue:)),
+                    isBunt: $0.isBunt,
+                    isFoul: $0.isFoul,
+                    isDoublePlay: $0.isDoublePlay,
+                    distanceMeters: $0.distanceMeters
+                )
+            }
+        )
+    }
+
     static func mapCurrentMatchup(_ dto: CurrentMatchupDTO?) -> CurrentMatchup? {
         guard let dto else {
             return nil
@@ -56,7 +125,50 @@ public enum GameDTOMapper {
 
         return CurrentMatchup(
             batter: nilIfBlank(dto.batter),
-            pitcher: nilIfBlank(dto.pitcher)
+            pitcher: nilIfBlank(dto.pitcher),
+            batterId: nilIfBlank(dto.batterId),
+            pitcherId: nilIfBlank(dto.pitcherId),
+            batterSeason: dto.batterSeason.map {
+                BatterSeason(
+                    season: $0.season, asOf: nilIfBlank($0.asOf), games: $0.games, atBats: $0.atBats, hits: $0.hits,
+                    homeRuns: $0.homeRuns, rbi: $0.rbi, avg: $0.avg, obp: $0.obp, slg: $0.slg, ops: $0.ops,
+                    plateAppearances: $0.plateAppearances, scoringPositionAvg: $0.scoringPositionAvg, pinchHitAvg: $0.pinchHitAvg
+                )
+            },
+            pitcherSeason: dto.pitcherSeason.map {
+                PitcherSeason(
+                    season: $0.season, asOf: nilIfBlank($0.asOf), games: $0.games, wins: $0.wins, losses: $0.losses,
+                    saves: $0.saves, holds: $0.holds, inningsPitchedOuts: $0.inningsPitchedOuts,
+                    strikeouts: $0.strikeouts, era: $0.era, whip: $0.whip,
+                    strikeoutsPerNine: $0.strikeoutsPerNine, walksPerNine: $0.walksPerNine, opponentOps: $0.opponentOps
+                )
+            },
+            scoringPosition: dto.scoringPosition.flatMap { note in
+                note.avg.map {
+                    ScoringPositionNote(
+                        avg: $0,
+                        seasonAvg: note.seasonAvg,
+                        comparedToSeason: note.comparedToSeason.flatMap(ScoringPositionNote.Comparison.init(rawValue:))
+                    )
+                }
+            },
+            // A pair with no stored plate appearance has nothing to show.
+            matchup: dto.matchup.flatMap { record in
+                guard let plateAppearances = record.plateAppearances, plateAppearances > 0 else { return nil }
+                return MatchupRecord(
+                    plateAppearances: plateAppearances, atBats: record.atBats ?? 0, hits: record.hits ?? 0,
+                    doubles: record.doubles ?? 0, triples: record.triples ?? 0, homeRuns: record.homeRuns ?? 0,
+                    walks: record.walks ?? 0, hitByPitch: record.hitByPitch ?? 0, strikeouts: record.strikeouts ?? 0,
+                    avg: record.avg, games: record.games, from: nilIfBlank(record.from), to: nilIfBlank(record.to),
+                    recent: (record.recent ?? []).map {
+                        MatchupPlateAppearance(
+                            date: $0.date,
+                            inning: InningState(number: $0.inning, half: InningHalf(rawValue: $0.half.rawValue) ?? .top),
+                            text: $0.text
+                        )
+                    }
+                )
+            }
         )
     }
 
@@ -179,7 +291,14 @@ public enum GameDTOMapper {
         let awaySummary = nilIfBlank(dto.awaySummary)
         let homeSummary = nilIfBlank(dto.homeSummary)
         guard awaySummary != nil || homeSummary != nil || !keyPoints.isEmpty else { return nil }
-        return TeamAnalysis(awaySummary: awaySummary, homeSummary: homeSummary, keyPoints: keyPoints)
+        // Unknown origin or basis values from a newer backend are dropped instead of failing the game.
+        return TeamAnalysis(
+            awaySummary: awaySummary,
+            homeSummary: homeSummary,
+            keyPoints: keyPoints,
+            origin: dto.origin.flatMap(AnalysisOrigin.init(rawValue:)),
+            basis: (dto.basis ?? []).compactMap(AnalysisBasis.init(rawValue:))
+        )
     }
 
     static func nilIfBlank(_ value: String?) -> String? {

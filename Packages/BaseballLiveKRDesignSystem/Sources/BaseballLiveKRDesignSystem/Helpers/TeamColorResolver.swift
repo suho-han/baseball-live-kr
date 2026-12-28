@@ -42,6 +42,34 @@ public enum TeamColorResolver {
         }
     }
 
+    /// The club's second color: the one that sets it apart when its main color is close to the opponent's.
+    public static func secondaryColor(forTeamID teamID: String) -> Color? {
+        switch normalize(teamID) {
+        case "LG":
+            return TeamColorPalette.lgTwinsSecondary
+        case "OB", "DOOSAN":
+            return TeamColorPalette.doosanBearsSecondary
+        case "HT", "KIA":
+            return TeamColorPalette.kiaTigersSecondary
+        case "LT", "LOTTE":
+            return TeamColorPalette.lotteGiantsSecondary
+        case "SK", "SSG":
+            return TeamColorPalette.ssgLandersSecondary
+        case "HH", "HANWHA":
+            return TeamColorPalette.hanwhaEaglesSecondary
+        case "NC":
+            return TeamColorPalette.ncDinosSecondary
+        case "KT":
+            return TeamColorPalette.ktWizSecondary
+        case "SS", "SAMSUNG":
+            return TeamColorPalette.samsungLionsSecondary
+        case "WO", "KIWOOM":
+            return TeamColorPalette.kiwoomHeroesSecondary
+        default:
+            return nil
+        }
+    }
+
     public static func usesLightForeground(forTeamID teamID: String) -> Bool {
         switch normalize(teamID) {
         case "LG",
@@ -57,6 +85,28 @@ public enum TeamColorResolver {
         default:
             return false
         }
+    }
+
+    /// Team color for large soft gradients. Navy, maroon and black team colors are brightened within
+    /// the same hue, because at their own brightness they only darken the surface.
+    public static func glowColor(forTeamID teamID: String) -> Color {
+        let resolved = color(forTeamID: teamID).resolve(in: EnvironmentValues())
+        let channels = [Double(resolved.red), Double(resolved.green), Double(resolved.blue)]
+        let brightness = channels.max() ?? 0
+        guard brightness > 0 else { return Color(white: 0.46) }
+
+        let saturation = (brightness - (channels.min() ?? 0)) / brightness
+        // Near-neutral colors such as KT's black become a silver gray, not a vivid tint.
+        let minimumBrightness = saturation > 0.3 ? 0.62 : 0.46
+        let scale = max(1, minimumBrightness / brightness)
+        return Color(red: channels[0] * scale, green: channels[1] * scale, blue: channels[2] * scale)
+    }
+
+    /// Color for text and icons in the team's color. Most team colors are too dark to read on dark surfaces.
+    public static func foregroundColor(forTeamID teamID: String, in colorScheme: ColorScheme) -> Color {
+        colorScheme == .dark && usesLightForeground(forTeamID: teamID)
+            ? KboColorToken.textPrimary
+            : color(forTeamID: teamID)
     }
 
     public static func logoLetter(forTeamID teamID: String?, fallbackName: String) -> String {

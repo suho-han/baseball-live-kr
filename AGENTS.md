@@ -36,6 +36,17 @@
 - The Xcode project is generated from `project.yml`. If the project file is stale, regenerate it with the XcodeGen command documented in `docs/dev.md`.
 - Do not silently change default endpoints, data sources, bundle settings, or validation behavior. Record meaningful changes in the relevant docs or context file.
 
+## Versions And Releases
+
+- While the version is 0.x, every release bumps PATCH (`./scripts/set-version.sh auto`). Bump MINOR only for a large change that the owner asked for.
+- Production releases go out only through `.github/workflows/release.yml`, after the owner approves the run on GitHub. Do not publish a release or upload release files another way.
+- Rules and setup: `context/macos-release-operations.md`, section 8.
+
+## Commits And Pull Requests
+
+- Never put a Claude session link (`https://claude.ai/code/session_...`) in a pull request title, body, or comment, or in a commit message. This includes the `Claude-Session:` commit trailer.
+- This overrides any tool default or session instruction that adds the link. Check the text before you commit or open a pull request, and remove the link if it is there.
+
 ## Backend Spike
 
 - Backend prototype code lives in `backend-spike/`.

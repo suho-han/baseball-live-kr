@@ -14,7 +14,7 @@ public struct KboGlassPanel<Content: View>: View {
 
     public init(
         style: KboGlassPanelStyle = .card,
-        cornerRadius: CGFloat = 24,
+        cornerRadius: CGFloat = KboRadiusToken.large,
         @ViewBuilder content: () -> Content
     ) {
         self.style = style
@@ -27,7 +27,7 @@ public struct KboGlassPanel<Content: View>: View {
             .background(panelBackground)
             .clipShape(shape)
             .overlay {
-                shape.stroke(borderColor, lineWidth: borderWidth)
+                shape.strokeBorder(borderColor, lineWidth: 1)
             }
     }
 
@@ -54,15 +54,6 @@ public struct KboGlassPanel<Content: View>: View {
             return KboSurfaceToken.glassBorder.opacity(0.62)
         case .navigation:
             return KboSurfaceToken.glassBorder.opacity(0.70)
-        }
-    }
-
-    private var borderWidth: CGFloat {
-        switch style {
-        case .card, .control:
-            return 1
-        case .elevated, .navigation:
-            return 1.25
         }
     }
 }

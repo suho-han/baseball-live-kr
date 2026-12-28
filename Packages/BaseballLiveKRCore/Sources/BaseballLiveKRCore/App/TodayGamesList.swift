@@ -21,6 +21,14 @@ public enum GameListFilter: String, CaseIterable, Sendable {
 }
 
 public extension TodayGames {
+    /// The backend sends the whole month. This keeps the games of `date`, and any game that is
+    /// still being played after midnight.
+    var gamesOnDate: [Game] {
+        let digits = date.filter(\.isNumber)
+        guard digits.isEmpty == false else { return games }
+        return games.filter { $0.date.filter(\.isNumber) == digits || $0.status == .live }
+    }
+
     func orderedGames(filter: GameListFilter = .all, preferredTeamID: String? = nil) -> [Game] {
         games
             .enumerated()
@@ -52,6 +60,20 @@ public extension TodayGames {
                 return lhs.offset < rhs.offset
             }
             .map(\.element)
+    }
+}
+
+public extension Game {
+    /// False before the first pitch, so a game that never started does not read as 0:0.
+    var showsScore: Bool {
+        switch status {
+        case .live, .final:
+            return true
+        case .delayed:
+            return inning != nil || score.away > 0 || score.home > 0
+        case .scheduled, .cancelled, .unknown:
+            return false
+        }
     }
 }
 

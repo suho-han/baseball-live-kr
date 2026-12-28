@@ -40,6 +40,8 @@
   - KBO 데이터 소스 조사 메모
 - `shared-dto-draft.md`
   - backend normalized payload 기준 DTO 초안
+- `ballpark-weather.md`
+  - 경기 응답의 구장 날씨 형식, 갱신 규칙, 소스 비교와 출처 표시 의무
 - `swiftui-component-structure.md`
   - SwiftUI 컴포넌트 레이어 구조
 

@@ -77,7 +77,7 @@ xcodebuild -scheme BaseballLiveKRiOS -project BaseballLiveKR.xcodeproj -destinat
 macOS 앱 기본 동작:
 
 - `BASEBALL_LIVE_KR_BASE_URL`을 지정하지 않으면 `Production` preset의 경기 데이터를 사용합니다.
-- 설정 화면에서 선택할 수 있는 preset은 `Production`뿐입니다. `Local`과 `Staging(Beta)`는 계정 기능이 준비되기 전까지 잠겨 있습니다.
+- 설정 화면에서 선택할 수 있는 preset은 `Production`뿐입니다. `Local`과 `Staging(Beta)`는 계정 기능이 준비되기 전까지 잠겨 있습니다. 선택 가능한 preset이 하나뿐인 동안에는 설정의 `서버` 탭에 preset 목록을 표시하지 않습니다.
 - 내장 `Staging` preset의 기본 URL은 `http://127.0.0.1:17361`입니다. 별도 staging backend를 운영해 preset 잠금을 해제할 때만 의미가 있습니다.
 - 현재 내장 `Production` preset의 기본 URL은 `https://api.baseball-live.kro.kr`입니다.
 - macOS 앱은 로컬 개발 backend 접속을 위해 HTTP loopback ATS 예외를 포함합니다.
@@ -191,7 +191,7 @@ macOS 앱은 Sparkle 2로 자동 업데이트를 제공한다. `project.yml`의 
   - `SUFeedURL`: `https://github.com/suho-han/baseball-live-kr/releases/latest/download/appcast.xml` (latest 릴리즈의 appcast로 리다이렉트되는 안정 URL)
   - `SUPublicEDKey`: EdDSA 공개키
   - `SUScheduledCheckInterval`: 3600 (1시간)
-- EdDSA 사설키는 릴리즈 머신의 macOS keychain에만 존재한다(`generate_keys`가 저장). 저장소에 절대 기록하지 않는다.
+- EdDSA 사설키는 macOS keychain(`generate_keys`가 저장)과 GitHub `release` environment secret에만 둔다. 저장소에 절대 기록하지 않는다.
 
 키 생성(1회, Sparkle CLI 도구 필요):
 
@@ -203,16 +203,9 @@ CLI 도구가 없으면 Sparkle 릴리즈 아카이브(`Sparkle-<version>.tar.xz
 
 DMG 패키징 시 `scripts/package-macos-dmg.sh`가 자동으로 `sign_update`로 DMG를 서명하고 `.build/transfer/appcast.xml`을 생성한다. 버전은 패키징되는 앱의 Info.plist에서 자동으로 읽는다(`VERSION` 환경변수로 강제 지정 가능). `sign_update`를 찾지 못하면 스크립트가 실패한다.
 
-릴리즈에 업로드:
+정식 릴리즈는 GitHub Actions의 `Release` workflow가 승인 후에 공개한다. 버전 규칙과 절차는 `context/macos-release-operations.md` 8절을 따른다. 로컬에서 만든 DMG는 테스트용이다.
 
-```bash
-gh release upload v<version> \
-  .build/transfer/BaseballLiveKR-<version>-macOS.dmg \
-  .build/transfer/BaseballLiveKR-<version>-macOS.dmg.sha256 \
-  .build/transfer/appcast.xml --clobber
-```
-
-`appcast.xml`은 매 릴리즈마다 새로 생성해서 같은 이름으로 올린다. 앱의 `SUFeedURL`이 latest 릴리즈를 가리키므로 별도 호스팅은 필요 없다.
+`appcast.xml`은 릴리즈마다 새로 만들어 같은 이름으로 올라간다. 앱의 `SUFeedURL`이 latest 릴리즈를 가리키므로 별도 호스팅은 필요 없다.
 
 ### Sparkle 업데이트 테스트
 
@@ -273,11 +266,24 @@ GitHub Release를 기준으로 원격 backend 서버가 자동 배포하게 하�
 
 흐름:
 
-1. GitHub Release를 publish한다.
-2. `.github/workflows/backend-release.yml`이 `baseball-live-kr-backend-server.tar.gz` asset을 release에 업로드한다.
+1. `Release` workflow를 GitHub에서 승인한다.
+2. workflow가 `baseball-live-kr-backend-server.tar.gz`를 포함한 release를 공개한다.
 3. 원격 서버의 `systemd --user` timer가 GitHub latest release를 확인한다.
 4. 새 tag가 있으면 asset을 내려받아 `current` symlink를 바꾸고 `baseball-live-kr-backend.service`를 재시작한다.
-5. `HEALTH_URL` smoke가 통과하면 해당 tag를 배포 완료로 기록한다.
+5. `HEALTH_URL`이 새 버전 번호로 응답하면 해당 tag를 배포 완료로 기록한다.
+6. 응답하지 않으면 이전 release로 되돌리고 `.failed-release`에 기록해 같은 파일을 다시 설치하지 않는다. 다시 시도하려면 이 파일을 지운다.
+
+수동 배포(`deploy-backend`)도 같은 `releases/`, `current`, service 설정을 쓴다. 다음 release가 나오면 updater가 수동 배포를 대체한다.
+
+기록 DB는 release 폴더 밖인 `<설치 폴더>/data/baseball-live-kr.sqlite`에 있다.
+
+- 이 경로에 DB가 없으면 첫 시작 때 가장 최근에 쓴 이전 release의 `.data` DB를 한 번 복사한다. 원본은 그대로 둔다.
+- 새 버전이 처음 시작할 때 `data/backups/`에 백업하고 최근 3개만 남긴다. KBO 원본 응답(`raw_sources`)은 백업과 복사에서 뺀다.
+- 서버에서 script를 직접 실행할 때는 `BASEBALL_LIVE_KR_DB_PATH`를 이 경로로 지정한다.
+
+backend는 기본으로 `127.0.0.1`에서만 연결을 받는다. 다른 기기에서 직접 접속해야 하는 개발 환경에서는 `HOST=0.0.0.0`을 지정한다. 비밀 값은 서버의 `~/.config/baseball-live-kr/<service 이름>.env`에 두면 재배포해도 유지된다.
+
+이 구조로 바꾸려면 `install-backend-release-updater`와 nginx 설정 배포를 한 번씩 다시 실행해야 한다. 다시 실행하기 전에도 새 release의 DB 위치는 바뀌지만, 되돌리기, `127.0.0.1` 제한, 요청 횟수 제한은 적용되지 않는다.
 
 원격 서버 사전 요구사항:
 
@@ -309,6 +315,7 @@ PORT=17361 \
 
 ```text
 ~/.local/bin/baseball-live-kr-backend-release-update
+~/.local/bin/baseball-live-kr-backend-install-release
 ~/.config/baseball-live-kr/backend-release.env
 ~/.config/systemd/user/baseball-live-kr-backend.service
 ~/.config/systemd/user/baseball-live-kr-backend-release-update.service
@@ -363,6 +370,11 @@ curl -fsS https://api.baseball-live.kro.kr/v1/health
 - 버전별로 무엇이 좋아졌는지 기록하기
 - macOS에서 내려받아 실행할 수 있는 파일 묶음 준비하기
 - 정식 배포에 필요한 서명과 보안 확인은 다음 단계로 분리하기
+
+## 커밋과 PR 작성
+
+- PR 제목, 본문, 댓글과 커밋 메시지에 Claude 세션 링크(`https://claude.ai/code/session_...`)를 넣지 않습니다. 커밋 끝의 `Claude-Session:` 줄도 넣지 않습니다.
+- 도구가 자동으로 붙였다면 올리기 전에 지웁니다.
 
 ## 참고 문서
 

@@ -1,3 +1,4 @@
+import { parseStartTime } from '../utils/date.js'
 import { RawKboGame } from '../dto/kboGameList.dto.js'
 
 interface MapStatusOptions {
@@ -65,29 +66,12 @@ function hasMeaningfulValue(value: string | number | null | undefined): boolean 
 }
 
 function isBeforeScheduledStart(raw: RawKboGame, now: Date, scheduledStartTime?: string | null): boolean {
-  const start = scheduledStart(scheduledStartTime) ?? rawScheduledStart(raw)
+  const start = parseStartTime(scheduledStartTime) ?? rawScheduledStart(raw)
   return start !== null && now.getTime() < start.getTime()
 }
 
 function rawScheduledStart(raw: RawKboGame): Date | null {
   const date = String(raw.G_DT ?? '').trim()
   const time = String(raw.G_TM ?? '').trim()
-  return scheduledStart(date && time ? `${date}T${time}:00+09:00` : null)
-}
-
-function scheduledStart(value: string | null | undefined): Date | null {
-  const trimmed = value?.trim()
-  if (!trimmed) {
-    return null
-  }
-
-  const compactMatch = /^(\d{4})(\d{2})(\d{2})T(\d{2}:\d{2}:\d{2})([+-]\d{2}:\d{2})$/.exec(trimmed)
-  if (compactMatch) {
-    const [, year, month, day, time, offset] = compactMatch
-    const timestamp = Date.parse(`${year}-${month}-${day}T${time}${offset}`)
-    return Number.isNaN(timestamp) ? null : new Date(timestamp)
-  }
-
-  const timestamp = Date.parse(trimmed)
-  return Number.isNaN(timestamp) ? null : new Date(timestamp)
+  return parseStartTime(date && time ? `${date}T${time}:00+09:00` : null)
 }

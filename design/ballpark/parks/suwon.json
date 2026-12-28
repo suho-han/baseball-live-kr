@@ -1,0 +1,541 @@
+{
+  "key": "suwon",
+  "name": "수원",
+  "venues": [
+    "수원"
+  ],
+  "fence": {
+    "points": [
+      [
+        -45,
+        98
+      ],
+      [
+        -22.5,
+        115
+      ],
+      [
+        0,
+        120
+      ],
+      [
+        22.5,
+        115
+      ],
+      [
+        45,
+        98
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 4.0
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "stripes",
+    "dirtColor": "#b98a55",
+    "trackColor": "#7a3f2c"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 24.0
+    },
+    "outfield": {
+      "lowerDepth": 14.0,
+      "lowerRise": 6.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -45,
+        "to": -8,
+        "style": "grass"
+      },
+      {
+        "from": -8,
+        "to": 19,
+        "style": "none"
+      }
+    ]
+  },
+  "roof": {
+    "type": "open"
+  },
+  "board": {
+    "angle": 10.0,
+    "width": 27.84,
+    "height": 8.88,
+    "setback": 6.0,
+    "base": 10.0,
+    "layout": "lineups",
+    "support": "building",
+    "buildingColor": "#14161a",
+    "sidePanels": [
+      {
+        "side": -1,
+        "width": 4,
+        "rows": 2,
+        "colors": [
+          "#e85a9b",
+          "#f1f1ee"
+        ]
+      },
+      {
+        "side": 1,
+        "width": 4,
+        "rows": 2,
+        "colors": [
+          "#f1f1ee",
+          "#e85a9b"
+        ]
+      }
+    ],
+    "toppers": [
+      {
+        "type": "battlement",
+        "height": 3.2,
+        "color": "#3a3e45",
+        "glow": 0.0,
+        "pavilion": {
+          "width": 9,
+          "height": 4.5,
+          "roofColor": "#3a3e45",
+          "postColor": "#3a3e45"
+        }
+      }
+    ]
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/KT_Wiz_Park",
+    "https://newstomato.com/ReadNews.aspx?no=540762",
+    "https://claude.ai/artifact/MeWLaTs7bBw2WTTLYw7oRX",
+    "https://namu.wiki/w/수원%20케이티%20위즈%20파크",
+    "https://www.starnewskorea.com/article/2026022017350486738",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물 층수와 거리, 산 위치",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진 열람과 위키백과·기사 수치(나무위키는 열람하지 못함)",
+    "https://v.daum.net/v/p8PaRu5r1Y"
+  ],
+  "approximate": [
+    "전광판 크기는 2015년 3월 기사 기준",
+    "천연 잔디와 외야 좌석은 앞선 계획서 값",
+    "지붕 \"open\"은 돔이 아니라는 뜻(관중석 위 지붕은 따로 확인하지 못함)",
+    "좌우중간 각도 ±22.5도(출처에는 거리만 있음)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "좌석 배치: KT 공식 사이트가 점검 중이라 2026 공식 안내도를 보지 못했고, 2026년 서술(홈 1루, 포수 뒤 테이블석, 응원지정석 검정, 중앙 테이블석 빨강) 기준",
+    "일반 좌석 색은 확인하지 못해 짙은 회색으로 둠. 담장 색(녹색 추정), 조명탑 개수와 위치도 확인하지 못함",
+    "좌측 외야 잔디석(-45~-8도), 우측 캠핑존과 복층 테이블석(20~45도)의 경계 각도는 지도를 보고 추정. 캠핑 텐트와 성벽 모양 벽은 넣지 않음",
+    "주변 건물: 방향, 거리대, 층수대는 OpenStreetMap 기준이고 개별 동의 위치와 모양은 임의. 주경기장과 실내체육관은 상자 형태로 단순화",
+    "1루 하이파이브존, 3루 익사이팅석, 파울지역 끝 불펜은 넣지 않음",
+    "전광판(27.84×8.88m)은 중앙 검은 건물 오른쪽에 둠(각도 약 10도는 사진 기준 추정). 위의 화성 성곽 장식은 여장과 문루 윤곽을 검은 실루엣으로 단순화",
+    "좌중간 정사각 전광판의 정확한 각도와 크기, 우중간 흰 지붕 건물의 모양",
+    "외야 조명탑: 굵은 흰 기둥 탑 3기는 사진 기준이나 위치와 높이는 추정. 기둥의 글씨는 넣지 않음",
+    "파울 지역: 그라운드 쪽으로 튀어나온 익사이팅석과 그 옆 파울 지역 불펜은 보도 기준. 위치와 길이, 폭은 추정",
+    "외야 캠핑존은 좌우 위치가 자료마다 달라 넣지 않음"
+  ],
+  "homeSide": "first",
+  "foulTerritory": {
+    "atPlate": 14.0,
+    "atPole": 3.5,
+    "profile": [
+      [
+        0,
+        14.0
+      ],
+      [
+        32,
+        13.0
+      ],
+      [
+        35,
+        5.5
+      ],
+      [
+        58,
+        5.5
+      ],
+      [
+        60,
+        10.5
+      ],
+      [
+        78,
+        9.5
+      ],
+      [
+        80,
+        4.0
+      ],
+      [
+        98,
+        3.5
+      ]
+    ],
+    "bullpens": [
+      {
+        "side": -1,
+        "from": 61,
+        "to": 79,
+        "width": 5
+      },
+      {
+        "side": 1,
+        "from": 61,
+        "to": 79,
+        "width": 5
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#22252b",
+    "upper": "#22252b",
+    "outfield": "#22252b",
+    "crowd": 0.94
+  },
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        1,
+        10
+      ],
+      "halfWidth": 14
+    },
+    {
+      "type": "tables",
+      "where": "outfield",
+      "deck": "outfield",
+      "from": 20,
+      "to": 45
+    }
+  ],
+  "canopy": {
+    "enabled": true,
+    "color": "#e6e7e8",
+    "depth": 16.0
+  },
+  "lights": "roof",
+  "lightTowers": true,
+  "ribbonBoard": true,
+  "ribbonPalette": [
+    "#e3122b",
+    "#14161b",
+    "#f1f1ee"
+  ],
+  "extraBoards": [
+    {
+      "angle": -24.0,
+      "width": 8.0,
+      "height": 8.0,
+      "setback": 16.0,
+      "base": 9.0,
+      "layout": "plain",
+      "support": "legs"
+    }
+  ],
+  "wall": {
+    "color": "#12382b",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#f2f2ee",
+        "#12305c",
+        "#b3261e",
+        "#0e5a3a",
+        "#e8b21e",
+        "#14161b"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#14161b"
+  },
+  "surroundings": {
+    "cityLights": 0.6,
+    "ridges": [
+      {
+        "distance": 2200,
+        "profile": [
+          [
+            -1,
+            25
+          ],
+          [
+            7,
+            88
+          ],
+          [
+            15,
+            30
+          ]
+        ],
+        "color": "#0c1410"
+      },
+      {
+        "distance": 1900,
+        "profile": [
+          [
+            31,
+            25
+          ],
+          [
+            38,
+            82
+          ],
+          [
+            45,
+            28
+          ]
+        ],
+        "color": "#0c1410"
+      }
+    ],
+    "buildings": [
+      {
+        "angle": -22,
+        "distance": 265,
+        "width": 190,
+        "depth": 120,
+        "height": 17,
+        "color": "#8fb3cf",
+        "lit": false,
+        "plain": true
+      },
+      {
+        "angle": -29,
+        "distance": 480,
+        "width": 46,
+        "depth": 14,
+        "height": 39.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 21,
+        "distance": 210,
+        "width": 85,
+        "depth": 85,
+        "height": 24,
+        "color": "#a7adb3",
+        "lit": false,
+        "plain": true
+      },
+      {
+        "angle": 10,
+        "distance": 160,
+        "width": 46,
+        "depth": 20,
+        "height": 9,
+        "color": "#e6e7e8",
+        "lit": false
+      },
+      {
+        "angle": -4,
+        "distance": 560,
+        "width": 46,
+        "depth": 14,
+        "height": 36.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": -1,
+        "distance": 640,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 2,
+        "distance": 700,
+        "width": 46,
+        "depth": 14,
+        "height": 27.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 5,
+        "distance": 590,
+        "width": 46,
+        "depth": 14,
+        "height": 42.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 7,
+        "distance": 720,
+        "width": 46,
+        "depth": 14,
+        "height": 33.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 10,
+        "distance": 520,
+        "width": 46,
+        "depth": 14,
+        "height": 66.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 13,
+        "distance": 600,
+        "width": 46,
+        "depth": 14,
+        "height": 84.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 16,
+        "distance": 490,
+        "width": 46,
+        "depth": 14,
+        "height": 57.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 19,
+        "distance": 640,
+        "width": 46,
+        "depth": 14,
+        "height": 93.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 22,
+        "distance": 560,
+        "width": 46,
+        "depth": 14,
+        "height": 72.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 25,
+        "distance": 610,
+        "width": 46,
+        "depth": 14,
+        "height": 81.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 28,
+        "distance": 500,
+        "width": 46,
+        "depth": 14,
+        "height": 51.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 31,
+        "distance": 650,
+        "width": 46,
+        "depth": 14,
+        "height": 90.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 34,
+        "distance": 580,
+        "width": 46,
+        "depth": 14,
+        "height": 63.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 12,
+        "distance": 650,
+        "width": 46,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 39,
+        "distance": 430,
+        "width": 34,
+        "depth": 14,
+        "height": 129.0,
+        "color": "#aab4c0",
+        "lit": true
+      },
+      {
+        "angle": 46,
+        "distance": 445,
+        "width": 34,
+        "depth": 14,
+        "height": 135.0,
+        "color": "#aab4c0",
+        "lit": true
+      }
+    ]
+  },
+  "towers": [
+    {
+      "x": -78,
+      "y": 2,
+      "height": 62,
+      "onRoof": true
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "height": 62,
+      "onRoof": true
+    },
+    {
+      "x": -112,
+      "y": 92,
+      "height": 58,
+      "onRoof": true
+    },
+    {
+      "x": 112,
+      "y": 92,
+      "height": 58,
+      "onRoof": true
+    },
+    {
+      "angle": -34,
+      "distance": 150,
+      "height": 42,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.2
+    },
+    {
+      "angle": -14,
+      "distance": 158,
+      "height": 42,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.2
+    },
+    {
+      "angle": 30,
+      "distance": 152,
+      "height": 42,
+      "poleColor": "#e9eaeb",
+      "poleWidth": 2.2
+    }
+  ]
+}

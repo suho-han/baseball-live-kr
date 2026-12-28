@@ -1,0 +1,115 @@
+{
+  "key": "daegusimin",
+  "name": "대구시민(2007~2015)",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        99
+      ],
+      [
+        -22.5,
+        115
+      ],
+      [
+        0,
+        120
+      ],
+      [
+        22.5,
+        115
+      ],
+      [
+        45,
+        99
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 3.0
+  },
+  "turf": {
+    "type": "artificial",
+    "mowing": "none"
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Daegu_Baseball_Stadium",
+    "https://ko.wikipedia.org/wiki/대구시민운동장_야구장",
+    "https://www.sportsseoul.com/news/read/96957",
+    "https://namu.wiki/w/대구시민운동장%20야구장"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 지금 앱 데이터에 나오지 않는 구장이며, 같은 지명을 쓰는 현재 구장과 겹칠 수 있음",
+    "좌우중간 각도 ±22.5도(출처에는 거리만 있음)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "관중석 규모와 모양, 좌석 색, 담장 색, 전광판, 조명, 주변 풍경은 조사하지 않은 일반형임. 이 구장에서 실제와 맞춘 것은 외야 거리(와 출처가 있는 담장 높이, 잔디 종류)뿐",
+    "더그아웃 앞 파울 지역에서 몸을 풀던 불펜과 내야 그물 5m는 나무위키 요약 기준, 위치와 범위는 추정. 익사이팅존은 없었음(2014년 보도)"
+  ],
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 14.0,
+      "lowerRise": 6.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#3a5f8f",
+    "upper": "#3a5f8f",
+    "outfield": "#3a5f8f",
+    "crowd": 0.9
+  },
+  "lights": "towers",
+  "lightTowers": true,
+  "board": {
+    "angle": 0.0,
+    "width": 20.0,
+    "height": 7.0,
+    "setback": 8.0,
+    "base": 16.5
+  },
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "gapEvery": 0
+    }
+  },
+  "foulTerritory": {
+    "atPlate": 17.0,
+    "atPole": 4.0,
+    "net": {
+      "height": 5.0,
+      "until": 40
+    },
+    "bullpens": [
+      {
+        "side": -1,
+        "from": 30,
+        "to": 44,
+        "width": 4
+      },
+      {
+        "side": 1,
+        "from": 30,
+        "to": 44,
+        "width": 4
+      }
+    ]
+  }
+}

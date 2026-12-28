@@ -9,6 +9,6 @@ public enum KboSurfaceToken {
     public static let criticalOverlay = KboColorToken.shadow.opacity(0.50)
 
     public static let cardBorder = KboColorToken.borderMuted
-    public static let glassBorder = KboColorToken.borderEmphasized.opacity(0.72)
+    public static let glassBorder = KboColorToken.borderEmphasized
     public static let focusBorder = KboSemanticColorToken.accentBlue.opacity(0.70)
 }

@@ -33,50 +33,168 @@ struct TodayGamesViewModelTests {
         #expect(viewModel.lastUpdatedAt == Date(timeIntervalSince1970: 1_781_254_800))
     }
 
-    @Test func initialFilterPrefersLiveGames() async {
-        let viewModel = TodayGamesViewModel(
-            client: GameFeedClient(
-                repository: MockGameRepository(
-                    todayGames: TodayGames(
-                        date: "20260612",
-                        games: [
-                            makeGame(id: "scheduled", status: .scheduled, startHour: 19),
-                            makeGame(id: "live", status: .live, startHour: 17)
-                        ]
-                    )
-                )
-            ),
-            loadSelectedTeamID: { nil },
-            saveSelectedTeamID: { _ in }
-        )
+    @Test func initialListShowsEveryGameWithLiveFirst() async {
+        let viewModel = makeViewModel(games: [
+            makeGame(id: "final", status: .final, startHour: 14),
+            makeGame(id: "live", status: .live, startHour: 17)
+        ])
 
         await viewModel.load()
 
-        #expect(viewModel.filter == .live)
-        #expect(viewModel.visibleGames.map(\.id) == ["live"])
+        #expect(viewModel.filter == .all)
+        #expect(viewModel.visibleGames.map(\.id) == ["live", "final"])
     }
 
-    @Test func initialFilterFallsBackToScheduledWhenNoLiveGames() async {
+    @Test func finishedGamesStayVisibleInTheEvening() async {
+        let viewModel = makeViewModel(games: [makeGame(id: "final", status: .final, startHour: 18)])
+
+        await viewModel.load()
+
+        #expect(viewModel.visibleGames.map(\.id) == ["final"])
+    }
+
+    @Test func leagueListStartsWithTodayInsteadOfTheFirstOfTheMonth() {
+        let dates = ["20260601", "20260611", "20260612", "20260613", "20260630"]
+
+        #expect(
+            TodayGamesView.orderedLeagueDates(dates, liveDates: [], activeDate: "20260612")
+                == ["20260612", "20260613", "20260630", "20260611", "20260601"]
+        )
+        #expect(
+            TodayGamesView.orderedLeagueDates(dates, liveDates: ["20260611"], activeDate: "20260612")
+                == ["20260611", "20260612", "20260613", "20260630", "20260601"]
+        )
+    }
+
+    @Test func spotlightGameAndTeamRecordIgnoreOtherDaysInTheMonth() async {
+        let oldRecords = TeamRecords(
+            away: TeamRecordSummary(wins: 30, losses: 25, draws: 0, rank: 7),
+            home: TeamRecordSummary(wins: 31, losses: 24, draws: 0, rank: 6)
+        )
+        let standing = TeamStanding(team: Team(id: "LG", name: "LG"), wins: 40, losses: 25, draws: 0, rank: 2)
+        let repository = StandingsScriptRepository(
+            todayGames: TodayGames(date: "20260612", games: [
+                makeGame(id: "first-of-month", status: .final, date: "20260601", startHour: 18, teamRecords: oldRecords)
+            ]),
+            standings: [.success([standing])]
+        )
         let viewModel = TodayGamesViewModel(
-            client: GameFeedClient(
-                repository: MockGameRepository(
-                    todayGames: TodayGames(
-                        date: "20260612",
-                        games: [
-                            makeGame(id: "final", status: .final, startHour: 18),
-                            makeGame(id: "scheduled", status: .scheduled, startHour: 19)
-                        ]
-                    )
-                )
-            ),
+            client: GameFeedClient(repository: repository, pollingInterval: .seconds(3_600)),
+            selectedTeamID: "LG",
+            loadSelectedTeamID: { "LG" },
+            saveSelectedTeamID: { _ in }
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.spotlightGame == nil)
+        #expect(viewModel.selectedTeamRecord?.rank == 2)
+    }
+
+    @Test func spotlightGameIgnoresTheListFilter() async {
+        let viewModel = makeViewModel(games: [makeGame(id: "final", status: .final, startHour: 18)])
+
+        await viewModel.load()
+        viewModel.setFilter(.scheduled)
+
+        #expect(viewModel.visibleGames.isEmpty)
+        #expect(viewModel.spotlightGame?.id == "final")
+    }
+
+    @Test func scoreIsHiddenUntilTheGameStarts() {
+        #expect(makeGame(id: "a", status: .cancelled, startHour: 17).showsScore == false)
+        #expect(makeGame(id: "b", status: .scheduled, startHour: 17).showsScore == false)
+        #expect(makeGame(id: "c", status: .live, startHour: 17).showsScore)
+        #expect(makeGame(id: "d", status: .final, startHour: 17).showsScore)
+    }
+
+    @Test func standingsFailureKeepsTheLoadedTable() async {
+        let full = TeamStanding(team: Team(id: "LG", name: "LG"), wins: 40, losses: 20, draws: 1, rank: 1, winRate: "0.667", recentTen: "7승0무3패", gamesBack: "-")
+        let records = TeamRecords(
+            away: TeamRecordSummary(wins: 40, losses: 20, draws: 1, rank: 1),
+            home: TeamRecordSummary(wins: 30, losses: 30, draws: 1, rank: 5)
+        )
+        let repository = StandingsScriptRepository(
+            todayGames: TodayGames(date: "20260612", games: [makeGame(id: "g", status: .live, startHour: 17, teamRecords: records)]),
+            standings: [.success([full]), .failure(TestError.offline)]
+        )
+        let viewModel = TodayGamesViewModel(
+            client: GameFeedClient(repository: repository, pollingInterval: .seconds(3_600)),
+            loadSelectedTeamID: { nil },
+            saveSelectedTeamID: { _ in }
+        )
+
+        await viewModel.load()
+        await viewModel.refresh()
+
+        #expect(viewModel.standings == [full])
+        #expect(viewModel.standingsState == .loaded)
+    }
+
+    @Test func offSeasonUsesTheStandingsForTheSelectedTeam() async {
+        let standing = TeamStanding(team: Team(id: "HH", name: "한화"), wins: 80, losses: 60, draws: 4, rank: 4, streak: "2패")
+        let repository = StandingsScriptRepository(todayGames: TodayGames(date: "20261225", games: []), standings: [.success([standing])])
+        let viewModel = TodayGamesViewModel(
+            client: GameFeedClient(repository: repository, pollingInterval: .seconds(3_600)),
+            selectedTeamID: "HH",
+            loadSelectedTeamID: { "HH" },
+            saveSelectedTeamID: { _ in }
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.selectedTeamRecord?.rank == 4)
+        #expect(viewModel.isOffSeason)
+        #expect(viewModel.standingsSeason == 2026)
+
+        var states: [TodayGamesViewModel.State] = []
+        let cancellable = viewModel.$state.sink { states.append($0) }
+        await viewModel.refresh()
+        #expect(states.contains(.loading) == false)
+        cancellable.cancel()
+    }
+
+    @Test(arguments: [("20270110", 2026, true), ("20270320", 2026, false), ("20270401", 2027, false), ("20261114", 2026, false), ("20261115", 2026, true)])
+    func seasonFollowsTheCalendar(date: String, season: Int, isOffSeason: Bool) async {
+        let standing = TeamStanding(team: Team(id: "HH", name: "한화"), wins: 80, losses: 60, draws: 4, rank: 4)
+        let repository = StandingsScriptRepository(todayGames: TodayGames(date: date, games: []), standings: [.success([standing])])
+        let viewModel = TodayGamesViewModel(
+            client: GameFeedClient(repository: repository, pollingInterval: .seconds(3_600)),
             loadSelectedTeamID: { nil },
             saveSelectedTeamID: { _ in }
         )
 
         await viewModel.load()
 
-        #expect(viewModel.filter == .scheduled)
-        #expect(viewModel.visibleGames.map(\.id) == ["scheduled"])
+        #expect(viewModel.standingsSeason == season)
+        #expect(viewModel.isOffSeason == isOffSeason)
+    }
+
+    @Test func connectionFailureDoesNotPointToAMissingSetting() async {
+        let repository = ScriptedGameRepository(
+            responses: [.failure(URLError(.cannotConnectToHost))],
+            fallback: TodayGames(date: "20260612", games: [])
+        )
+        let viewModel = TodayGamesViewModel(
+            client: GameFeedClient(repository: repository, pollingInterval: .seconds(3_600)),
+            loadSelectedTeamID: { nil },
+            saveSelectedTeamID: { _ in }
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.errorMessage == "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+    }
+
+    private func makeViewModel(games: [Game]) -> TodayGamesViewModel {
+        TodayGamesViewModel(
+            client: GameFeedClient(
+                repository: MockGameRepository(todayGames: TodayGames(date: "20260612", games: games)),
+                pollingInterval: .seconds(3_600)
+            ),
+            loadSelectedTeamID: { nil },
+            saveSelectedTeamID: { _ in }
+        )
     }
 
     @Test func setFilterNarrowsVisibleGames() async {
@@ -248,6 +366,47 @@ struct TodayGamesViewModelTests {
         #expect(summary.detail == "전체 1경기 · 진행 1 · 예정 0 · 종료 0")
     }
 
+    @Test func finishedGameTodayStaysAheadOfOtherDaysInTheMonth() async {
+        let viewModel = makeMonthViewModel(games: [
+            makeGame(id: "first-of-month", status: .final, date: "20260601", startHour: 18),
+            makeGame(id: "today", status: .final, startHour: 18),
+            makeGame(id: "tomorrow", status: .scheduled, date: "20260613", startHour: 18)
+        ])
+
+        await viewModel.load()
+
+        #expect(viewModel.menuBarGame?.id == "today")
+        #expect(viewModel.favoriteGame?.id == "today")
+        #expect(viewModel.dashboardSummary.totalGames == 1)
+        #expect(viewModel.visibleGames.map(\.id) == ["today"])
+        #expect(viewModel.leagueGames.count == 3)
+    }
+
+    @Test func dayWithoutATeamGameShowsNoScoreFromAnotherDay() async {
+        let viewModel = makeMonthViewModel(games: [
+            makeGame(id: "first-of-month", status: .final, date: "20260601", startHour: 18)
+        ])
+
+        await viewModel.load()
+
+        #expect(viewModel.menuBarGame == nil)
+        #expect(viewModel.dashboardSummary.headline == "오늘은 LG 경기가 없습니다")
+        #expect(viewModel.dashboardSummary.detail == "전체 0경기 · 진행 0 · 예정 0 · 종료 0")
+    }
+
+    @Test func activeDateIsReadyWhenGamesArePublished() async {
+        let viewModel = makeMonthViewModel(games: [makeGame(id: "today", status: .live, startHour: 18)])
+        var publishedDate: String?
+        let cancellable = viewModel.$games.dropFirst().sink { _ in
+            publishedDate = viewModel.activeDateString
+        }
+
+        await viewModel.load()
+
+        #expect(publishedDate == "20260612")
+        cancellable.cancel()
+    }
+
     @Test func loadStoresFriendlyFailureMessage() async {
         let viewModel = TodayGamesViewModel(
             client: GameFeedClient(repository: FailingGameRepository()),
@@ -405,7 +564,7 @@ struct TodayGamesViewModelTests {
 
     @Test func repeatedIdenticalLoadDoesNotPublishGamesAgain() async {
         let game = makeGame(id: "live", status: .live, startHour: 17)
-        let timestamp = Date(timeIntervalSince1970: 1_781_254_800)
+        let clock = TestClock(Date(timeIntervalSince1970: 1_781_254_800))
         let viewModel = TodayGamesViewModel(
             client: GameFeedClient(
                 repository: MockGameRepository(
@@ -414,11 +573,11 @@ struct TodayGamesViewModelTests {
             ),
             loadSelectedTeamID: { nil },
             saveSelectedTeamID: { _ in },
-            now: { timestamp }
+            now: { clock.now }
         )
 
         await viewModel.load()
-        let firstUpdatedAt = viewModel.lastUpdatedAt
+        clock.now += 60
         var publishedGames: [[Game]] = []
         let cancellable = viewModel.$games.dropFirst().sink { games in
             publishedGames.append(games)
@@ -428,7 +587,7 @@ struct TodayGamesViewModelTests {
 
         #expect(publishedGames.isEmpty)
         #expect(viewModel.games == [game])
-        #expect(viewModel.lastUpdatedAt == firstUpdatedAt)
+        #expect(viewModel.lastUpdatedAt == clock.now)
         cancellable.cancel()
     }
 
@@ -456,7 +615,7 @@ struct TodayGamesViewModelTests {
         #expect(viewModel.games == [game])
     }
 
-    @Test func pollingRestartsAfterStreamFailureOnNextLoad() async throws {
+    @Test func pollingRecoversWithoutUserActionAfterStreamFailure() async throws {
         let initialGame = makeGame(id: "live", status: .live, startHour: 17)
         let updatedGame = makeGame(id: "live", status: .final, startHour: 17)
         let repository = ScriptedGameRepository(
@@ -467,19 +626,35 @@ struct TodayGamesViewModelTests {
             fallback: TodayGames(date: "20260612", games: [updatedGame])
         )
         let viewModel = TodayGamesViewModel(
-            client: GameFeedClient(repository: repository, pollingInterval: .milliseconds(50)),
+            client: GameFeedClient(repository: repository, pollingInterval: .milliseconds(20)),
             loadSelectedTeamID: { nil },
             saveSelectedTeamID: { _ in }
         )
 
         await viewModel.load()
-        try await waitUntilState(viewModel, equals: .failed(message: "서버에 연결할 수 없습니다."))
-
-        await viewModel.load()
+        try await waitUntilFetchCount(repository, isAtLeast: 4)
 
         #expect(viewModel.state == .loaded)
         #expect(viewModel.games == [updatedGame])
-        try await waitUntilFetchCount(repository, isAtLeast: 4)
+    }
+
+    @Test func pollingStartsAfterInitialLoadFails() async throws {
+        let game = makeGame(id: "live", status: .live, startHour: 17)
+        let repository = ScriptedGameRepository(
+            responses: [.failure(TestError.offline)],
+            fallback: TodayGames(date: "20260612", games: [game])
+        )
+        let viewModel = TodayGamesViewModel(
+            client: GameFeedClient(repository: repository, pollingInterval: .milliseconds(20)),
+            loadSelectedTeamID: { nil },
+            saveSelectedTeamID: { _ in }
+        )
+
+        await viewModel.load()
+        try await waitUntilFetchCount(repository, isAtLeast: 3)
+
+        #expect(viewModel.state == .loaded)
+        #expect(viewModel.menuBarGame == game)
     }
 
     @Test func loadIfNeededRetriesAfterFailedLoad() async {
@@ -559,9 +734,23 @@ struct TodayGamesViewModelTests {
     }
 }
 
+@MainActor
+private func makeMonthViewModel(games: [Game]) -> TodayGamesViewModel {
+    TodayGamesViewModel(
+        client: GameFeedClient(
+            repository: MockGameRepository(todayGames: TodayGames(date: "20260612", games: games))
+        ),
+        filter: .all,
+        selectedTeamID: "LG",
+        loadSelectedTeamID: { "LG" },
+        saveSelectedTeamID: { _ in }
+    )
+}
+
 private func makeGame(
     id: String,
     status: GameStatus,
+    date: String = "20260612",
     startHour: Int,
     awayTeam: Team = Team(id: "LG", name: "LG"),
     homeTeam: Team = Team(id: "OB", name: "두산"),
@@ -579,7 +768,7 @@ private func makeGame(
 
     return Game(
         id: id,
-        date: "20260612",
+        date: date,
         venue: "잠실",
         startTime: startTime,
         status: status,
@@ -794,5 +983,42 @@ private enum TestError: LocalizedError {
         case .offline:
             return "서버에 연결할 수 없습니다."
         }
+    }
+}
+
+private final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Date
+
+    init(_ value: Date) {
+        self.value = value
+    }
+
+    var now: Date {
+        get { lock.withLock { value } }
+        set { lock.withLock { value = newValue } }
+    }
+}
+
+private actor StandingsScriptRepository: GameRepository {
+    private let todayGames: TodayGames
+    private var standings: [Result<[TeamStanding], Error>]
+
+    init(todayGames: TodayGames, standings: [Result<[TeamStanding], Error>]) {
+        self.todayGames = todayGames
+        self.standings = standings
+    }
+
+    func fetchTodayGames(date: String?) async throws -> TodayGames {
+        todayGames
+    }
+
+    func fetchGameDetail(gameId: String, date: String?) async throws -> GameDetail {
+        GameDetail(date: todayGames.date, game: nil)
+    }
+
+    func fetchTeamStandings(date: String?) async throws -> TeamStandings {
+        let response = standings.count > 1 ? standings.removeFirst() : standings[0]
+        return TeamStandings(date: todayGames.date, standings: try response.get())
     }
 }

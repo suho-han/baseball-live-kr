@@ -22,6 +22,8 @@ public struct BaseDiamondView: View {
             DiamondBase(isOccupied: firstOccupied, baseName: "1B")
                 .offset(x: KboSpacingToken.medium)
         }
+        // Second base sits above the other two, so center the group or it spills over the top of the frame.
+        .offset(y: KboSpacingToken.medium / 2)
         .frame(width: 40, height: 32)
     }
 }
@@ -49,7 +51,7 @@ private struct DiamondBase: View {
     }
 
     private var borderColor: Color {
-        isOccupied ? KboSemanticColorToken.statusScheduled : KboSurfaceToken.glassBorder.opacity(0.68)
+        isOccupied ? KboSemanticColorToken.statusScheduled : KboSurfaceToken.glassBorder
     }
 
     private var baseCornerRadius: CGFloat {

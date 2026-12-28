@@ -17,19 +17,27 @@ import BaseballLiveKRDesignSystem
 import BaseballLiveKRFeatures
 #endif
 
-#if os(macOS)
-private enum AppSettingsInlineTab: CaseIterable, Identifiable {
-    case backend
+enum AppSettingsTab: CaseIterable, Identifiable {
     case team
     case display
     case menuBar
     case update
+    case backend
 
     var id: Self { self }
 
+    /// Tabs for the current platform, in display order.
+    static var available: [AppSettingsTab] {
+#if os(macOS)
+        return allCases
+#else
+        return allCases.filter { $0 != .menuBar }
+#endif
+    }
+
     var title: String {
         switch self {
-        case .backend: return "백엔드"
+        case .backend: return "서버"
         case .team: return "응원팀"
         case .display: return "표시"
         case .menuBar: return "메뉴바"
@@ -47,7 +55,6 @@ private enum AppSettingsInlineTab: CaseIterable, Identifiable {
         }
     }
 }
-#endif
 
 struct AppSettingsView: View {
     @ObservedObject var viewModel: TodayGamesViewModel
@@ -55,8 +62,10 @@ struct AppSettingsView: View {
     @ObservedObject var updateChecker: AppUpdateCheckModel
 #if os(macOS)
     @EnvironmentObject private var sparkleUpdater: SparkleUpdateModel
-    @State private var inlineTabSelection: AppSettingsInlineTab = .backend
+    @AppStorage("kboLiveFontScale") private var fontScale = Double(KboFontScale.defaultValue)
 #endif
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var tabSelection: AppSettingsTab
     @Binding var appearanceMode: KboAppearanceMode
     @Binding var isMenuBarEnabled: Bool
     @Binding var isLaunchAtLoginEnabled: Bool
@@ -77,6 +86,7 @@ struct AppSettingsView: View {
         launchAtLoginDetailText: String = "Mac에 로그인하면 Baseball LIVE KR을 자동으로 엽니다.",
         onRefreshLaunchAtLogin: @escaping () -> Void = {},
         onApplyBackendSettings: @escaping () -> Void,
+        initialTab: AppSettingsTab = .team,
         usesInlineTabBar: Bool = false
     ) {
         self.viewModel = viewModel
@@ -89,6 +99,7 @@ struct AppSettingsView: View {
         self.launchAtLoginDetailText = launchAtLoginDetailText
         self.onRefreshLaunchAtLogin = onRefreshLaunchAtLogin
         self.onApplyBackendSettings = onApplyBackendSettings
+        _tabSelection = State(initialValue: initialTab)
         self.usesInlineTabBar = usesInlineTabBar
     }
 
@@ -98,9 +109,9 @@ struct AppSettingsView: View {
             VStack(spacing: 0) {
                 inlineTabBar
 
-                inlineTabContent
+                content(for: tabSelection)
             }
-            .background(settingsBackground)
+            .background(SettingsBackground())
         } else {
             toolbarTabView
         }
@@ -110,83 +121,73 @@ struct AppSettingsView: View {
     }
 
     private var toolbarTabView: some View {
-        TabView {
-            BackendSettingsView(
-                settings: settings,
-                onApply: onApplyBackendSettings
-            )
-            .tabItem {
-                Label("백엔드", systemImage: "server.rack")
+        TabView(selection: $tabSelection) {
+            ForEach(AppSettingsTab.available) { tab in
+                content(for: tab)
+                    .tabItem {
+                        Label(tab.title, systemImage: tab.systemImage)
+                    }
+                    .tag(tab)
             }
+        }
+    }
 
+    @ViewBuilder
+    private func content(for tab: AppSettingsTab) -> some View {
+        switch tab {
+        case .team:
             teamSettingsView
-                .tabItem {
-                    Label("응원팀", systemImage: "star")
-                }
-
-            appearanceSettingsView
-                .tabItem {
-                    Label("표시", systemImage: "circle.lefthalf.filled")
-                }
-
+        case .display:
+            displaySettingsView
+        case .menuBar:
 #if os(macOS)
             menuBarSettingsView
-                .tabItem {
-                    Label("메뉴바", systemImage: "menubar.rectangle")
-                }
-#endif
-
-#if os(macOS)
-            macOSUpdateSettingsView
-                .tabItem {
-                    Label("업데이트", systemImage: "arrow.down.circle")
-                }
 #else
-            updateSettingsView
-                .tabItem {
-                    Label("업데이트", systemImage: "arrow.down.circle")
-                }
+            EmptyView()
 #endif
+        case .update:
+            updateSettingsView
+        case .backend:
+            BackendSettingsView(settings: settings, onApply: onApplyBackendSettings)
         }
     }
 
 #if os(macOS)
     private var inlineTabBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: KboSpacingToken.xSmall) {
-                ForEach(AppSettingsInlineTab.allCases) { tab in
-                    inlineTabButton(for: tab)
-                }
+        HStack(spacing: KboSpacingToken.xSmall) {
+            ForEach(AppSettingsTab.available) { tab in
+                inlineTabButton(for: tab)
             }
-            .padding(KboSpacingToken.small)
         }
+        .padding(KboSpacingToken.xSmall)
         .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                 .stroke(KboSurfaceToken.glassBorder.opacity(0.7), lineWidth: 1)
         }
         .padding(.horizontal, KboSpacingToken.large)
         .padding(.vertical, KboSpacingToken.medium)
     }
 
-    private func inlineTabButton(for tab: AppSettingsInlineTab) -> some View {
-        let isSelected = inlineTabSelection == tab
+    private func inlineTabButton(for tab: AppSettingsTab) -> some View {
+        let isSelected = tabSelection == tab
 
         return Button {
-            inlineTabSelection = tab
+            tabSelection = tab
         } label: {
-            HStack(spacing: 6) {
+            VStack(spacing: KboSpacingToken.xSmall) {
                 Image(systemName: tab.systemImage)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(height: 18)
 
                 Text(tab.title)
                     .font(KboTypographyToken.footnote)
                     .lineLimit(1)
             }
             .foregroundStyle(isSelected ? KboTheme.primaryText : KboTheme.secondaryText)
-            .padding(.horizontal, KboSpacingToken.medium)
-            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, KboSpacingToken.small)
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
@@ -205,116 +206,110 @@ struct AppSettingsView: View {
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
-
-    @ViewBuilder
-    private var inlineTabContent: some View {
-        switch inlineTabSelection {
-        case .backend:
-            BackendSettingsView(settings: settings, onApply: onApplyBackendSettings)
-        case .team:
-            teamSettingsView
-        case .display:
-            appearanceSettingsView
-        case .menuBar:
-            menuBarSettingsView
-        case .update:
-            macOSUpdateSettingsView
-        }
-    }
 #endif
 
     private var teamSettingsView: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: KboSpacingToken.large) {
-                teamSettingsHeader
+        SettingsPage {
+            teamSettingsHeader
 
-                LazyVGrid(columns: teamGridColumns, spacing: KboSpacingToken.medium) {
-                    TeamClearSelectionCard(
-                        isSelected: viewModel.selectedTeamID == nil
+            LazyVGrid(columns: teamGridColumns, spacing: KboSpacingToken.small) {
+                TeamClearSelectionCard(
+                    isSelected: viewModel.selectedTeamID == nil
+                ) {
+                    viewModel.selectTeam(nil)
+                }
+
+                ForEach(viewModel.allTeams) { team in
+                    TeamSelectionCard(
+                        team: team,
+                        isSelected: viewModel.selectedTeamID == team.id
                     ) {
-                        viewModel.selectTeam(nil)
-                    }
-
-                    ForEach(viewModel.allTeams) { team in
-                        TeamSelectionCard(
-                            team: team,
-                            isSelected: viewModel.selectedTeamID == team.id
-                        ) {
-                            viewModel.selectTeam(team.id)
-                        }
+                        viewModel.selectTeam(team.id)
                     }
                 }
             }
-            .padding(KboSpacingToken.large)
         }
-        .background(settingsBackground)
     }
 
-    private var appearanceSettingsView: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                KboCommandBar(
-                    eyebrow: "Display",
-                    title: "화면 모드",
-                    subtitle: "앱의 배경색과 글자색을 다크, 화이트, 시스템 설정에 맞춰 전환합니다."
-                ) {
-                    Image(systemName: "circle.lefthalf.filled")
-                        .font(.system(size: 21, weight: .bold))
-                        .foregroundStyle(KboSemanticColorToken.accentBlue)
-                        .frame(width: 44, height: 44)
-                        .background(KboSemanticColorToken.accentBlue.opacity(0.14))
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                } actions: {
-                    Text(appearanceMode.title)
-                        .font(KboTypographyToken.caption)
+    private var displaySettingsView: some View {
+        SettingsPage {
+            SettingsSection(title: "화면 모드") {
+                Picker("화면 모드", selection: $appearanceMode) {
+                    ForEach(KboAppearanceMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .padding(.vertical, KboSpacingToken.medium)
+            }
+
+#if os(macOS)
+            SettingsSection(
+                title: "글씨 크기",
+                footer: "오늘 경기 화면과 메뉴바 창에 적용됩니다. 단축키 ⌘+, ⌘-로도 바꿀 수 있습니다."
+            ) {
+                SettingsRow(title: "크기") {
+                    Text("\(Int((fontScale * 100).rounded()))%")
+                        .font(KboTypographyToken.body)
                         .foregroundStyle(KboTheme.primaryText)
-                        .padding(.horizontal, KboSpacingToken.medium)
-                        .padding(.vertical, KboSpacingToken.small)
-                        .background(KboSurfaceToken.glassControl)
-                        .clipShape(Capsule())
+                        .monospacedDigit()
+
+                    Stepper(
+                        "글씨 크기",
+                        value: $fontScale,
+                        in: Double(KboFontScale.minimum)...Double(KboFontScale.maximum),
+                        step: Double(KboFontScale.step)
+                    )
+                    .labelsHidden()
+
+                    SettingsActionButton(
+                        title: "기본 크기",
+                        systemImage: "arrow.uturn.backward",
+                        isDisabled: abs(fontScale - Double(KboFontScale.defaultValue)) < 0.001
+                    ) {
+                        fontScale = Double(KboFontScale.defaultValue)
+                    }
                 }
 
-                KboGlassPanel(style: .card, cornerRadius: 22) {
-                    Picker("화면 모드", selection: $appearanceMode) {
-                        ForEach(KboAppearanceMode.allCases) { mode in
-                            Label(mode.title, systemImage: systemImage(for: mode))
-                                .tag(mode)
-                        }
-                    }
-#if os(macOS)
-                    .pickerStyle(.radioGroup)
-#else
-                    .pickerStyle(.segmented)
-#endif
-                    .foregroundStyle(KboTheme.primaryText)
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                SettingsDivider()
+
+                SettingsRow(title: "미리보기") {
+                    Text("한화 5 : 3 롯데")
+                        .font(KboTypographyToken.headline(scaledBy: CGFloat(fontScale)))
+                        .foregroundStyle(KboTheme.primaryText)
                 }
             }
-            .padding(KboSpacingToken.large)
+#endif
         }
-        .background(settingsBackground)
     }
 
     private var teamGridColumns: [GridItem] {
         [
-            GridItem(.adaptive(minimum: 240), spacing: KboSpacingToken.medium)
+            GridItem(.adaptive(minimum: 240), spacing: KboSpacingToken.small)
         ]
     }
+
+#if os(macOS)
+    private static let teamSurfaceText = "오늘 화면과 메뉴바"
+#else
+    private static let teamSurfaceText = "오늘 화면과 위젯"
+#endif
 
     private var teamSettingsHeader: some View {
         let selectedTeam = viewModel.selectedTeam
         let accentColor = selectedTeam.map { TeamColorResolver.color(forTeamID: $0.id) } ?? KboSemanticColorToken.accentBlue
+        let foregroundColor = selectedTeam.map { TeamColorResolver.foregroundColor(forTeamID: $0.id, in: colorScheme) } ?? accentColor
 
-        return KboGlassPanel(style: .navigation, cornerRadius: 22) {
+        return KboGlassPanel(style: .navigation) {
             HStack(spacing: KboSpacingToken.medium) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
                         .fill(accentColor.opacity(0.16))
 
                     Image(systemName: selectedTeam == nil ? "star" : "star.fill")
                         .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(accentColor)
+                        .foregroundStyle(foregroundColor)
                 }
                 .frame(width: 46, height: 46)
 
@@ -323,7 +318,7 @@ struct AppSettingsView: View {
                         .font(KboTypographyToken.headline)
                         .foregroundStyle(KboTheme.primaryText)
 
-                    Text(selectedTeam.map { "\($0.name) 중심으로 경기와 알림을 정렬합니다." } ?? "응원팀을 고르면 오늘 화면과 메뉴바에서 먼저 보여줍니다.")
+                    Text(selectedTeam.map { "\($0.name) 경기를 \(Self.teamSurfaceText)에서 먼저 보여줍니다." } ?? "응원팀을 고르면 \(Self.teamSurfaceText)에서 먼저 보여줍니다.")
                         .font(KboTypographyToken.footnote)
                         .foregroundStyle(KboTheme.secondaryText)
                         .lineLimit(2)
@@ -332,13 +327,13 @@ struct AppSettingsView: View {
 
                 Spacer(minLength: 0)
 
-                selectedTeamStatusPill(selectedTeam: selectedTeam, accentColor: accentColor)
+                selectedTeamStatusPill(selectedTeam: selectedTeam, accentColor: accentColor, foregroundColor: foregroundColor)
             }
             .padding(KboSpacingToken.large)
         }
     }
 
-    private func selectedTeamStatusPill(selectedTeam: KboTeamOption?, accentColor: Color) -> some View {
+    private func selectedTeamStatusPill(selectedTeam: KboTeamOption?, accentColor: Color, foregroundColor: Color) -> some View {
         HStack(spacing: 6) {
             Image(systemName: selectedTeam == nil ? "circle" : "checkmark.circle.fill")
                 .font(.system(size: 13, weight: .semibold))
@@ -347,295 +342,195 @@ struct AppSettingsView: View {
                 .font(KboTypographyToken.caption)
                 .lineLimit(1)
         }
-        .foregroundStyle(selectedTeam == nil ? KboTheme.secondaryText : accentColor)
+        .foregroundStyle(selectedTeam == nil ? KboTheme.secondaryText : foregroundColor.mix(with: KboTheme.primaryText, by: 0.45))
         .padding(.horizontal, KboSpacingToken.medium)
         .padding(.vertical, KboSpacingToken.small)
         .background(accentColor.opacity(selectedTeam == nil ? 0.08 : 0.14))
-        .clipShape(Capsule())
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(accentColor.opacity(selectedTeam == nil ? 0.18 : 0.38), lineWidth: 1)
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
+                .stroke(selectedTeam == nil ? Color.clear : KboColorToken.teamBorderLift, lineWidth: 1)
         }
-    }
-
-    private var settingsBackground: some View {
-        LinearGradient(
-            colors: [
-                KboColorToken.appBackgroundTop,
-                KboColorToken.appBackgroundPrimary,
-                KboColorToken.appBackgroundSecondary
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
     }
 
     private var updateSettingsView: some View {
-        Form {
-            Section {
-                LabeledContent("현재 버전", value: updateChecker.currentVersionText)
+        SettingsPage {
+            SettingsSection(title: "버전") {
+                SettingsRow(title: "현재 버전") {
+                    SettingsValueText(text: currentVersionText)
+                }
 
-                LabeledContent("마지막 확인", value: updateChecker.lastCheckedText)
+                SettingsDivider()
 
-                LabeledContent("상태") {
+                SettingsRow(title: "업데이트 상태", detail: updateFailureMessage) {
                     updateStatusLabel
                 }
 
-                Button {
-                    Task {
-                        await updateChecker.checkForUpdates()
-                    }
-                } label: {
-                    Label("업데이트 확인", systemImage: "arrow.clockwise")
-                }
-                .disabled(updateChecker.state == .checking)
+                SettingsDivider()
 
-                Button {
-                    updateChecker.openRepositoryPage()
-                } label: {
-                    Label("Repository", systemImage: "arrow.up.right.square")
+                SettingsRow(title: "마지막 확인", detail: lastCheckedText) {
+                    SettingsActionButton(
+                        title: "업데이트 확인",
+                        systemImage: "arrow.clockwise",
+                        isDisabled: isCheckingForUpdates,
+                        action: checkForUpdates
+                    )
                 }
-            } header: {
-                Text("버전 업데이트")
+            }
+
+            SettingsSection(title: "앱 정보") {
+                SettingsRow(title: "GitHub", detail: "변경 내역과 소스 코드를 볼 수 있습니다.") {
+                    SettingsActionButton(
+                        title: "페이지 열기",
+                        systemImage: "arrow.up.right.square",
+                        action: openRepositoryPage
+                    )
+                }
             }
         }
-        .formStyle(.grouped)
+    }
+
+    private var checkedUpToDateLabel: some View {
+        SettingsStatusText(
+            text: "최신 버전",
+            systemImage: "checkmark.circle.fill",
+            color: KboSemanticColorToken.success
+        )
+    }
+
+    private var checkFailedLabel: some View {
+        SettingsStatusText(
+            text: "확인 실패",
+            systemImage: "xmark.circle.fill",
+            color: KboSemanticColorToken.danger
+        )
+    }
+
+    private func updateAvailableLabel(_ title: String) -> some View {
+        SettingsStatusText(
+            text: title,
+            systemImage: "arrow.down.circle.fill",
+            color: KboSemanticColorToken.accentBlue
+        )
     }
 
 #if os(macOS)
-    private var macOSUpdateSettingsView: some View {
-        Form {
-            Section {
-                LabeledContent("현재 버전", value: sparkleUpdater.currentVersionText)
+    private var currentVersionText: String { sparkleUpdater.currentVersionText }
+    private var lastCheckedText: String { sparkleUpdater.lastCheckedText }
+    private var isCheckingForUpdates: Bool { sparkleUpdater.state == .checking }
 
-                LabeledContent("마지막 확인", value: sparkleUpdater.lastCheckedText)
+    private var updateFailureMessage: String? {
+        sparkleUpdater.state == .failed ? "업데이트 정보를 확인할 수 없습니다. 잠시 뒤 다시 확인해 주세요." : nil
+    }
 
-                LabeledContent("상태") {
-                    sparkleUpdateStatusLabel
-                }
+    private func checkForUpdates() {
+        sparkleUpdater.checkForUpdates()
+    }
 
-                Button {
-                    sparkleUpdater.checkForUpdates()
-                } label: {
-                    Label("업데이트 확인", systemImage: "arrow.clockwise")
-                }
-                .disabled(sparkleUpdater.state == .checking)
-
-                Button {
-                    sparkleUpdater.openRepositoryPage()
-                } label: {
-                    Label("Repository", systemImage: "arrow.up.right.square")
-                }
-            } header: {
-                Text("버전 업데이트")
-            }
-        }
-        .formStyle(.grouped)
+    private func openRepositoryPage() {
+        sparkleUpdater.openRepositoryPage()
     }
 
     @ViewBuilder
-    private var sparkleUpdateStatusLabel: some View {
+    private var updateStatusLabel: some View {
         switch sparkleUpdater.state {
         case .idle:
-            Text("미확인")
-                .foregroundStyle(.secondary)
+            SettingsValueText(text: "확인 전")
         case .checking:
             ProgressView()
                 .controlSize(.small)
         case .upToDate:
-            Label("최신 버전", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
-        case .updateAvailable(let title):
-            Label(title, systemImage: "arrow.down.circle.fill")
-                .foregroundStyle(.blue)
+            checkedUpToDateLabel
+        case .updateAvailable(let version):
+            updateAvailableLabel("새 버전 \(version)")
         case .failed:
-            Label("업데이트 정보를 확인할 수 없습니다.", systemImage: "xmark.circle.fill")
-                .foregroundStyle(.red)
+            checkFailedLabel
         }
     }
-#endif
 
-#if os(macOS)
     private var menuBarSettingsView: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: KboSpacingToken.large) {
-                KboCommandBar(
-                    eyebrow: "Menu Bar",
-                    title: "메뉴바",
-                    subtitle: "상단 메뉴바의 Baseball LIVE KR 상태 아이콘을 수동으로 시작하거나 종료합니다."
+        SettingsPage {
+            SettingsSection(title: "메뉴바") {
+                SettingsRow(
+                    title: "메뉴바에 표시",
+                    detail: "메뉴바에 점수를 보여주고, 누르면 오늘 경기 창을 엽니다."
                 ) {
-                    Image(systemName: "menubar.rectangle")
-                        .font(.system(size: 21, weight: .bold))
-                        .foregroundStyle(menuBarAccentColor)
-                        .frame(width: 44, height: 44)
-                        .background(menuBarAccentColor.opacity(0.14))
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                } actions: {
-                    menuBarStatusPill
-                }
-
-                KboGlassPanel(style: .card, cornerRadius: 22) {
-                    VStack(alignment: .leading, spacing: KboSpacingToken.large) {
-                        Toggle(isOn: $isMenuBarEnabled) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("메뉴바 아이콘 표시")
-                                    .font(KboTypographyToken.headline)
-                                    .foregroundStyle(KboTheme.primaryText)
-
-                                Text("끄면 상단 메뉴바의 Baseball LIVE KR 아이콘과 대시보드가 사라집니다.")
-                                    .font(KboTypographyToken.caption)
-                                    .foregroundStyle(KboTheme.secondaryText)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
+                    Toggle("메뉴바에 표시", isOn: $isMenuBarEnabled)
+                        .labelsHidden()
                         .toggleStyle(.switch)
-
-                        Divider()
-                            .overlay(KboSurfaceToken.glassBorder.opacity(0.6))
-
-                        Toggle(isOn: $isLaunchAtLoginEnabled) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(spacing: KboSpacingToken.small) {
-                                    Text("Mac 로그인 시 자동 실행")
-                                        .font(KboTypographyToken.headline)
-                                        .foregroundStyle(KboTheme.primaryText)
-
-                                    launchAtLoginStatusPill
-                                }
-
-                                Text(launchAtLoginDetailText)
-                                    .font(KboTypographyToken.caption)
-                                    .foregroundStyle(KboTheme.secondaryText)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .toggleStyle(.switch)
-                        .onAppear(perform: onRefreshLaunchAtLogin)
-
-                        HStack(spacing: KboSpacingToken.small) {
-                            KboPrimaryActionButton(
-                                title: "시작",
-                                systemImage: "play.circle.fill",
-                                tint: KboSemanticColorToken.success,
-                                isDisabled: isMenuBarEnabled
-                            ) {
-                                isMenuBarEnabled = true
-                            }
-
-                            Button {
-                                isMenuBarEnabled = false
-                            } label: {
-                                secondaryMenuBarButtonLabel(title: "종료", systemImage: "stop.circle")
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(isMenuBarEnabled == false)
-                            .opacity(isMenuBarEnabled ? 1 : 0.5)
-                        }
-                    }
-                    .padding(KboSpacingToken.large)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(KboSpacingToken.large)
-        }
-        .background(settingsBackground)
-    }
 
-    private var menuBarStatusPill: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(menuBarAccentColor)
-                .frame(width: 8, height: 8)
+            SettingsSection(title: "시작") {
+                SettingsRow(title: "Mac 로그인 시 자동 실행", detail: launchAtLoginDetailText) {
+                    if launchAtLoginNeedsAttention {
+                        SettingsStatusText(
+                            text: launchAtLoginStatusText,
+                            systemImage: "exclamationmark.triangle.fill",
+                            color: KboSemanticColorToken.warning
+                        )
+                    }
 
-            Text(isMenuBarEnabled ? "실행 중" : "중지됨")
-                .font(KboTypographyToken.caption)
-                .foregroundStyle(KboTheme.primaryText)
-        }
-        .padding(.horizontal, KboSpacingToken.medium)
-        .padding(.vertical, KboSpacingToken.small)
-        .background(menuBarAccentColor.opacity(0.14))
-        .clipShape(Capsule())
-    }
-
-    private var launchAtLoginStatusPill: some View {
-        Text(launchAtLoginStatusText)
-            .font(KboTypographyToken.caption)
-            .foregroundStyle(isLaunchAtLoginEnabled ? KboSemanticColorToken.success : KboTheme.secondaryText)
-            .lineLimit(1)
-            .padding(.horizontal, KboSpacingToken.small)
-            .padding(.vertical, 3)
-            .background((isLaunchAtLoginEnabled ? KboSemanticColorToken.success : KboTheme.secondaryText).opacity(0.14))
-            .clipShape(Capsule())
-    }
-
-    private var menuBarAccentColor: Color {
-        isMenuBarEnabled ? KboSemanticColorToken.success : KboTheme.secondaryText
-    }
-
-    private func secondaryMenuBarButtonLabel(title: String, systemImage: String) -> some View {
-        HStack(spacing: 7) {
-            Image(systemName: systemImage)
-                .font(.system(size: 13, weight: .bold))
-
-            Text(title)
-                .font(KboTypographyToken.caption)
-                .lineLimit(1)
-        }
-        .foregroundStyle(KboTheme.primaryText)
-        .frame(maxWidth: .infinity, minHeight: KboControlToken.primaryButtonHeight)
-        .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
-                .stroke(KboSurfaceToken.glassBorder.opacity(0.7), lineWidth: 1)
+                    Toggle("Mac 로그인 시 자동 실행", isOn: $isLaunchAtLoginEnabled)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+                .onAppear(perform: onRefreshLaunchAtLogin)
+            }
         }
     }
-#endif
 
-    private func systemImage(for mode: KboAppearanceMode) -> String {
-        switch mode {
-        case .system:
-            return "desktopcomputer"
-        case .light:
-            return "sun.max.fill"
-        case .dark:
-            return "moon.fill"
+    /// The switch already shows on and off; other states, such as a missing approval, need words.
+    private var launchAtLoginNeedsAttention: Bool {
+        launchAtLoginStatusText != (isLaunchAtLoginEnabled ? "켜짐" : "꺼짐")
+    }
+#else
+    private var currentVersionText: String { updateChecker.currentVersionText }
+    private var lastCheckedText: String { updateChecker.lastCheckedText }
+    private var isCheckingForUpdates: Bool { updateChecker.state == .checking }
+
+    private var updateFailureMessage: String? {
+        guard case .failed(let message) = updateChecker.state else { return nil }
+        return message
+    }
+
+    private func checkForUpdates() {
+        Task {
+            await updateChecker.checkForUpdates()
         }
+    }
+
+    private func openRepositoryPage() {
+        updateChecker.openRepositoryPage()
     }
 
     @ViewBuilder
     private var updateStatusLabel: some View {
         switch updateChecker.state {
         case .idle:
-            Text("미확인")
-                .foregroundStyle(.secondary)
+            SettingsValueText(text: "확인 전")
         case .checking:
             ProgressView()
                 .controlSize(.small)
         case .upToDate:
-            Label("최신 버전", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+            checkedUpToDateLabel
         case .updateAvailable(let title):
-            HStack(spacing: 8) {
-                Label(title, systemImage: "arrow.down.circle.fill")
-                    .foregroundStyle(.blue)
+            updateAvailableLabel(title)
 
-                Button("열기") {
-                    updateChecker.openReleasePage()
-                }
+            Button("열기") {
+                updateChecker.openReleasePage()
             }
         case .noPublishedRelease:
-            HStack(spacing: 8) {
-                Label("공개 릴리스 없음", systemImage: "info.circle.fill")
-                    .foregroundStyle(.secondary)
+            SettingsValueText(text: "공개 릴리스 없음")
 
-                Button("열기") {
-                    updateChecker.openReleasePage()
-                }
+            Button("열기") {
+                updateChecker.openReleasePage()
             }
-        case .failed(let message):
-            Label(message, systemImage: "xmark.circle.fill")
-                .foregroundStyle(.red)
+        case .failed:
+            checkFailedLabel
         }
     }
+#endif
 }

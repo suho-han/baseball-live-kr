@@ -20,7 +20,6 @@ struct MenuBarDashboardView: View {
         static let sectionSpacing: CGFloat = 12
         static let controlSpacing: CGFloat = 10
         static let cardPadding: CGFloat = 14
-        static let cardCornerRadius = KboRadiusToken.large
         static let controlCornerRadius = KboRadiusToken.medium
         static let compactControlHeight: CGFloat = 46
         static let statusRowHeight: CGFloat = 32
@@ -38,7 +37,7 @@ struct MenuBarDashboardView: View {
 
             if let game = viewModel.favoriteGame {
                 favoriteGameCard(game)
-            } else if let game = currentGame {
+            } else if let game = viewModel.spotlightGame {
                 fallbackSummary(game)
             } else {
                 emptySummary
@@ -106,7 +105,7 @@ struct MenuBarDashboardView: View {
 
                 Text(headerSubtitle)
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(headerTextColor)
+                    .foregroundStyle(KboTheme.primaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.78)
                     .fixedSize(horizontal: true, vertical: false)
@@ -114,10 +113,12 @@ struct MenuBarDashboardView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(headerAccentColor.opacity(0.36))
-                    .clipShape(Capsule(style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
                     .overlay {
-                        Capsule(style: .continuous)
+                        RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                             .stroke(headerAccentColor.opacity(0.5), lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
+                            .stroke(KboColorToken.teamBorderLift, lineWidth: 1.5)
                     }
             }
 
@@ -158,13 +159,33 @@ struct MenuBarDashboardView: View {
         .frame(maxWidth: .infinity)
     }
 
+    @ViewBuilder
     private var emptySummary: some View {
-        KboEmptyStateView(
-            title: "오늘은 경기가 없습니다.",
-            message: "다른 날짜를 조회하거나 새로고침해 경기 편성 변경을 확인할 수 있습니다.",
-            systemImage: "calendar.badge.exclamationmark",
-            style: .control
-        )
+        switch viewModel.state {
+        case .idle, .loading:
+            KboEmptyStateView(
+                title: "경기를 불러오는 중입니다.",
+                message: "잠시만 기다려 주세요.",
+                systemImage: "arrow.triangle.2.circlepath",
+                style: .control
+            )
+        case .failed(let message):
+            KboEmptyStateView(
+                title: "경기를 불러오지 못했습니다.",
+                message: message,
+                systemImage: "wifi.exclamationmark",
+                style: .control,
+                actionTitle: "다시 시도",
+                action: refreshAll
+            )
+        case .loaded:
+            KboEmptyStateView(
+                title: NoGamesCopy.title(isOffSeason: viewModel.isOffSeason),
+                message: NoGamesCopy.message(isOffSeason: viewModel.isOffSeason),
+                systemImage: "calendar",
+                style: .control
+            )
+        }
     }
 
     private var headerSubtitle: String {
@@ -180,33 +201,33 @@ struct MenuBarDashboardView: View {
         openMainWindow()
     }
 
-    private var currentGame: Game? {
-        viewModel.visibleGames.first
-    }
-
     private var lastUpdatedStatusText: String {
         guard let lastUpdatedAt = viewModel.lastUpdatedAt else {
             return "마지막 갱신 대기 중"
         }
 
-        return "마지막 갱신 \(Self.lastUpdatedFormatter.string(from: lastUpdatedAt))"
+        let prefix = viewModel.errorMessage == nil ? "" : "갱신 지연 · "
+        return "\(prefix)마지막 갱신 \(Self.lastUpdatedFormatter.string(from: lastUpdatedAt))"
     }
 
     @ViewBuilder
     private var backendIssueCallout: some View {
-        if backendStatus.needsSettingsCTA {
-            SettingsLink {
+        // Without games, the summary above already explains the failure and offers a retry.
+        if backendStatus.needsRetry, viewModel.errorMessage == nil || viewModel.spotlightGame != nil {
+            Button {
+                refreshAll()
+            } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(backendStatus.color)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Backend URL 확인")
+                        Text(backendStatus.issueTitle)
                             .font(.caption.weight(.bold))
                             .foregroundStyle(KboTheme.primaryText)
 
-                        Text(backendStatus.helpText)
+                        Text("눌러서 다시 시도할 수 있습니다.")
                             .font(.caption2)
                             .foregroundStyle(KboTheme.secondaryText)
                             .lineLimit(2)
@@ -214,7 +235,7 @@ struct MenuBarDashboardView: View {
 
                     Spacer(minLength: 8)
 
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "arrow.clockwise")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(KboTheme.secondaryText)
                 }
@@ -228,6 +249,7 @@ struct MenuBarDashboardView: View {
                 }
             }
             .buttonStyle(.plain)
+            .disabled(isRefreshing)
         }
     }
 
@@ -250,11 +272,11 @@ struct MenuBarDashboardView: View {
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(KboTheme.secondaryText)
                     .frame(width: 24, height: 24)
-                    .background(KboSurfaceToken.glassControl.opacity(0.68))
-                    .clipShape(Circle())
+                    .background(KboSurfaceToken.glassControl)
+                    .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
                     .overlay {
-                        Circle()
-                            .stroke(KboSurfaceToken.glassBorder.opacity(0.55), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
+                            .stroke(KboSurfaceToken.glassBorder.opacity(0.70), lineWidth: 1)
                     }
             }
             .buttonStyle(.plain)
@@ -263,11 +285,11 @@ struct MenuBarDashboardView: View {
         .frame(maxWidth: .infinity, minHeight: Layout.statusRowHeight)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(KboSurfaceToken.glassControl.opacity(0.56))
+        .background(KboSurfaceToken.card)
         .clipShape(RoundedRectangle(cornerRadius: Layout.controlCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Layout.controlCornerRadius, style: .continuous)
-                .stroke(KboSurfaceToken.glassBorder.opacity(0.48), lineWidth: 1)
+                .stroke(KboSurfaceToken.glassBorder.opacity(0.70), lineWidth: 1)
         }
         .help(backendStatus.helpText)
     }
@@ -286,9 +308,9 @@ struct MenuBarDashboardView: View {
         .padding(.horizontal, 8)
         .frame(minHeight: 22)
         .background(backendStatus.color.opacity(0.12))
-        .clipShape(Capsule(style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            Capsule(style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(backendStatus.color.opacity(0.34), lineWidth: 1)
         }
     }
@@ -333,13 +355,15 @@ struct MenuBarDashboardView: View {
         }
     }
 
-    private func refreshBackendStatus() async {
+    private func refreshBackendStatus(showsChecking: Bool = true) async {
         guard let healthURL = backendHealthURL else {
             backendStatus = .notConfigured
             return
         }
 
-        backendStatus = .checking
+        if showsChecking {
+            backendStatus = .checking
+        }
 
         do {
             var request = URLRequest(url: healthURL)
@@ -358,14 +382,17 @@ struct MenuBarDashboardView: View {
     }
 
     private func monitorBackendStatus() async {
-        while Task.isCancelled == false {
-            await refreshBackendStatus()
+        await refreshBackendStatus()
 
+        // Later checks keep the last result on screen, so the retry button does not blink.
+        while Task.isCancelled == false {
             do {
                 try await Task.sleep(for: .seconds(5))
             } catch {
                 return
             }
+
+            await refreshBackendStatus(showsChecking: false)
         }
     }
 
@@ -385,23 +412,10 @@ struct MenuBarDashboardView: View {
         return KboTheme.secondaryText
     }
 
+    // No canImport check here: the app target compiles the design system sources directly, so the
+    // module never exists and the check always picked the gray fallback.
     private func teamColor(for teamID: String) -> Color {
-#if canImport(BaseballLiveKRDesignSystem)
         TeamColorResolver.color(forTeamID: teamID)
-#else
-        .secondary
-#endif
-    }
-
-    private var headerTextColor: Color {
-#if canImport(BaseballLiveKRDesignSystem)
-        if let selectedTeamID = viewModel.selectedTeam?.id ?? viewModel.selectedTeamID,
-           TeamColorResolver.usesLightForeground(forTeamID: selectedTeamID) {
-            return KboColorToken.textPrimary
-        }
-#endif
-
-        return KboTheme.primaryText
     }
 
     private func teamID(forKoreanName teamName: String) -> String? {
@@ -479,7 +493,7 @@ private struct MenuBarFeaturedGameCardView: View {
                     .foregroundStyle(KboTheme.secondaryText)
             }
 
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: 6) {
                 teamColumn(
                     team: game.awayTeam,
                     score: game.score.away,
@@ -507,10 +521,10 @@ private struct MenuBarFeaturedGameCardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(KboTheme.cardBackground.opacity(0.94))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(KboTheme.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                 .stroke(KboSurfaceToken.cardBorder, lineWidth: 1)
         }
     }
@@ -576,11 +590,11 @@ private struct MenuBarFeaturedGameCardView: View {
                     .frame(maxWidth: Layout.badgeWidth, alignment: .center)
             }
 
-            if game.status != .scheduled {
+            if game.showsScore {
                 Text(String(score))
                     .font(KboTypographyToken.system(size: 18, weight: .black, scaledBy: fontScale))
                     .monospacedDigit()
-                    .foregroundStyle(isFavorite ? TeamColorResolver.color(forTeamID: team.id) : KboTheme.primaryText)
+                    .foregroundStyle(KboTheme.primaryText)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: Layout.scoreWidth, alignment: .center)
@@ -684,16 +698,15 @@ private struct MenuBarGameStateBlockView: View {
                     secondOccupied: bases.second,
                     thirdOccupied: bases.third
                 )
-                .frame(width: 31, height: 24)
             }
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 9)
-        .frame(width: 92)
+        .frame(width: 76)
         .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(KboSurfaceToken.cardBorder, lineWidth: 1)
         }
         .fixedSize(horizontal: true, vertical: true)
@@ -774,11 +787,11 @@ private enum BackendServerStatus {
         case .checking:
             return .secondary
         case .active:
-            return .green
+            return KboColorToken.success
         case .inactive:
-            return .red
+            return KboColorToken.danger
         case .notConfigured:
-            return .orange
+            return KboColorToken.warning
         }
     }
 
@@ -791,11 +804,20 @@ private enum BackendServerStatus {
         case .inactive:
             return "백엔드 서버가 응답하지 않습니다."
         case .notConfigured:
-            return "BASEBALL_LIVE_KR_BASE_URL이 설정되지 않았습니다."
+            return "서버 주소가 설정되지 않았습니다."
         }
     }
 
-    var needsSettingsCTA: Bool {
+    var issueTitle: String {
+        switch self {
+        case .notConfigured:
+            return "서버 주소가 설정되지 않았습니다."
+        case .inactive, .checking, .active:
+            return "서버에 연결하지 못했습니다."
+        }
+    }
+
+    var needsRetry: Bool {
         switch self {
         case .inactive, .notConfigured:
             return true

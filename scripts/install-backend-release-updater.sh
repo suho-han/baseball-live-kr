@@ -17,7 +17,7 @@ RELEASE_ASSET_NAME="${RELEASE_ASSET_NAME:-baseball-live-kr-backend-server.tar.gz
 REMOTE_INSTALL_ROOT="${REMOTE_INSTALL_ROOT:-/home/suhohan/baseball-live-kr-backend}"
 SERVICE_NAME="${SERVICE_NAME:-baseball-live-kr-backend}"
 PORT="${PORT:-17361}"
-HOST="${HOST:-0.0.0.0}"
+HOST="${HOST:-127.0.0.1}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:${PORT}/v1/health}"
 CHECK_INTERVAL="${CHECK_INTERVAL:-5min}"
 RUN_ON_INSTALL="${RUN_ON_INSTALL:-0}"
@@ -61,6 +61,7 @@ copy_remote_file() {
 
 remote_sh "mkdir -p ~/.local/bin ~/.config/baseball-live-kr ~/.config/systemd/user '${REMOTE_INSTALL_ROOT}' '${REMOTE_INSTALL_ROOT}/releases'"
 copy_remote_file "${ROOT_DIR}/scripts/backend-release-update.sh" "~/.local/bin/baseball-live-kr-backend-release-update" "755"
+copy_remote_file "${ROOT_DIR}/scripts/backend-install-release.sh" "~/.local/bin/baseball-live-kr-backend-install-release" "755"
 
 remote_sh "cat > ~/.config/baseball-live-kr/backend-release.env <<'ENV'
 GITHUB_REPOSITORY=${GITHUB_REPOSITORY}
@@ -83,6 +84,7 @@ WorkingDirectory=${REMOTE_INSTALL_ROOT}/current
 Environment=NODE_ENV=production
 Environment=HOST=${HOST}
 Environment=PORT=${PORT}
+EnvironmentFile=-%h/.config/baseball-live-kr/${SERVICE_NAME}.env
 ExecStart=${REMOTE_INSTALL_ROOT}/current/run-backend.command
 Restart=always
 RestartSec=3

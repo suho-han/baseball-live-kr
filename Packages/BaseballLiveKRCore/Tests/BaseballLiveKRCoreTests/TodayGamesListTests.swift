@@ -3,6 +3,32 @@ import Testing
 @testable import BaseballLiveKRCore
 
 struct TodayGamesListTests {
+    @Test func gamesOnDateDropsOtherDaysButKeepsAGameStillBeingPlayed() {
+        let games = [
+            makeGame(id: "first-of-month", status: .final, date: "20260601", startHour: 18),
+            makeGame(id: "past-midnight", status: .live, date: "20260609", startHour: 18),
+            makeGame(id: "today", status: .final, date: "20260610", startHour: 18),
+            makeGame(id: "tomorrow", status: .scheduled, date: "20260611", startHour: 18)
+        ]
+
+        #expect(TodayGames(date: "20260610", games: games).gamesOnDate.map(\.id) == ["past-midnight", "today"])
+        #expect(TodayGames(date: "2026-06-10", games: games).gamesOnDate.map(\.id) == ["past-midnight", "today"])
+        #expect(TodayGames(date: "", games: games).gamesOnDate.count == 4)
+    }
+
+    @Test func widgetIgnoresGamesOnOtherDays() {
+        let games = [
+            makeGame(id: "today", status: .final, date: "20260610", startHour: 18),
+            makeGame(id: "tomorrow", status: .scheduled, date: "20260611", startHour: 18)
+        ]
+        let snapshot = WidgetGameSnapshotMapper.map(
+            todayGames: TodayGames(date: "20260610", games: games),
+            favoriteTeamID: "LG"
+        )
+
+        #expect(snapshot?.gameId == "today")
+    }
+
     @Test func orderedGamesPrioritizesLiveThenScheduledStates() {
         let todayGames = TodayGames(
             date: "20260610",
@@ -132,6 +158,7 @@ struct TodayGamesListTests {
 private func makeGame(
     id: String,
     status: GameStatus,
+    date: String = "20260610",
     startHour: Int,
     awayTeam: Team = Team(id: "LG", name: "LG"),
     homeTeam: Team = Team(id: "OB", name: "두산"),
@@ -149,7 +176,7 @@ private func makeGame(
 
     return Game(
         id: id,
-        date: "20260610",
+        date: date,
         venue: "잠실",
         startTime: startTime,
         status: status,

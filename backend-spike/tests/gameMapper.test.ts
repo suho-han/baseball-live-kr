@@ -27,6 +27,16 @@ const baseRawGame: RawKboGame = {
   B_P_NM: '오지환'
 }
 
+describe('mapGame current players', () => {
+  it('assigns player ids by the side at bat and drops empty ones', () => {
+    const ids = { T_P_ID: 66715, B_P_ID: '79109' }
+    expect(mapGame({ ...baseRawGame, ...ids, GAME_STATE_SC: '2' }).current).toMatchObject({ batterId: '79109', pitcherId: '66715' })
+    expect(mapGame({ ...baseRawGame, ...ids, GAME_STATE_SC: '2', GAME_TB_SC: 'T' }).current)
+      .toMatchObject({ batterId: '66715', pitcherId: '79109' })
+    expect(mapGame({ ...baseRawGame, T_P_ID: 0, GAME_STATE_SC: '2' }).current).toMatchObject({ batterId: null, pitcherId: null })
+  })
+})
+
 describe('mapGame recentPlay', () => {
   it('uses explicit recent play source text when KBO provides it', () => {
     const game = mapGame({
@@ -54,7 +64,7 @@ describe('mapGame recentPlay', () => {
   it('keeps recentPlay empty for live games without an official result source', () => {
     const game = mapGame(baseRawGame)
 
-    expect(game.current).toEqual({
+    expect(game.current).toMatchObject({
       batter: '오지환',
       pitcher: '문동주'
     })
@@ -70,7 +80,7 @@ describe('mapGame recentPlay', () => {
       B_P_NM: '양현종'
     })
 
-    expect(game.current).toEqual({
+    expect(game.current).toMatchObject({
       batter: '홍창기',
       pitcher: '양현종'
     })
@@ -86,7 +96,7 @@ describe('mapGame recentPlay', () => {
       B_P_NM: '김호령'
     })
 
-    expect(game.current).toEqual({
+    expect(game.current).toMatchObject({
       batter: '김호령',
       pitcher: '톨허스트'
     })

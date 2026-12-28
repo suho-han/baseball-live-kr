@@ -1,6 +1,6 @@
 # 경기 전망 문구
 
-Updated: 2026-12-25
+Updated: 2026-12-28
 
 `analysis`(`awaySummary`, `homeSummary`, `keyPoints`)에 들어가는 경기 전 전망 문구의 규칙과 다음 단계 설계.
 KBO가 쓴 글이 아니라 기록으로 직접 만든 문구임.
@@ -16,6 +16,7 @@ KBO가 쓴 글이 아니라 기록으로 직접 만든 문구임.
 코드: `backend-spike/src/services/gameOutlook.ts`, `headToHead.ts`, `src/data/headToHeadRecords.ts`
 
 - `scheduled` 경기에만 만듦. 진행 중, 종료, 취소, 지연 경기는 `null`.
+- 비시즌에 미리 보여 주는 2027 발표 일정에도 붙음. 이때는 작년 상대전적만 나옴.
 - 응답할 때마다 다시 계산함. DB snapshot에 저장된 이전 문구는 쓰지 않음.
 - 팀 문장(승패, 순위, 2연승·2연패 이상)은 10경기 이상 치른 팀만 만듦.
 - 순위가 1계단 이내면 맞대결 문장을 추가함.

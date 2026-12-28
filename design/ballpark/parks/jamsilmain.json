@@ -1,0 +1,294 @@
+{
+  "key": "jamsilmain",
+  "name": "잠실(임시)",
+  "venues": [
+    "잠실(임시)"
+  ],
+  "fence": {
+    "points": [
+      [
+        -45,
+        95
+      ],
+      [
+        0,
+        124
+      ],
+      [
+        45,
+        95
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 4.0
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "checker"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 34.0,
+      "lowerRise": 14.0,
+      "upperDepth": 26.0,
+      "setback": 6.0
+    },
+    "outfield": {
+      "lowerDepth": 32.0,
+      "lowerRise": 13.0,
+      "upperDepth": 24.0,
+      "style": "seats",
+      "setback": 34.0
+    }
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://m.seoul.co.kr/news/sport/baseball/2026/07/15/20260715500228",
+    "https://www.mt.co.kr/estate/2026/10/17/2026101613074765068",
+    "https://www.newsq.co.kr/news/articleView.html?idxno=501276",
+    "https://mediahub.seoul.go.kr/archives/2011664",
+    "https://v.daum.net/v/WxZny5HlUT",
+    "https://www.shinailbo.co.kr/news/articleView.html?idxno=5099086",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물 층수와 거리, 산 위치",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진·시설공단 자료 열람과 위키백과·기사 수치"
+  ],
+  "approximate": [
+    "중앙은 124 또는 124.5로 출처가 갈림",
+    "천연 잔디는 \"잔디를 새로 깔았다\"는 보도로 추정",
+    "2027년부터 쓸 잠실 주경기장을 \"잠실(임시)\"라는 별도 구장으로 넣어 둠. KBO가 보내는 \"잠실\" 경기는 jamsil로 보임",
+    "지붕 \"open\"은 돔이 아니라는 뜻(관중석 위 지붕은 따로 확인하지 못함)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "관중석: 육상 트랙이 있던 종합경기장이라 외야 바로 뒤에는 좌석을 두지 않음. 멀리 있는 스탠드는 그리지 않음",
+    "아직 완공 전(2027년 2월 목표)이라 계획과 공사 중 사진 기준으로 그린 추정 모델임. 완공 뒤 다시 맞춰야 함",
+    "타원형 종합경기장이라 관중석과 그라운드 사이를 넓게 두고 지붕을 전 둘레에 둠. 간격과 스탠드 깊이·높이는 추정",
+    "3층과 외야 스탠드는 운영하지 않는다는 계획에 따라 관중을 거의 비워 둠. 외야 특별석(이벤트석)은 넣지 않음",
+    "좌석 색(공사 중 사진상 상단 적갈색, 하단 회백색), 담장 색과 광고, 전광판 위치·크기, 조명 배치, 불펜 위치는 공개되지 않아 임의로 둠",
+    "홈 응원석: LG 3루, 두산 1루는 구단 시설 배정 보도 기준의 추정",
+    "홈플레이트 위치(북쪽 끝)와 방위는 계획도와 항공사진에서 추론한 값",
+    "담장 높이는 공식 수치가 없어 '수원 구장 정도'라는 관계자 전언에 따라 4m로 둠. 담장 색과 광고는 미정이라 임의",
+    "전광판: 기존 남측 대형 전광판(중견 뒤 스탠드 상단, 지붕 아래)을 주 전광판으로 보고 약 44×14m로 둠. 크기와 높이는 2026-12 드론 사진을 보고 어림한 값이고, 야구용으로 쓸지는 공식 확인이 없음",
+    "담장 바로 뒤 검은 철골 구조물(폭 약 20m)은 용도(전광판 틀 또는 백스크린)가 확인되지 않아 어두운 백스크린으로 그림",
+    "성화대는 좌중간 담장 밖(약 -15도)에 그대로 있음. 높이와 거리는 사진 어림",
+    "별도 조명탑은 사진에서 보이지 않아 지붕 안쪽 테두리 조명으로 그림(설치 위치와 수량은 공개되지 않음)"
+  ],
+  "homeSide": "first",
+  "homeSideByTeam": {
+    "LG": "third",
+    "OB": "first"
+  },
+  "foulTerritory": {
+    "atPlate": 24.0,
+    "atPole": 9.0
+  },
+  "seats": {
+    "lower": "#c9c7c0",
+    "upper": "#7a3b2e",
+    "outfield": "#c9c7c0",
+    "crowd": 0.94,
+    "upperCrowd": 0.03,
+    "outfieldCrowd": 0.02
+  },
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        0,
+        4
+      ],
+      "halfWidth": 16
+    }
+  ],
+  "canopy": {
+    "enabled": true,
+    "color": "#d7d9db",
+    "depth": 22.0,
+    "full": true
+  },
+  "lights": "roof",
+  "lightTowers": false,
+  "ribbonBoard": false,
+  "board": {
+    "angle": 0.0,
+    "width": 44.0,
+    "height": 14.0,
+    "setback": 84.0,
+    "base": 23.0,
+    "layout": "lineups",
+    "support": "none",
+    "underPanels": {
+      "colors": [
+        "#1f4fa3"
+      ],
+      "height": 2.4,
+      "glow": 0.5
+    }
+  },
+  "wall": {
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#0e2b25"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "surroundings": {
+    "cityLights": 0.7,
+    "buildings": [
+      {
+        "angle": -20,
+        "distance": 860,
+        "width": 46,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": -18,
+        "distance": 1000,
+        "width": 46,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": -16,
+        "distance": 900,
+        "width": 46,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": -14,
+        "distance": 1150,
+        "width": 46,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": -12,
+        "distance": 950,
+        "width": 46,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": -10,
+        "distance": 1250,
+        "width": 46,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 0,
+        "distance": 920,
+        "width": 46,
+        "depth": 14,
+        "height": 36.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 2,
+        "distance": 1050,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 4,
+        "distance": 960,
+        "width": 46,
+        "depth": 14,
+        "height": 39.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 6,
+        "distance": 1200,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 8,
+        "distance": 1000,
+        "width": 46,
+        "depth": 14,
+        "height": 36.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 10,
+        "distance": 1350,
+        "width": 46,
+        "depth": 14,
+        "height": 42.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 52,
+        "distance": 1150,
+        "width": 40,
+        "depth": 14,
+        "height": 165.0,
+        "color": "#aab4c0",
+        "lit": true
+      },
+      {
+        "angle": 56,
+        "distance": 1250,
+        "width": 40,
+        "depth": 14,
+        "height": 135.0,
+        "color": "#aab4c0",
+        "lit": true
+      },
+      {
+        "angle": 60,
+        "distance": 1350,
+        "width": 40,
+        "depth": 14,
+        "height": 120.0,
+        "color": "#aab4c0",
+        "lit": true
+      }
+    ]
+  },
+  "battersEye": {
+    "enabled": true,
+    "width": 20,
+    "height": 9,
+    "color": "#101214"
+  },
+  "features": [
+    {
+      "type": "cauldron",
+      "angle": -15,
+      "setback": 26,
+      "height": 22,
+      "radius": 1.7
+    }
+  ]
+}

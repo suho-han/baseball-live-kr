@@ -1,21 +1,14 @@
-function decodeHtmlEntities(value: string): string {
-  return value
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-}
-
-function stripTags(value: string): string {
-  return decodeHtmlEntities(value)
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]*>/g, '')
-    .trim()
-}
+import { chronologicalLines } from './liveTextPage.js'
 
 function isAtBatResultLine(line: string): boolean {
+  if (/\(으\)로 (?:교체|수비위치 변경)$/.test(line)) {
+    return false
+  }
+
+  if (/^(?:승리투수|패전투수|무승부투수|세이브(?:투수)?|홀드(?:투수)?)\s*:/.test(line)) {
+    return false
+  }
+
   if (/^[0-9]+(?:루)?주자\s/.test(line)) {
     return false
   }
@@ -39,30 +32,6 @@ function isAtBatResultLine(line: string): boolean {
   return /^[가-힣A-Za-z][가-힣A-Za-z0-9 .·-]{0,24}\s*:\s*\S/.test(line)
 }
 
-function hasInningSections(lines: string[]): boolean {
-  return lines.some((line) => /^[0-9]+회[초말]\s/.test(line))
-}
-
 export function parsePreviousAtBatResult(html: string): string | null {
-  const lines = stripTags(html)
-    .split(/\n+/)
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter((line) => line.length > 0)
-
-  if (hasInningSections(lines)) {
-    for (const line of lines) {
-      if (isAtBatResultLine(line)) {
-        return line
-      }
-    }
-  } else {
-    for (let index = lines.length - 1; index >= 0; index -= 1) {
-      const line = lines[index]
-      if (line && isAtBatResultLine(line)) {
-        return line
-      }
-    }
-  }
-
-  return null
+  return chronologicalLines(html).reverse().find(isAtBatResultLine) ?? null
 }

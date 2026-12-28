@@ -54,7 +54,7 @@ xcodebuild -project BaseballLiveKR.xcodeproj -scheme BaseballLiveKRiOS -destinat
 
 - backend가 꺼져 있을 때 사용자 메시지가 노출된다.
 - 잘못된 backend URL 저장 시 상태 확인에서 실패 메시지가 노출된다.
-- 경기가 없는 날짜는 "오늘은 경기가 없습니다." empty state가 표시된다.
+- 경기가 없는 날짜는 "오늘은 경기가 없습니다.", 11월 15일부터 2월 말까지는 "지금은 비시즌입니다." empty state가 표시된다.
 - 응원팀을 선택하지 않은 Today 화면은 "응원팀을 선택해 주세요." CTA를 표시한다.
 - 응원팀을 선택했지만 당일 경기가 없으면 "오늘은 응원팀 경기가 없습니다." fallback을 표시하고 리그 전체 목록으로 이어진다.
 - 예정 경기는 점수 없이 시작 시간/구장 중심으로 표시된다.
@@ -68,7 +68,7 @@ Today:
 
 - loading: 첫 로드에서 "오늘 경기 데이터를 불러오는 중입니다."가 표시된다.
 - empty: 경기가 없는 날짜는 리그 전체 섹션에 empty state가 표시된다.
-- error: backend 연결 실패 시 Backend URL 확인 안내와 다시 시도 버튼이 표시된다.
+- error: backend 연결 실패 시 서버 연결 실패 안내와 다시 시도 버튼이 표시된다.
 - loaded: 응원팀 경기가 있으면 나의 팀 섹션에 우선 표시되고, 없으면 리그 전체로 이어진다.
 
 Detail:
@@ -82,7 +82,7 @@ Menu Bar:
 
 - loading: 헤더에 progress indicator가 표시된다.
 - empty: 오늘 경기가 없으면 compact empty state가 표시된다.
-- error: backend가 응답하지 않거나 URL이 없으면 "Backend URL 확인" CTA로 설정 진입을 제공한다.
+- error: backend가 응답하지 않으면 연결 실패 안내와 다시 시도 버튼을 표시한다. 설정에는 URL 입력란이 없으므로 설정으로 보내지 않는다.
 - loaded: 응원팀 경기가 있으면 "나의 팀 경기"를 우선 표시하고, 없으면 대표 경기 하나를 fallback으로 표시한다.
 
 ## 7. Polling 기준

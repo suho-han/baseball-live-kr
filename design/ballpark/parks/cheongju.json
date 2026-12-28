@@ -1,0 +1,493 @@
+{
+  "key": "cheongju",
+  "name": "청주",
+  "venues": [
+    "청주"
+  ],
+  "fence": {
+    "points": [
+      [
+        -45,
+        100
+      ],
+      [
+        0,
+        115
+      ],
+      [
+        45,
+        100
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 2.5,
+    "sections": [
+      {
+        "from": -12,
+        "to": 12,
+        "height": 4.3
+      }
+    ]
+  },
+  "turf": {
+    "type": "artificial",
+    "mowing": "stripes",
+    "dirtColor": "#8a4a36",
+    "trackColor": "#7a3f2c"
+  },
+  "roof": {
+    "type": "open"
+  },
+  "board": {
+    "angle": 0.0,
+    "width": 24.0,
+    "height": 9.0,
+    "setback": 24.0,
+    "base": 14.0,
+    "layout": "lineups",
+    "support": "building",
+    "buildingColor": "#9a9c9d",
+    "toppers": [
+      {
+        "type": "clock",
+        "width": 4.0,
+        "height": 1.5
+      }
+    ],
+    "sidePanels": [
+      {
+        "side": -1,
+        "width": 2.2,
+        "color": "#e4e5e3",
+        "glow": 0.1
+      },
+      {
+        "side": 1,
+        "width": 2.2,
+        "color": "#e4e5e3",
+        "glow": 0.1
+      }
+    ]
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/청주야구장",
+    "https://en.wikipedia.org/wiki/Cheongju_Baseball_Stadium",
+    "https://www.xportsnews.com/article/1866863",
+    "https://commons.wikimedia.org/wiki/File:Cheongju_Baseball_Stadium.jpg",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물과 산의 위치",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진·시설공단 자료 열람과 위키백과·기사 수치",
+    "https://www.newsis.com/view/NISX20240330_0002681423"
+  ],
+  "approximate": [
+    "venues의 \"청주\"는 추정(저장소 표본 데이터에서 확인하지 못함)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "중앙 담장 4.3m(안전망 포함 5.8m) 구간은 좌우 12도로 가정. 안전망은 넣지 않음",
+    "좌석은 실제로 구역마다 색이 다르나(파랑, 초록, 주황, 노랑 등) 내야 파랑, 외야 초록 두 가지로 단순화",
+    "주변 건물: 방향과 거리대는 OpenStreetMap 기준이고 층수와 개별 모양은 임의",
+    "전광판(24×9m, 2019년 교체)은 건물형 받침 위. 옆면의 흰 판과 상단 시계 상자는 사진 기준, 옆면의 로고와 글자는 넣지 않음",
+    "조명탑 6기는 연회색 원기둥(2018년 교체 보도). 위치와 높이는 추정",
+    "우중간 뒤 소나무 줄은 사진 기준, 그루 수와 위치는 임의. 중앙 백스크린의 노란 테두리는 넣지 않음",
+    "담장 거리와 높이는 출처마다 다름(위키백과 100·115m, 다른 자료 99.5·114m)",
+    "1·3루 파울라인 옆 익사이팅존은 좌석이 다가선 모양으로 표현(보도 기준, 위치와 간격 추정). 불펜은 내야석 아래라 보이지 않음",
+    "좌석 색 구역은 자료를 찾지 못해 두 가지 색 단순화를 유지"
+  ],
+  "homeSide": "first",
+  "foulTerritory": {
+    "atPlate": 14.0,
+    "atPole": 3.0,
+    "profile": [
+      [
+        0,
+        14.0
+      ],
+      [
+        30,
+        13.0
+      ],
+      [
+        33,
+        6.0
+      ],
+      [
+        60,
+        5.5
+      ],
+      [
+        100,
+        3.0
+      ]
+    ]
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 28.0,
+      "lowerRise": 14.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 16.0,
+      "lowerRise": 8.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -3,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#2a62b8",
+    "upper": "#2a62b8",
+    "outfield": "#2f8a4e",
+    "crowd": 0.94
+  },
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        0,
+        6
+      ],
+      "halfWidth": 12
+    }
+  ],
+  "lights": "towers",
+  "lightTowers": true,
+  "wall": {
+    "color": "#14254a",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#14254a"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#14254a"
+  },
+  "surroundings": {
+    "cityLights": 0.6,
+    "ridges": [
+      {
+        "distance": 2400,
+        "profile": [
+          [
+            -55,
+            60
+          ],
+          [
+            -49,
+            120
+          ],
+          [
+            -38,
+            90
+          ],
+          [
+            -26,
+            140
+          ],
+          [
+            -14,
+            60
+          ]
+        ],
+        "color": "#0c1410"
+      },
+      {
+        "distance": 5400,
+        "profile": [
+          [
+            20,
+            60
+          ],
+          [
+            29,
+            90
+          ],
+          [
+            44,
+            210
+          ],
+          [
+            58,
+            120
+          ]
+        ],
+        "color": "#111b30"
+      }
+    ],
+    "buildings": [
+      {
+        "angle": -13,
+        "distance": 165,
+        "width": 60,
+        "depth": 30,
+        "height": 24,
+        "color": "#9aa3ab",
+        "lit": true
+      },
+      {
+        "angle": -23,
+        "distance": 640,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -25,
+        "distance": 820,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -27,
+        "distance": 700,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -29,
+        "distance": 950,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -31,
+        "distance": 760,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -33,
+        "distance": 1050,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -35,
+        "distance": 880,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -37,
+        "distance": 1150,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -39,
+        "distance": 960,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -41,
+        "distance": 1200,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -26,
+        "distance": 1100,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -34,
+        "distance": 640,
+        "width": 40,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -6,
+        "distance": 450,
+        "width": 46,
+        "depth": 14,
+        "height": 36.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 0,
+        "distance": 1020,
+        "width": 46,
+        "depth": 14,
+        "height": 60.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 2,
+        "distance": 1080,
+        "width": 46,
+        "depth": 14,
+        "height": 66.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 4,
+        "distance": 1040,
+        "width": 46,
+        "depth": 14,
+        "height": 60.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 5,
+        "distance": 1100,
+        "width": 46,
+        "depth": 14,
+        "height": 66.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 1,
+        "distance": 1100,
+        "width": 46,
+        "depth": 14,
+        "height": 60.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 17,
+        "distance": 480,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 18,
+        "distance": 560,
+        "width": 46,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 17.5,
+        "distance": 620,
+        "width": 46,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#bdb7a8",
+        "lit": true
+      }
+    ]
+  },
+  "towers": [
+    {
+      "x": -78,
+      "y": 2,
+      "height": 50,
+      "poleColor": "#c4c7c9",
+      "poleWidth": 1.8
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "height": 50,
+      "poleColor": "#c4c7c9",
+      "poleWidth": 1.8
+    },
+    {
+      "x": -112,
+      "y": 92,
+      "height": 48,
+      "poleColor": "#c4c7c9",
+      "poleWidth": 1.8
+    },
+    {
+      "x": 112,
+      "y": 92,
+      "height": 48,
+      "poleColor": "#c4c7c9",
+      "poleWidth": 1.8
+    },
+    {
+      "angle": -25,
+      "distance": 150,
+      "height": 44,
+      "poleColor": "#c4c7c9",
+      "poleWidth": 1.8
+    },
+    {
+      "angle": 25,
+      "distance": 150,
+      "height": 44,
+      "poleColor": "#c4c7c9",
+      "poleWidth": 1.8
+    }
+  ],
+  "battersEye": {
+    "enabled": true,
+    "width": 22,
+    "height": 10,
+    "color": "#0d1320"
+  },
+  "features": [
+    {
+      "type": "trees",
+      "from": 14,
+      "to": 44,
+      "setback": 26,
+      "count": 10,
+      "height": 21,
+      "color": "#1f3d25",
+      "scatter": 2,
+      "shape": "pine",
+      "vary": 0.2
+    }
+  ]
+}

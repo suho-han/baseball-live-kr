@@ -1,7 +1,11 @@
+import type { PlayLog } from './playLog.js'
+
 export interface NormalizedGame {
   gameId: string
   date: string
   venue: string | null
+  /** Added when a response is sent, never stored in a snapshot. Null in a dome or when it is unknown. */
+  weather?: GameWeather | null
   startTime: string | null
   broadcastChannels: string[]
   homepageLinks: {
@@ -43,15 +47,25 @@ export interface NormalizedGame {
     second: boolean
     third: boolean
   } | null
+  /** Live games only. */
+  runners?: BaseRunners | null
+  /** Team in the field. Live games only. */
+  defense?: Defense | null
   current: {
     batter: string | null
     pitcher: string | null
+    batterId?: string | null
+    pitcherId?: string | null
+    /** This batter against this pitcher. Null until one of their plate appearances is stored. */
+    matchup?: MatchupRecord | null
   } | null
   probablePitchers: {
     away: ProbablePitcherSummary
     home: ProbablePitcherSummary
   }
   recentPlay: string | null
+  /** Absent when no play source was read, e.g. before or after a game. */
+  playLog?: PlayLog | null
   teamRecords: {
     away: TeamRecordSummary | null
     home: TeamRecordSummary | null
@@ -87,6 +101,33 @@ export interface GameAnalysis {
   basis?: Array<'currentSeason' | 'previousSeason'>
 }
 
+export interface MatchupRecord {
+  /** Show this next to the average: most pairs have only a few. */
+  plateAppearances: number
+  atBats: number
+  hits: number
+  doubles: number
+  triples: number
+  homeRuns: number
+  walks: number
+  hitByPitch: number
+  strikeouts: number
+  avg: number | null
+  games: number
+  /** First and last game counted (YYYYMMDD). Only imported games count, so this is not a career record. */
+  from: string
+  to: string
+  /** Newest first. */
+  recent: MatchupPlateAppearance[]
+}
+
+export interface MatchupPlateAppearance {
+  date: string
+  inning: number
+  half: 'top' | 'bottom'
+  text: string
+}
+
 export type StarterStatus = 'ready' | 'missing' | 'notDue'
 
 export interface ProbablePitcherSummary {
@@ -114,4 +155,49 @@ export interface TeamBoxScore {
   hits: number | null
   errors: number | null
   walks: number | null
+}
+
+/** Keys match `BattedBallZone`. Null when the position's holder is not certain. */
+export interface Defense {
+  /** Team in the field; matches `awayTeam.id` or `homeTeam.id`. */
+  teamId: string
+  pitcher: string | null
+  catcher: string | null
+  first: string | null
+  second: string | null
+  third: string | null
+  short: string | null
+  left: string | null
+  center: string | null
+  right: string | null
+}
+
+export interface BaseRunner {
+  battingOrder: number
+  /** Null unless the live text proves who holds this batting-order slot now. */
+  name: string | null
+}
+
+export interface BaseRunners {
+  first: BaseRunner | null
+  second: BaseRunner | null
+  third: BaseRunner | null
+}
+
+export type WeatherCondition = 'clear' | 'partlyCloudy' | 'cloudy' | 'rain' | 'snow'
+
+export type Daylight = 'day' | 'sunset' | 'night'
+
+export interface GameWeather {
+  /** Ballpark key shared with the ballpark drawings. */
+  ballpark: string
+  condition: WeatherCondition
+  daylight: Daylight
+  /** Time the condition is valid for, ISO 8601 in UTC. */
+  observedAt: string
+  /** The licence requires this credit, with its link, wherever the weather is shown. */
+  attribution: {
+    text: string
+    url: string
+  }
 }

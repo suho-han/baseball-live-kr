@@ -1,0 +1,487 @@
+{
+  "key": "changwon",
+  "name": "창원",
+  "venues": [
+    "창원"
+  ],
+  "fence": {
+    "points": [
+      [
+        -45,
+        101
+      ],
+      [
+        -10,
+        123.8
+      ],
+      [
+        9.5,
+        123.6
+      ],
+      [
+        45,
+        101
+      ]
+    ],
+    "interpolation": "straight",
+    "height": 3.3
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "checker",
+    "dirtColor": "#c09a62",
+    "trackColor": "#7a3f2c"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 32.0,
+      "lowerRise": 16.0,
+      "upperDepth": 22.0,
+      "suites": true
+    },
+    "outfield": {
+      "lowerDepth": 13.0,
+      "lowerRise": 5.5,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -45,
+        "to": -38,
+        "style": "none"
+      },
+      {
+        "from": -38,
+        "to": -10,
+        "style": "grass"
+      },
+      {
+        "from": -10,
+        "to": 9,
+        "style": "none"
+      },
+      {
+        "from": 40,
+        "to": 45,
+        "style": "none"
+      }
+    ]
+  },
+  "roof": {
+    "type": "open"
+  },
+  "board": {
+    "angle": -3.0,
+    "width": 33.0,
+    "height": 18.0,
+    "setback": 16.0,
+    "base": 10.0,
+    "layout": "lineups",
+    "support": "building",
+    "buildingColor": "#17254f",
+    "toppers": [
+      {
+        "type": "sign",
+        "width": 23,
+        "height": 3.2,
+        "color": "#17254f",
+        "words": "BALLPARK",
+        "glow": 0.1
+      }
+    ]
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Changwon_NC_Park",
+    "https://knnews.co.kr/news/articleView.php?idxno=1272640",
+    "https://knnews.co.kr/news/articleView.php?idxno=1274226",
+    "https://www.ncdinos.com/dinos/stadium.do",
+    "https://namu.wiki/w/창원NC파크",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물 층수와 거리, 산 위치",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진 열람과 위키백과·기사 수치(나무위키는 열람하지 못함)",
+    "https://about.nc.com/news/article/chang-won-nc-park",
+    "https://www.newsgn.com/news/articleView.html?idxno=437045"
+  ],
+  "approximate": [
+    "좌우익수 뒤 낮은 담장(홈런존)의 높이와 구간은 확인하지 못함",
+    "지붕 \"open\"은 돔이 아니라는 뜻(관중석 위 지붕은 따로 확인하지 못함)",
+    "외야 담장: 직선 두 면과 중앙의 평평한 면(-10~+9도)으로 그림. 꺾이는 각도는 지도를 보고 추정",
+    "외야: 좌측 폴 쪽 불펜과 계단식 잔디석, 우측 좌석과 폴 쪽 불펜의 경계 각도는 추정. 우측 뒤 카운터·가족석, 외야 응원단상은 넣지 않음",
+    "좌석 배치: 구단 홈페이지 좌석 배치도 기준(홈 1루, 포수 뒤 프리미엄·테이블석, 3·4층 스카이박스 띠). 안내도의 연도는 확인하지 못함",
+    "지붕은 상단 열 위의 좁은 띠로 추정. 조명탑 개수와 내야 쪽 설치 방식은 확인하지 못함",
+    "주변 건물: 방향, 거리대, 층수대는 OpenStreetMap 기준이고 개별 동의 위치와 모양은 임의. 좌측의 대형마트는 넣지 않음",
+    "전광판(33×18m)은 남색 백스크린 벽과 이어진 구조물 위, 중앙에서 조금 왼쪽에 둠(각도는 사진 기준 추정). 위의 낱글자 간판은 실제 글자와 엠블럼 대신 임의 문구",
+    "3루 쪽 끝 편익동 위 보조 전광판: 크기는 주 전광판 폭의 절반 이하라는 사진 인상으로 둠",
+    "외야 조명탑: 가늘고 높은 흰 쌍기둥 탑 좌우 1기씩은 사진 기준, 위치와 높이는 추정",
+    "담장 상단 LED, 3루 끝 바베큐석은 넣지 않음",
+    "파울 지역: 백스톱 14.75m(구단 자료 요약), 1층 첫 줄이 그라운드와 거의 같은 높이라는 보도에 따라 내야 펜스 1m. 옆쪽 폭은 추정"
+  ],
+  "homeSide": "first",
+  "foulTerritory": {
+    "atPlate": 14.0,
+    "atPole": 3.0,
+    "backstop": 14.75,
+    "wallHeight": 1.0,
+    "profile": [
+      [
+        0,
+        14.0
+      ],
+      [
+        30,
+        13.0
+      ],
+      [
+        45,
+        7.0
+      ],
+      [
+        101,
+        3.0
+      ]
+    ]
+  },
+  "seats": {
+    "lower": "#1d2c5c",
+    "upper": "#1d2c5c",
+    "outfield": "#1d2c5c",
+    "crowd": 0.94
+  },
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        1,
+        9
+      ],
+      "halfWidth": 18
+    }
+  ],
+  "canopy": {
+    "enabled": true,
+    "color": "#d9dadb",
+    "depth": 8.0
+  },
+  "lights": "roof",
+  "lightTowers": true,
+  "ribbonBoard": true,
+  "ribbonPalette": [
+    "#1d2c5c",
+    "#c59a4a",
+    "#f1f1ee"
+  ],
+  "extraBoards": [
+    {
+      "angle": -42.0,
+      "width": 15.0,
+      "height": 6.0,
+      "setback": 16.0,
+      "base": 17.0,
+      "layout": "plain",
+      "support": "building",
+      "buildingColor": "#c9cbcd",
+      "buildingWidth": 1.6,
+      "buildingWindows": true
+    }
+  ],
+  "bullpens": [
+    {
+      "from": -45,
+      "to": -39,
+      "depth": 10,
+      "levels": 1
+    },
+    {
+      "from": 40,
+      "to": 45,
+      "depth": 10,
+      "levels": 1
+    }
+  ],
+  "wall": {
+    "color": "#14254a",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#14254a"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#1d2c5c"
+  },
+  "surroundings": {
+    "cityLights": 0.6,
+    "ridges": [
+      {
+        "distance": 8000,
+        "profile": [
+          [
+            -45,
+            200
+          ],
+          [
+            -30,
+            260
+          ],
+          [
+            -11,
+            560
+          ],
+          [
+            0,
+            330
+          ],
+          [
+            13,
+            385
+          ],
+          [
+            30,
+            250
+          ],
+          [
+            50,
+            180
+          ]
+        ],
+        "color": "#111b30"
+      },
+      {
+        "distance": 2700,
+        "profile": [
+          [
+            -56,
+            60
+          ],
+          [
+            -47,
+            280
+          ],
+          [
+            -38,
+            70
+          ]
+        ],
+        "color": "#0c1410"
+      }
+    ],
+    "buildings": [
+      {
+        "angle": -38,
+        "distance": 730,
+        "width": 40,
+        "depth": 14,
+        "height": 108.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -40,
+        "distance": 800,
+        "width": 40,
+        "depth": 14,
+        "height": 108.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -42,
+        "distance": 760,
+        "width": 40,
+        "depth": 14,
+        "height": 108.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -44,
+        "distance": 840,
+        "width": 40,
+        "depth": 14,
+        "height": 108.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -46,
+        "distance": 720,
+        "width": 40,
+        "depth": 14,
+        "height": 108.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -48,
+        "distance": 810,
+        "width": 40,
+        "depth": 14,
+        "height": 108.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -50,
+        "distance": 860,
+        "width": 40,
+        "depth": 14,
+        "height": 108.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": -17,
+        "distance": 270,
+        "width": 40,
+        "depth": 14,
+        "height": 72.0,
+        "color": "#c9c9c4",
+        "lit": true
+      },
+      {
+        "angle": 1,
+        "distance": 900,
+        "width": 42,
+        "depth": 14,
+        "height": 96.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 3,
+        "distance": 980,
+        "width": 42,
+        "depth": 14,
+        "height": 102.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 5,
+        "distance": 930,
+        "width": 42,
+        "depth": 14,
+        "height": 99.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 7,
+        "distance": 1020,
+        "width": 42,
+        "depth": 14,
+        "height": 102.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 9,
+        "distance": 960,
+        "width": 42,
+        "depth": 14,
+        "height": 96.0,
+        "color": "#bdb7a8",
+        "lit": true
+      },
+      {
+        "angle": 18,
+        "distance": 270,
+        "width": 50,
+        "depth": 14,
+        "height": 30.0,
+        "color": "#8f8a80",
+        "lit": true
+      },
+      {
+        "angle": 28,
+        "distance": 1250,
+        "width": 40,
+        "depth": 14,
+        "height": 111.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 30,
+        "distance": 1320,
+        "width": 40,
+        "depth": 14,
+        "height": 123.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 32,
+        "distance": 1280,
+        "width": 40,
+        "depth": 14,
+        "height": 117.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 47,
+        "distance": 1500,
+        "width": 36,
+        "depth": 14,
+        "height": 156.0,
+        "color": "#aab4c0",
+        "lit": true
+      }
+    ]
+  },
+  "battersEye": {
+    "enabled": true,
+    "width": 40,
+    "height": 15,
+    "color": "#14224a"
+  },
+  "towers": [
+    {
+      "x": -78,
+      "y": 2,
+      "height": 62,
+      "onRoof": true
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "height": 62,
+      "onRoof": true
+    },
+    {
+      "x": -112,
+      "y": 92,
+      "height": 58,
+      "onRoof": true
+    },
+    {
+      "x": 112,
+      "y": 92,
+      "height": 58,
+      "onRoof": true
+    },
+    {
+      "angle": -30,
+      "distance": 156,
+      "height": 48,
+      "twin": true,
+      "poleColor": "#e6e8ea",
+      "poleWidth": 0.9
+    },
+    {
+      "angle": 30,
+      "distance": 156,
+      "height": 48,
+      "twin": true,
+      "poleColor": "#e6e8ea",
+      "poleWidth": 0.9
+    }
+  ]
+}

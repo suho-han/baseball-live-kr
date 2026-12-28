@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getGameById, getTeamStandings, getTodayGames, getTodayGamesRaw } from '../src/services/gameService.js'
-import { KboDateInputError } from '../src/utils/date.js'
 import { buildServer } from '../src/server.js'
 import { backendVersion } from '../src/version.js'
 import { TEST_DATE, TEST_GAME_ID, TEST_INPUT_DATE } from './testConfig.js'
@@ -278,7 +277,6 @@ describe('games routes core', () => {
   })
 
   it('maps invalid and unexpected errors to normalized responses', async () => {
-    mockTodayGames.mockRejectedValueOnce(new KboDateInputError('2026'))
     const server = buildServer()
     const invalid = await server.inject('/games/today?date=2026')
     mockTodayGames.mockRejectedValueOnce(new Error('source unavailable'))

@@ -32,24 +32,28 @@ public struct TodayGamesView: View {
         static let favoriteInfoWidth: CGFloat = 220
         static let favoriteColumnSpacing: CGFloat = 16
         static let featuredGameWidth: CGFloat = standingsTableWidth - favoriteInfoWidth - favoriteColumnSpacing
-        static let favoriteBlockHeight: CGFloat = 270
+        static let favoriteBlockMinimumHeight: CGFloat = 270
     }
 
     @ObservedObject private var viewModel: TodayGamesViewModel
     @State private var selectedGame: Game?
+    @State private var isRefreshing = false
     @Environment(\.kboFontScale) private var fontScale
     private let onOpenSettings: (() -> Void)?
+    private let onSelectTeam: (() -> Void)?
     private let liveActivityState: ((Game) -> LiveActivityControlState)?
     private let onToggleLiveActivity: ((Game) -> Void)?
 
     public init(
         viewModel: TodayGamesViewModel,
         onOpenSettings: (() -> Void)? = nil,
+        onSelectTeam: (() -> Void)? = nil,
         liveActivityState: ((Game) -> LiveActivityControlState)? = nil,
         onToggleLiveActivity: ((Game) -> Void)? = nil
     ) {
         _viewModel = ObservedObject(wrappedValue: viewModel)
         self.onOpenSettings = onOpenSettings
+        self.onSelectTeam = onSelectTeam
         self.liveActivityState = liveActivityState
         self.onToggleLiveActivity = onToggleLiveActivity
     }
@@ -77,7 +81,7 @@ public struct TodayGamesView: View {
             switch viewModel.state {
             case .idle where viewModel.games.isEmpty:
                 loadingView
-            case .loading where viewModel.games.isEmpty:
+            case .loading where viewModel.games.isEmpty && viewModel.standings.isEmpty:
                 loadingView
             case .failed(let message) where viewModel.games.isEmpty && viewModel.standings.isEmpty:
                 failureView(message: message)
@@ -108,6 +112,20 @@ public struct TodayGamesView: View {
         }
     }
 
+    private var isUpdating: Bool {
+        viewModel.isLoading || isRefreshing
+    }
+
+    private func refresh() {
+        guard isRefreshing == false else { return }
+        isRefreshing = true
+
+        Task {
+            await viewModel.refresh()
+            isRefreshing = false
+        }
+    }
+
     private func commandBar(width: CGFloat) -> some View {
         KboCommandBar(
             title: BaseballLiveKREnvironment.appDisplayName,
@@ -118,18 +136,16 @@ public struct TodayGamesView: View {
                 .foregroundStyle(KboSemanticColorToken.statusScheduled)
                 .frame(width: 44, height: 44)
                 .background(KboSemanticColorToken.statusScheduled.opacity(0.14))
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
         } actions: {
             HStack(spacing: 8) {
                 Button {
-                    Task {
-                        await viewModel.refresh()
-                    }
+                    refresh()
                 } label: {
-                    commandIcon(systemImage: viewModel.isLoading ? "arrow.clockwise.circle" : "arrow.clockwise", title: "새로고침")
+                    commandIcon(systemImage: isUpdating ? "arrow.clockwise.circle" : "arrow.clockwise", title: "새로고침")
                 }
                 .buttonStyle(.plain)
-                .disabled(viewModel.isLoading)
+                .disabled(isUpdating)
 
                 if let onOpenSettings {
                     Button {
@@ -156,12 +172,13 @@ public struct TodayGamesView: View {
                     HStack(alignment: .top, spacing: Layout.favoriteColumnSpacing) {
                         favoriteInfoColumn
                             .frame(width: Layout.favoriteInfoWidth, alignment: .topLeading)
-                            .frame(height: Layout.favoriteBlockHeight)
+                            .frame(minHeight: Layout.favoriteBlockMinimumHeight, maxHeight: .infinity, alignment: .topLeading)
 
                         favoriteGameColumn
                             .frame(width: Layout.featuredGameWidth, alignment: .topLeading)
-                            .frame(height: Layout.favoriteBlockHeight)
+                            .frame(minHeight: Layout.favoriteBlockMinimumHeight, maxHeight: .infinity, alignment: .topLeading)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(width: Layout.standingsTableWidth, alignment: .leading)
 
                     VStack(alignment: .leading, spacing: 14) {
@@ -184,7 +201,7 @@ public struct TodayGamesView: View {
         if let selectedTeam = viewModel.selectedTeam {
             MyTeamSummaryCardView(
                 team: selectedTeam,
-                record: selectedTeamRecord,
+                record: viewModel.selectedTeamRecord,
                 game: viewModel.favoriteGame
             )
             .frame(maxHeight: .infinity)
@@ -204,7 +221,7 @@ public struct TodayGamesView: View {
                         game: game,
                         favoriteTeamID: viewModel.selectedTeamID
                     )
-                    .frame(height: Layout.favoriteBlockHeight)
+                    .frame(minHeight: Layout.favoriteBlockMinimumHeight, maxHeight: .infinity)
                 }
                 .buttonStyle(.plain)
 
@@ -217,11 +234,13 @@ public struct TodayGamesView: View {
 
     private func leagueSection(sectionWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(title: "리그 전체", subtitle: "진행 중 경기를 우선 정렬한 전체 경기 목록입니다.")
+            sectionHeader(title: "리그 전체", subtitle: "오늘 경기를 먼저, 진행 중인 경기부터 보여줍니다.")
             filterPicker
 
             if case let .failed(message) = viewModel.state, viewModel.games.isEmpty {
                 gamesFailureView(message: message)
+            } else if viewModel.isLoading, viewModel.games.isEmpty {
+                gamesLoadingView
             } else if viewModel.leagueGames.isEmpty, viewModel.games.isEmpty == false {
                 emptyView
             } else {
@@ -262,21 +281,29 @@ public struct TodayGamesView: View {
 
     @ViewBuilder
     private var gamesFailureBanner: some View {
-        if case let .failed(message) = viewModel.state, viewModel.games.isEmpty, viewModel.standings.isEmpty == false {
+        if case let .failed(message) = viewModel.state, viewModel.games.isEmpty == false {
             KboEmptyStateView(
-                title: "경기 데이터 연결이 불안정합니다.",
-                message: message,
+                title: "점수 갱신이 늦어지고 있습니다.",
+                message: staleGamesMessage(fallback: message),
                 systemImage: "wifi.exclamationmark",
-                style: .card
+                style: .card,
+                actionTitle: "다시 시도",
+                action: refresh
             )
+            .frame(maxWidth: Layout.commandBarWidth, alignment: .leading)
         }
+    }
+
+    private func staleGamesMessage(fallback: String) -> String {
+        guard let lastUpdatedAt = viewModel.lastUpdatedAt else { return fallback }
+        return "\(KboDisplayDateFormatter.time(lastUpdatedAt))에 받은 내용입니다. 연결되면 자동으로 바뀝니다."
     }
 
     private func standingsSection(availableWidth: CGFloat) -> some View {
         let sectionWidth = min(Layout.standingsTableWidth, availableWidth)
 
         return VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(title: "팀 순위", subtitle: "공식 KBO 시즌 순위와 최근 흐름입니다.")
+            sectionHeader(title: "팀 순위", subtitle: standingsSubtitle)
 
             switch viewModel.standingsState {
             case .idle where viewModel.standings.isEmpty,
@@ -285,7 +312,7 @@ public struct TodayGamesView: View {
             case .failed(let message) where viewModel.standings.isEmpty:
                 standingsFailureView(message: message)
             default:
-                KboGlassPanel(style: .card, cornerRadius: 20) {
+                KboGlassPanel(style: .card) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         VStack(spacing: 0) {
                             TeamStandingHeaderRowView()
@@ -348,11 +375,15 @@ public struct TodayGamesView: View {
             return dateText
         }
 
-        return "\(dateText) · \(roundedLastUpdatedText(for: lastUpdatedAt))"
+        return "\(dateText) · \(KboDisplayDateFormatter.time(lastUpdatedAt)) 갱신"
     }
 
-    static func roundedLastUpdatedText(for date: Date) -> String {
-        lastUpdatedFormatter.string(from: date.flooredToFiveMinuteBoundary(calendar: fiveMinuteCalendar))
+    private var standingsSubtitle: String {
+        guard let season = viewModel.standingsSeason else {
+            return "공식 KBO 시즌 순위와 최근 흐름입니다."
+        }
+
+        return "\(season) 시즌 공식 KBO 순위와 최근 흐름입니다."
     }
 
     private func contentWidth(for containerWidth: CGFloat) -> CGFloat {
@@ -378,9 +409,9 @@ public struct TodayGamesView: View {
         .foregroundStyle(KboTheme.primaryText)
         .frame(width: 58, height: 48)
         .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 15, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
                 .stroke(KboSurfaceToken.glassBorder.opacity(0.72), lineWidth: 1)
         }
     }
@@ -401,7 +432,7 @@ public struct TodayGamesView: View {
     private var favoriteSectionHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 12) {
-                Text("오늘의 초점")
+                Text("응원팀")
                     .font(KboTypographyToken.headline(scaledBy: fontScale))
                     .foregroundStyle(KboTheme.primaryText)
 
@@ -434,10 +465,10 @@ public struct TodayGamesView: View {
         }
 
         if viewModel.favoriteGame == nil {
-            return "오늘은 응원팀 경기가 없습니다. 리그 전체 경기로 이어서 확인하세요."
+            return "시즌 성적"
         }
 
-        return "응원팀 현황 · 대표 경기"
+        return "시즌 성적 · 대표 경기"
     }
 
     private var filterPicker: some View {
@@ -463,22 +494,6 @@ public struct TodayGamesView: View {
         ]
     }
 
-    private var selectedTeamRecord: TeamRecordSummary? {
-        guard let selectedTeamID = viewModel.selectedTeamID else { return nil }
-
-        for game in viewModel.games {
-            if game.awayTeam.id == selectedTeamID {
-                return game.teamRecords?.away
-            }
-
-            if game.homeTeam.id == selectedTeamID {
-                return game.teamRecords?.home
-            }
-        }
-
-        return nil
-    }
-
     private var groupedLeagueGames: [GameDateSection] {
         if viewModel.games.isEmpty {
             return [
@@ -489,8 +504,17 @@ public struct TodayGamesView: View {
             ]
         }
 
-        let grouped = Dictionary(grouping: viewModel.leagueGames, by: \.date)
-        return grouped.keys.sorted().map { date in
+        var grouped = Dictionary(grouping: viewModel.leagueGames, by: \.date)
+        if viewModel.filter == .all, viewModel.todaysGames.isEmpty {
+            grouped[viewModel.activeDateString] = []
+        }
+
+        let liveDates = Set(viewModel.leagueGames.filter { $0.status == .live }.map(\.date))
+        return Self.orderedLeagueDates(
+            Array(grouped.keys),
+            liveDates: liveDates,
+            activeDate: viewModel.activeDateString
+        ).map { date in
             GameDateSection(
                 date: date,
                 games: TodayGames(date: date, games: grouped[date] ?? []).orderedGames(
@@ -499,6 +523,15 @@ public struct TodayGamesView: View {
                 )
             )
         }
+    }
+
+    /// The backend sends the whole month: live dates and today first, then upcoming days, then past days from the latest.
+    nonisolated static func orderedLeagueDates(_ dates: [String], liveDates: Set<String>, activeDate: String) -> [String] {
+        let current = dates.filter { liveDates.contains($0) || $0 == activeDate }.sorted()
+        let others = dates.filter { current.contains($0) == false }
+        let upcoming = others.filter { $0 > activeDate }.sorted()
+        let past = others.filter { $0 < activeDate }.sorted(by: >)
+        return current + upcoming + past
     }
 
     private func dateSectionHeader(_ section: GameDateSection) -> some View {
@@ -512,8 +545,8 @@ public struct TodayGamesView: View {
                 .foregroundStyle(KboTheme.secondaryText)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(KboTheme.cardBackground.opacity(0.65))
-                .clipShape(Capsule())
+                .background(KboTheme.cardBackground)
+                .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -543,26 +576,48 @@ public struct TodayGamesView: View {
                 .foregroundStyle(KboTheme.primaryText)
                 .multilineTextAlignment(.center)
 
-            Button("다시 시도") {
-                Task {
-                    await viewModel.refresh()
-                }
-            }
-            .buttonStyle(.borderedProminent)
+            Button("다시 시도", action: refresh)
+                .buttonStyle(.borderedProminent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(24)
     }
 
+    @ViewBuilder
     private var emptyFavoriteView: some View {
-        KboEmptyStateView(
-            title: viewModel.selectedTeam == nil ? "응원팀을 선택해 주세요." : "오늘은 응원팀 경기가 없습니다.",
-            message: viewModel.selectedTeam == nil
-                ? "응원팀을 고르면 오늘 화면과 메뉴바에서 먼저 보여줍니다."
-                : "리그 전체 경기 목록으로 이어서 확인하세요.",
-            systemImage: viewModel.selectedTeam == nil ? "person.crop.circle.badge.plus" : "calendar.badge.clock",
-            style: .elevated
-        )
+        if viewModel.selectedTeam == nil {
+            KboEmptyStateView(
+                title: "응원팀을 선택해 주세요.",
+                message: "응원팀을 고르면 오늘 화면과 메뉴바에서 먼저 보여줍니다.",
+                systemImage: "person.crop.circle.badge.plus",
+                style: .elevated,
+                actionTitle: onSelectTeam == nil ? nil : "응원팀 선택",
+                action: onSelectTeam
+            )
+        } else if viewModel.games.isEmpty {
+            switch viewModel.state {
+            case .failed:
+                KboEmptyStateView(
+                    title: "응원팀 경기를 확인하지 못했습니다.",
+                    message: "연결되면 자동으로 표시합니다.",
+                    systemImage: "wifi.exclamationmark",
+                    style: .elevated
+                )
+            case .idle, .loading:
+                gamesLoadingView
+            case .loaded:
+                noGamesTodayView
+            }
+        } else if viewModel.todaysGames.isEmpty {
+            noGamesTodayView
+        } else {
+            KboEmptyStateView(
+                title: "오늘은 응원팀 경기가 없습니다.",
+                message: "리그 전체 경기 목록으로 이어서 확인하세요.",
+                systemImage: "calendar.badge.clock",
+                style: .elevated
+            )
+        }
     }
 
     private var emptyView: some View {
@@ -576,27 +631,35 @@ public struct TodayGamesView: View {
 
     private var noGamesTodayView: some View {
         KboEmptyStateView(
-            title: "오늘은 경기가 없습니다.",
-            message: "다른 날짜를 조회하거나 새로고침해 경기 편성 변경을 확인할 수 있습니다.",
-            systemImage: "calendar.badge.exclamationmark",
+            title: NoGamesCopy.title(isOffSeason: viewModel.isOffSeason),
+            message: NoGamesCopy.message(isOffSeason: viewModel.isOffSeason),
+            systemImage: "calendar",
             style: .card
         )
     }
 
+    private var gamesLoadingView: some View {
+        inlineLoadingView("오늘 경기를 불러오는 중입니다.")
+    }
+
     private var standingsLoadingView: some View {
+        inlineLoadingView("팀 순위를 불러오는 중입니다.")
+    }
+
+    private func inlineLoadingView(_ text: String) -> some View {
         HStack(spacing: 10) {
             ProgressView()
                 .controlSize(.small)
                 .tint(KboColorToken.statusScheduled)
 
-            Text("팀 순위를 불러오는 중입니다.")
+            Text(text)
                 .font(KboTypographyToken.footnote(scaledBy: fontScale))
                 .foregroundStyle(KboTheme.secondaryText)
         }
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .padding(.horizontal, 16)
-        .background(KboTheme.cardBackground.opacity(0.84))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(KboTheme.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
     }
 
     private func standingsFailureView(message: String) -> some View {
@@ -613,7 +676,9 @@ public struct TodayGamesView: View {
             title: "경기 데이터를 불러오지 못했습니다.",
             message: message,
             systemImage: "wifi.exclamationmark",
-            style: .card
+            style: .card,
+            actionTitle: "다시 시도",
+            action: refresh
         )
     }
 
@@ -629,35 +694,6 @@ public struct TodayGamesView: View {
         )
         .ignoresSafeArea()
     }
-
-    fileprivate static let fiveMinuteCalendar: Calendar = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Asia/Seoul") ?? .current
-        return calendar
-    }()
-
-    private static let lastUpdatedFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ko_KR")
-        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
-        formatter.dateFormat = "HH시 mm분"
-        return formatter
-    }()
-
-}
-
-private extension Date {
-    func flooredToFiveMinuteBoundary(calendar: Calendar) -> Date {
-        let minute = calendar.component(.minute, from: self)
-        let flooredMinute = minute - minute % 5
-
-        var components = calendar.dateComponents([.year, .month, .day, .hour], from: self)
-        components.minute = flooredMinute
-        components.second = 0
-        components.nanosecond = 0
-
-        return calendar.date(from: components) ?? self
-    }
 }
 
 private struct GameDateSection: Identifiable {
@@ -671,7 +707,34 @@ private struct GameDateSection: Identifiable {
     }
 }
 
+/// Wording for a day without games, shared by the main window and the menu bar popover.
+public enum NoGamesCopy {
+    public static func title(isOffSeason: Bool) -> String {
+        isOffSeason ? "지금은 비시즌입니다." : "오늘은 경기가 없습니다."
+    }
+
+    public static func message(isOffSeason: Bool) -> String {
+        isOffSeason
+            ? "새 시즌 경기가 열리면 여기에 표시합니다."
+            : "경기 편성이 바뀌면 여기에 표시합니다."
+    }
+}
+
 enum KboDisplayDateFormatter {
+    /// 24-hour Korean time, independent of the Mac's region and time zone.
+    static func time(_ date: Date) -> String {
+        timeFormatter.string(from: date)
+    }
+
+    private static let timeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
     static func fullDate(_ value: String) -> String {
         guard let date = inputFormatter.date(from: value) else {
             return value
@@ -706,15 +769,15 @@ private struct MyTeamSummaryCardView: View {
     @Environment(\.kboFontScale) private var fontScale
 
     var body: some View {
-        KboGlassPanel(style: .elevated, cornerRadius: 24) {
+        KboGlassPanel(style: .elevated) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 7) {
                     Text("응원팀 현황")
                         .font(KboTypographyToken.caption(scaledBy: fontScale))
-                        .foregroundStyle(KboTheme.secondaryText)
+                        .foregroundStyle(KboTheme.primaryText.opacity(0.78))
 
                     HStack(spacing: 8) {
-                        TeamLogoTokenView(teamID: team.id, fallbackName: team.name, cornerRadius: 7)
+                        TeamLogoTokenView(teamID: team.id, fallbackName: team.name)
                             .frame(width: 28, height: 28)
 
                         Text(team.koreanFullName)
@@ -727,22 +790,16 @@ private struct MyTeamSummaryCardView: View {
 
                 Divider()
                     .overlay(accentColor.opacity(0.42))
+                    .overlay(KboColorToken.teamBorderLift)
 
                 KboMetricRow(metrics, layout: .vertical)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(14)
-            .background(
-                LinearGradient(
-                    colors: [
-                        accentColor.opacity(0.22),
-                        Color.clear
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
+            .background {
+                TeamGlow(teamID: team.id, corner: .topLeading, strength: 0.34, reach: 1)
+            }
         }
     }
 
@@ -806,7 +863,6 @@ private struct TeamStandingHeaderRowView: View {
             losses: "패",
             winRate: "승률",
             gamesBack: "승차",
-            battingAverage: "타율",
             recentTen: "최근 10경기",
             streak: "최근 흐름",
             rankColor: KboTheme.secondaryText,
@@ -832,16 +888,17 @@ private struct TeamStandingRowView: View {
             losses: "\(standing.losses)",
             winRate: valueText(standing.winRate),
             gamesBack: valueText(standing.gamesBack),
-            battingAverage: "-",
             recentTen: valueText(standing.recentTen),
             streak: streakText(standing.streak),
-            rankColor: isFavorite ? accentColor : KboTheme.primaryText,
-            teamColor: isFavorite ? accentColor : KboTheme.primaryText,
+            rankColor: KboTheme.primaryText,
+            teamColor: KboTheme.primaryText,
             valueColor: KboTheme.primaryText,
             streakColor: streakTint ?? KboTheme.primaryText,
             isHeader: false
         )
+        // The neutral layer keeps the row visible for dark team colors in dark mode.
         .background(isFavorite ? accentColor.opacity(0.12) : Color.clear)
+        .background(isFavorite ? KboTheme.primaryText.opacity(0.07) : Color.clear)
     }
 
     private var accentColor: Color {
@@ -889,7 +946,6 @@ private struct TeamStandingTableRowLayout: View {
     let losses: String
     let winRate: String
     let gamesBack: String
-    let battingAverage: String
     let recentTen: String
     let streak: String
     let rankColor: Color
@@ -909,16 +965,15 @@ private struct TeamStandingTableRowLayout: View {
                 isHeader: isHeader
             )
 
-            cell(team, width: 96, alignment: .leading, color: teamColor)
+            cell(team, width: 112, alignment: .leading, color: teamColor)
 
             valueCell(wins, width: 44)
             valueCell(draws, width: 44)
             valueCell(losses, width: 44)
-            valueCell(winRate, width: 58)
-            valueCell(gamesBack, width: 52)
-            valueCell(battingAverage, width: 52)
-            cell(recentTen, width: 96, alignment: .center, color: isHeader ? KboTheme.secondaryText : valueColor)
-            cell(streak, width: 96, alignment: .center, color: streakColor)
+            valueCell(winRate, width: 66)
+            valueCell(gamesBack, width: 60)
+            cell(recentTen, width: 100, alignment: .center, color: isHeader ? KboTheme.secondaryText : valueColor)
+            cell(streak, width: 112, alignment: .center, color: streakColor)
         }
         .padding(.vertical, isHeader ? 9 : 10)
     }
@@ -952,7 +1007,7 @@ private struct TeamStandingLogoCellView: View {
             if isHeader {
                 Color.clear
             } else {
-                TeamLogoTokenView(teamID: teamID, fallbackName: "", cornerRadius: 6)
+                TeamLogoTokenView(teamID: teamID, fallbackName: "")
             }
         }
         .frame(width: 26, height: 26)
@@ -1041,7 +1096,7 @@ private struct FeaturedGameCardView: View {
                     team: game.awayTeam,
                     score: game.score.away,
                     isFavorite: game.awayTeam.id == favoriteTeamID,
-                    showsScore: showsScore,
+                    showsScore: game.showsScore,
                     playerRole: playerRole(for: game.awayTeam)
                 )
 
@@ -1055,7 +1110,7 @@ private struct FeaturedGameCardView: View {
                     team: game.homeTeam,
                     score: game.score.home,
                     isFavorite: game.homeTeam.id == favoriteTeamID,
-                    showsScore: showsScore,
+                    showsScore: game.showsScore,
                     playerRole: playerRole(for: game.homeTeam)
                 )
             }
@@ -1069,12 +1124,11 @@ private struct FeaturedGameCardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .background {
-            cardGradient
-            TeamMatchupGradient.readabilityScrim
+            TeamMatchupBackground(awayTeamID: game.awayTeam.id, homeTeamID: game.homeTeam.id)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                 .stroke(KboSurfaceToken.cardBorder, lineWidth: 1)
         }
     }
@@ -1082,6 +1136,11 @@ private struct FeaturedGameCardView: View {
     private var featuredHeader: some View {
         HStack(alignment: .center, spacing: 9) {
             LiveBadgeView(text: statusPillText, style: badgeStyle)
+                .overlay {
+                    // Keeps the red LIVE badge apart from a red team's light.
+                    RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
+                        .stroke(Color.white.opacity(0.45), lineWidth: 1)
+                }
 
             Text(gameDateTimeText)
                 .font(KboTypographyToken.caption(scaledBy: fontScale))
@@ -1105,15 +1164,8 @@ private struct FeaturedGameCardView: View {
 
     private var gameDateTimeText: String {
         let date = GameDateSection(date: game.date, games: []).formattedDate
-        let time = game.startTime.map { Self.cardTimeFormatter.string(from: $0) } ?? "시간 미정"
+        let time = game.startTime.map(KboDisplayDateFormatter.time) ?? "시간 미정"
         return "\(date) · \(time)"
-    }
-
-    private var cardGradient: LinearGradient {
-        TeamMatchupGradient.background(
-            awayTeamID: game.awayTeam.id,
-            homeTeamID: game.homeTeam.id
-        )
     }
 
     private var cardAccent: Color {
@@ -1140,11 +1192,7 @@ private struct FeaturedGameCardView: View {
     }
 
     private var cardSecondaryText: Color {
-        Color.white.opacity(0.68)
-    }
-
-    private var cardChipText: Color {
-        Color(red: 0.06, green: 0.10, blue: 0.14)
+        Color.white.opacity(0.78)
     }
 
     private var statusPillText: String {
@@ -1176,14 +1224,6 @@ private struct FeaturedGameCardView: View {
             return .delayed
         }
     }
-
-    private static let cardTimeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ko_KR")
-        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
-        formatter.dateFormat = "HH:mm"
-        return formatter
-    }()
 
     private func featuredTeamRow(team: Team, score: Int, isFavorite: Bool, showsScore: Bool, playerRole: FeaturedCurrentPlayerRole?) -> some View {
         VStack(spacing: 8) {
@@ -1247,15 +1287,6 @@ private struct FeaturedGameCardView: View {
             return "취소"
         case .unknown:
             return "확인 중"
-        }
-    }
-
-    private var showsScore: Bool {
-        switch game.status {
-        case .live, .final, .delayed:
-            return true
-        case .scheduled, .cancelled, .unknown:
-            return false
         }
     }
 
@@ -1335,11 +1366,12 @@ private struct FeaturedGameCardView: View {
                 situationChip(title: "최근", value: recentPlay, systemImage: "quote.bubble.fill")
             }
 
-            if let batter = game.current?.batter?.trimmingCharacters(in: .whitespacesAndNewlines), batter.isEmpty == false {
+            // With an inning, both players are already listed under the scores.
+            if game.inning == nil, let batter = game.current?.batter?.trimmingCharacters(in: .whitespacesAndNewlines), batter.isEmpty == false {
                 situationChip(title: "타자", value: batter, systemImage: "figure.baseball")
             }
 
-            if let pitcher = game.current?.pitcher?.trimmingCharacters(in: .whitespacesAndNewlines), pitcher.isEmpty == false {
+            if game.inning == nil, let pitcher = game.current?.pitcher?.trimmingCharacters(in: .whitespacesAndNewlines), pitcher.isEmpty == false {
                 situationChip(title: "투수", value: pitcher, systemImage: "baseball.fill")
             }
         }
@@ -1388,7 +1420,7 @@ private struct FeaturedGameCardView: View {
     }
 
     private var startTimeText: String {
-        game.startTime.map { Self.cardTimeFormatter.string(from: $0) } ?? "시간 미정"
+        game.startTime.map(KboDisplayDateFormatter.time) ?? "시간 미정"
     }
 
     private func situationChip(title: String, value: String, systemImage: String, allowMultilineValue: Bool = false) -> some View {
@@ -1399,11 +1431,11 @@ private struct FeaturedGameCardView: View {
 
             Text(title)
                 .font(KboTypographyToken.system(size: 9, weight: .black, scaledBy: fontScale))
-                .foregroundStyle(cardChipText.opacity(0.62))
+                .foregroundStyle(cardSecondaryText)
 
             Text(value)
                 .font(KboTypographyToken.system(size: 11, weight: .semibold, scaledBy: fontScale))
-                .foregroundStyle(cardChipText)
+                .foregroundStyle(cardPrimaryText)
                 .lineLimit(allowMultilineValue ? 2 : 1)
                 .fixedSize(horizontal: false, vertical: allowMultilineValue)
                 .minimumScaleFactor(allowMultilineValue ? 1.0 : 0.72)
@@ -1411,10 +1443,10 @@ private struct FeaturedGameCardView: View {
         .frame(maxWidth: allowMultilineValue ? .infinity : nil, alignment: .leading)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Color.white.opacity(0.52))
-        .clipShape(Capsule())
+        .background(Color.white.opacity(0.14))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(Color.white.opacity(0.18), lineWidth: 1)
         }
     }
@@ -1476,8 +1508,8 @@ private struct FeaturedGameCardView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .frame(maxWidth: Layout.badgeWidth, minHeight: 32)
-        .background(Color.white.opacity(0.16))
-        .clipShape(Capsule())
+        .background(Color.white.opacity(0.14))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
     }
 }
 
@@ -1514,11 +1546,7 @@ private struct FeaturedGameStateBlockView: View {
             }
 
             if let count {
-                VStack(alignment: .leading, spacing: 5) {
-                    countRow(label: "B", value: count.balls, total: 3, color: KboColorToken.success)
-                    countRow(label: "S", value: count.strikes, total: 2, color: KboColorToken.warning)
-                    countRow(label: "O", value: count.outs, total: 2, color: KboColorToken.danger)
-                }
+                CountLampsView(count: count)
             }
 
             if let bases {
@@ -1533,13 +1561,15 @@ private struct FeaturedGameStateBlockView: View {
         .padding(.horizontal, 13)
         .padding(.vertical, 10)
         .frame(width: 104)
-        .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.white.opacity(0.10))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(KboSurfaceToken.cardBorder, lineWidth: 1)
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
+                .stroke(Color.white.opacity(0.18), lineWidth: 1)
         }
         .fixedSize(horizontal: true, vertical: true)
+        // The featured card is dark in both appearances, so the lamps and bases use their dark colors.
+        .environment(\.colorScheme, .dark)
     }
 
     private func inningIndicator(_ inning: InningState) -> some View {
@@ -1555,12 +1585,26 @@ private struct FeaturedGameStateBlockView: View {
         .foregroundStyle(KboColorToken.statusScheduled)
         .lineLimit(1)
     }
+}
+
+private struct CountLampsView: View {
+    let count: CountState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            countRow(label: "B", value: count.balls, total: 3, color: KboColorToken.success)
+            countRow(label: "S", value: count.strikes, total: 2, color: KboColorToken.warning)
+            countRow(label: "O", value: count.outs, total: 2, color: KboColorToken.danger)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("볼 \(count.balls), 스트라이크 \(count.strikes), 아웃 \(count.outs)")
+    }
 
     private func countRow(label: String, value: Int, total: Int, color: Color) -> some View {
         HStack(spacing: 4) {
             Text(label)
                 .font(.system(size: 9, weight: .black))
-                .foregroundStyle(KboTheme.secondaryText)
+                .foregroundStyle(KboTheme.primaryText.opacity(0.78))
                 .frame(width: 8, alignment: .leading)
 
             ForEach(0..<total, id: \.self) { index in
@@ -1586,7 +1630,7 @@ private struct TodayGameCardView: View {
     @Environment(\.kboFontScale) private var fontScale
 
     private enum Layout {
-        static let badgeWidth: CGFloat = 100
+        static let badgeWidth: CGFloat = 92
         static let nameWidth: CGFloat = 44
         static let scoreWidth: CGFloat = 46
         static let logoSize: CGFloat = 20
@@ -1626,13 +1670,17 @@ private struct TodayGameCardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(KboTheme.cardBackground.opacity(0.95))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(KboTheme.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                 .stroke(borderColor, lineWidth: 1)
+            if game.involves(teamID: favoriteTeamID ?? "") {
+                RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
+                    .stroke(KboColorToken.teamBorderLift, lineWidth: 1)
+            }
         }
-        .shadow(color: KboColorToken.shadow.opacity(0.12), radius: 10, x: 0, y: 6)
+        .shadow(color: KboColorToken.shadow.opacity(0.06), radius: 3, x: 0, y: 1)
     }
 
     private var borderColor: Color {
@@ -1673,7 +1721,7 @@ private struct TodayGameCardView: View {
         var items: [(systemImage: String, text: String)] = []
 
         if game.status != .scheduled, let startTime = game.startTime {
-            items.append(("clock", startTime.formatted(.dateTime.hour().minute())))
+            items.append(("clock", KboDisplayDateFormatter.time(startTime)))
         }
 
         if let venue = game.venue, venue.isEmpty == false {
@@ -1699,7 +1747,7 @@ private struct TodayGameCardView: View {
                 nameWidth: Layout.nameWidth
             )
 
-            if showsScore {
+            if game.showsScore {
                 ScoreDigitsView(score: score, mode: .scoreboardCompact)
                     .frame(minWidth: Layout.scoreWidth, alignment: .trailing)
             } else {
@@ -1716,8 +1764,7 @@ private struct TodayGameCardView: View {
     private var liveContext: some View {
         HStack(alignment: .center, spacing: 8) {
             if let count = game.count {
-                PitchCountView(balls: count.balls, strikes: count.strikes)
-                OutCountView(outs: min(count.outs, 3))
+                CountLampsView(count: count)
             }
 
             Spacer(minLength: 0)
@@ -1728,7 +1775,7 @@ private struct TodayGameCardView: View {
                     secondOccupied: bases.second,
                     thirdOccupied: bases.third
                 )
-                .frame(width: 34, height: 34)
+                .frame(width: 40, height: 32)
             }
         }
     }
@@ -1736,25 +1783,16 @@ private struct TodayGameCardView: View {
     private var rightStatusText: String? {
         switch game.status {
         case .scheduled:
-            return game.startTime.map { $0.formatted(.dateTime.hour().minute()) } ?? "시간 미정"
+            return game.startTime.map(KboDisplayDateFormatter.time) ?? "시간 미정"
         case .live:
             return GameProjectionFormatter.inningText(for: game)
         case .final:
             let inningText = GameProjectionFormatter.inningText(for: game)
             return inningText == statusBadgeText ? nil : inningText
         case .delayed:
-            return game.startTime.map { $0.formatted(.dateTime.hour().minute()) } ?? "지연"
+            return game.startTime.map(KboDisplayDateFormatter.time) ?? "시간 미정"
         case .cancelled, .unknown:
             return nil
-        }
-    }
-
-    private var showsScore: Bool {
-        switch game.status {
-        case .live, .final, .delayed:
-            return true
-        case .scheduled, .cancelled, .unknown:
-            return false
         }
     }
 

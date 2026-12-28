@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { fetchKboGameDate, fetchKboGameList, fetchKboLiveTextView, fetchKboTeamRankDailyPage, KboSourceError } from '../src/clients/kboClient.js'
+import { fetchKboGameDate, fetchKboGameList, fetchKboLiveTextView, fetchKboScheduleList, fetchKboTeamRankDailyPage, KboSourceError } from '../src/clients/kboClient.js'
 import { closeDatabase } from '../src/db/database.js'
 import { countRawSources } from '../src/repositories/rawSourceRepository.js'
 import { TEST_DATE } from './testConfig.js'
@@ -47,6 +47,18 @@ describe('kboClient', () => {
 
     expect(response.NOW_G_DT).toBe(TEST_DATE)
     expect(fetchMock).toHaveBeenCalledOnce()
+  })
+
+  it('asks for exhibition, regular season and postseason games in the month schedule', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ rows: [] }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await fetchKboScheduleList('2027', '03')
+
+    const body = new URLSearchParams(String(fetchMock.mock.calls[0][1].body))
+    expect(body.get('srIdList')?.split(',').sort()).toEqual(['0', '1', '3', '4', '5', '6', '7', '9'])
+    expect(body.get('seasonId')).toBe('2027')
+    expect(body.get('gameMonth')).toBe('03')
   })
 
   it('stores successful source responses when DB persistence is enabled', async () => {

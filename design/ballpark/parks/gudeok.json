@@ -1,0 +1,79 @@
+{
+  "key": "gudeok",
+  "name": "부산 구덕(1982~1988)",
+  "venues": [],
+  "fence": {
+    "points": [
+      [
+        -45,
+        88
+      ],
+      [
+        0,
+        110
+      ],
+      [
+        45,
+        88
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 2.2
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "none",
+    "infield": "allDirt",
+    "dirtColor": "#9a6a45",
+    "trackColor": "#9a6a45"
+  },
+  "roof": {
+    "type": "open"
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/구덕야구장",
+    "https://busan.grandculture.net/Contents/Contents?contents_id=GC04215758"
+  ],
+  "approximate": [
+    "venues는 비워 둠: 지금 앱 데이터에 나오지 않는 구장이며, 같은 지명을 쓰는 현재 구장과 겹칠 수 있음",
+    "지붕 \"open\"은 돔이 아니라는 뜻(관중석 위 지붕은 따로 확인하지 못함)",
+    "외야 담장을 곡선으로 가정(출처에 평면 형태 없음)",
+    "좌우 88m, 중앙 110m(부산향토문화백과). 당시 내야와 외야 모두 잔디 없는 맨땅이라 그라운드 전체를 흙으로 그림",
+    "관중석 모양과 색, 외야석 유무, 전광판 위치와 크기는 자료가 없어 일반형으로 둠"
+  ],
+  "stands": {
+    "infield": {
+      "lowerDepth": 24.0,
+      "lowerRise": 11.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 12.0,
+      "lowerRise": 5.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      }
+    ]
+  },
+  "board": {
+    "angle": 0.0,
+    "width": 18.0,
+    "height": 7.0,
+    "setback": 20.0,
+    "base": 10.0,
+    "layout": "plain",
+    "support": "legs"
+  },
+  "seats": {
+    "lower": "#8a8d91",
+    "upper": "#8a8d91",
+    "outfield": "#8a8d91",
+    "crowd": 0.9
+  }
+}

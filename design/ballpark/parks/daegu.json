@@ -1,0 +1,523 @@
+{
+  "key": "daegu",
+  "name": "대구 (라이온즈파크)",
+  "venues": [
+    "대구"
+  ],
+  "homeSide": "third",
+  "fence": {
+    "points": [
+      [
+        -45,
+        99.5
+      ],
+      [
+        -22.5,
+        107.5
+      ],
+      [
+        -8,
+        123.7
+      ],
+      [
+        8,
+        123.7
+      ],
+      [
+        22.5,
+        107.5
+      ],
+      [
+        45,
+        99.5
+      ]
+    ],
+    "interpolation": "straight",
+    "height": 3.6
+  },
+  "foulTerritory": {
+    "atPlate": 18.3,
+    "atPole": 4.0,
+    "backstop": 18.3,
+    "profile": [
+      [
+        0,
+        18.3
+      ],
+      [
+        28,
+        18.3
+      ],
+      [
+        30,
+        9.0
+      ],
+      [
+        46,
+        9.0
+      ],
+      [
+        48,
+        4.6
+      ],
+      [
+        84,
+        4.6
+      ],
+      [
+        86,
+        9.0
+      ],
+      [
+        99.5,
+        7.5
+      ]
+    ],
+    "bullpens": [
+      {
+        "side": -1,
+        "from": 87,
+        "to": 99,
+        "width": 5
+      },
+      {
+        "side": 1,
+        "from": 87,
+        "to": 99,
+        "width": 5
+      }
+    ]
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "checker",
+    "dirtColor": "#b98a55",
+    "trackColor": "#6f3d2b"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 32.0,
+      "lowerRise": 17.0,
+      "upperDepth": 26.0,
+      "suites": true
+    },
+    "outfield": {
+      "lowerDepth": 13.0,
+      "lowerRise": 6.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -45,
+        "to": -42,
+        "style": "none"
+      },
+      {
+        "from": -4,
+        "to": 4,
+        "style": "none"
+      },
+      {
+        "from": 42,
+        "to": 45,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#1f4fa3",
+    "upper": "#1f4fa3",
+    "outfield": "#1f4fa3",
+    "crowd": 0.94
+  },
+  "canopy": {
+    "enabled": true,
+    "color": "#e3e5e6",
+    "depth": 16.0
+  },
+  "lights": "roof",
+  "lightTowers": true,
+  "ribbonBoard": true,
+  "ribbonPalette": [
+    "#1f4fa3",
+    "#f1f1ee",
+    "#0c1f47"
+  ],
+  "board": {
+    "angle": 27.0,
+    "width": 36.0,
+    "height": 20.2,
+    "setback": 24.0,
+    "base": 11.0,
+    "layout": "lineupLeft",
+    "support": "legs",
+    "legs": 3,
+    "housing": {
+      "type": "diamond",
+      "color": "#1f4fa3",
+      "peak": 9.0,
+      "wing": 6.0
+    },
+    "toppers": [
+      {
+        "type": "rack",
+        "width": 14,
+        "height": 3,
+        "lift": 9.5
+      },
+      {
+        "type": "clock",
+        "width": 4,
+        "height": 1.6,
+        "across": 14
+      }
+    ]
+  },
+  "wall": {
+    "color": "#13264d",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#13264d"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#1f4fa3"
+  },
+  "surroundings": {
+    "cityLights": 0.45,
+    "streetLights": [
+      {
+        "distance": 205,
+        "from": -42,
+        "to": 12
+      }
+    ],
+    "ridges": [
+      {
+        "distance": 9800,
+        "profile": [
+          [
+            -60,
+            200
+          ],
+          [
+            -45,
+            330
+          ],
+          [
+            -40,
+            440
+          ],
+          [
+            -33,
+            520
+          ],
+          [
+            -27,
+            770
+          ],
+          [
+            -22,
+            610
+          ],
+          [
+            -19,
+            600
+          ],
+          [
+            -12,
+            320
+          ],
+          [
+            -3,
+            150
+          ],
+          [
+            12,
+            110
+          ]
+        ],
+        "color": "#111b30"
+      },
+      {
+        "distance": 1600,
+        "profile": [
+          [
+            -16,
+            20
+          ],
+          [
+            -10,
+            75
+          ],
+          [
+            -7,
+            105
+          ],
+          [
+            -2,
+            60
+          ],
+          [
+            4,
+            20
+          ]
+        ],
+        "color": "#0c1410"
+      }
+    ],
+    "buildings": [
+      {
+        "angle": -44,
+        "distance": 2600,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -41,
+        "distance": 3100,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -38,
+        "distance": 2700,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -35,
+        "distance": 3300,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -32,
+        "distance": 2550,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -29,
+        "distance": 3000,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -26,
+        "distance": 2800,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -23,
+        "distance": 3400,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -20,
+        "distance": 2650,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": -17,
+        "distance": 3200,
+        "width": 60,
+        "depth": 14,
+        "height": 45.0,
+        "color": "#b9b4a6",
+        "lit": true
+      },
+      {
+        "angle": 42,
+        "distance": 1500,
+        "width": 50,
+        "depth": 14,
+        "height": 60.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 46,
+        "distance": 1100,
+        "width": 50,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 50,
+        "distance": 1000,
+        "width": 50,
+        "depth": 14,
+        "height": 84.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 53,
+        "distance": 1300,
+        "width": 50,
+        "depth": 14,
+        "height": 66.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 57,
+        "distance": 1700,
+        "width": 50,
+        "depth": 14,
+        "height": 75.0,
+        "color": "#c4c0b4",
+        "lit": true
+      },
+      {
+        "angle": 40,
+        "distance": 2000,
+        "width": 50,
+        "depth": 14,
+        "height": 138.0,
+        "color": "#c4c0b4",
+        "lit": true
+      }
+    ]
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/대구_삼성_라이온즈_파크",
+    "https://m.go.seoul.co.kr/news/2016/01/11/20160111011005",
+    "https://commons.wikimedia.org/wiki/File:Daegu_Samsung_Lions_Park_on_April_12th,_2019.jpg",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물 층수와 거리, 산 위치",
+    "https://www.samsunglions.com/score/score_4_2_1.asp (삼성 2026 좌석 안내, 열람만 함)",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진 열람과 위키백과·기사 수치(나무위키는 열람하지 못함)",
+    "https://www.imaeil.com/page/view/2016032022223683155",
+    "https://ko.wikipedia.org/wiki/대한민국의_야구_경기장_목록"
+  ],
+  "approximate": [
+    "팔각 외야의 꺾이는 지점: 좌우중간 107~108m 지점과 중앙의 평평한 구간(좌우 8도)으로 가정",
+    "주변 아파트: 방향, 거리대, 층수대는 OpenStreetMap 기준이고 개별 동의 위치와 모양은 임의",
+    "먼 산 능선의 윤곽(봉우리 높이와 방향만 확인), 담장 뒤 도로까지의 거리",
+    "관중석 깊이와 높이, 지붕 길이(3루측이 더 긴 비대칭은 반영하지 않음), 조명 랙 개수",
+    "우측 폴 바깥 잔디석과 좌익 뒤 테이블 데크, 불펜은 넣지 않음",
+    "담장 광고는 실제 광고 대신 남색 바탕에 흰 일반 문구",
+    "좌석 구역: 2026 좌석 안내도의 배치(홈 3루, 포수 뒤 VIP석과 중앙 테이블석, 홈 옆 1·3루 테이블석, 스윗박스 띠, 외야 앞줄 커플 테이블)를 따랐으나 줄 수와 경계 각도는 추정",
+    "파울라인 옆 익사이팅석, 1루 뒤 잔디 그린존과 캠핑존, 외야 뒤 루프탑 테이블석, 파티플로어는 넣지 않음",
+    "실제 좌석 색은 '파란색으로 통일'이라는 기사 기준",
+    "전광판 외곽: 화면(36×20.2m) 뒤의 파란 다각형 구조물과 위·좌·우 세 곳의 사각 패널(베이스 모양)을 사진을 보고 그림. 비율은 추정이고 패널 점등은 표현하지 않음",
+    "외야 조명탑: 좌측 외야의 흰 쌍기둥 탑 2기만 사진으로 확인. 위치와 높이는 추정, 전체 개수는 확인하지 못함",
+    "파울 지역: 관중석까지 18.3m, 1·3루 옆으로 튀어나온 익사이팅존, 그 뒤로 4.6m(위키백과·매일신문). 익사이팅존의 위치와 길이, 외야 파울 지역 불펜의 위치는 추정",
+    "내야 그물은 넣지 않음"
+  ],
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        1,
+        10
+      ],
+      "halfWidth": 19
+    },
+    {
+      "type": "tables",
+      "where": "outfield",
+      "deck": "outfield",
+      "from": -42,
+      "to": -5,
+      "rows": [
+        0,
+        1
+      ]
+    },
+    {
+      "type": "tables",
+      "where": "outfield",
+      "deck": "outfield",
+      "from": 5,
+      "to": 42,
+      "rows": [
+        0,
+        1
+      ]
+    }
+  ],
+  "towers": [
+    {
+      "x": -78,
+      "y": 2,
+      "height": 62,
+      "onRoof": true
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "height": 62,
+      "onRoof": true
+    },
+    {
+      "x": -112,
+      "y": 92,
+      "height": 58,
+      "onRoof": true
+    },
+    {
+      "x": 112,
+      "y": 92,
+      "height": 58,
+      "onRoof": true
+    },
+    {
+      "angle": -33,
+      "distance": 150,
+      "height": 42,
+      "twin": true,
+      "poleColor": "#e6e8ea",
+      "poleWidth": 1.0
+    },
+    {
+      "angle": -12,
+      "distance": 160,
+      "height": 42,
+      "twin": true,
+      "poleColor": "#e6e8ea",
+      "poleWidth": 1.0
+    }
+  ]
+}

@@ -12,7 +12,7 @@ struct KboDisplayDateFormatterTests {
     }
 
     @MainActor
-    @Test func commandBarSubtitleShowsOnlyDateAndRoundedFiveMinuteTime() throws {
+    @Test func commandBarSubtitleShowsDateAndLastUpdateIn24HourKoreanTime() throws {
         let date = try #require(DateComponents(
             calendar: Calendar(identifier: .gregorian),
             timeZone: TimeZone(identifier: "Asia/Seoul"),
@@ -28,7 +28,7 @@ struct KboDisplayDateFormatterTests {
             TodayGamesView.commandBarSubtitle(
                 activeDateString: "20260629",
                 lastUpdatedAt: date
-            ) == "2026.06.29 (월) · 18시 10분"
+            ) == "2026.06.29 (월) · 18:12 갱신"
         )
     }
 

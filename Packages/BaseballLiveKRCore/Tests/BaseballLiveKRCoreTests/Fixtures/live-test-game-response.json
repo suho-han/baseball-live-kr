@@ -48,6 +48,29 @@
         "second": true,
         "third": false
       },
+      "runners": {
+        "first": {
+          "battingOrder": 3,
+          "name": "문현빈"
+        },
+        "second": {
+          "battingOrder": 2,
+          "name": "손아섭"
+        },
+        "third": null
+      },
+      "defense": {
+        "teamId": "LT",
+        "pitcher": "김원중",
+        "catcher": "유강남",
+        "first": "나승엽",
+        "second": null,
+        "third": "손호영",
+        "short": "이호준",
+        "left": "레이예스",
+        "center": "황성빈",
+        "right": "윤동희"
+      },
       "current": {
         "batter": "노시환",
         "pitcher": "김원중"
@@ -63,6 +86,84 @@
         }
       },
       "recentPlay": "7회말 한화 공격, 1사 1,2루에서 노시환 타석",
+      "playLog": {
+        "source": "kbo-official",
+        "plays": [
+          {
+            "id": "7-bottom-atBat-문현빈-1",
+            "kind": "atBat",
+            "inning": 7,
+            "half": "bottom",
+            "batter": "문현빈",
+            "result": "볼넷",
+            "detail": null,
+            "runners": [
+              {
+                "name": "손아섭",
+                "fromBase": 1,
+                "text": "2루까지 진루",
+                "scored": false
+              }
+            ],
+            "isScoring": false,
+            "contact": "none",
+            "battedBall": null
+          },
+          {
+            "id": "7-bottom-atBat-손아섭-1",
+            "kind": "atBat",
+            "inning": 7,
+            "half": "bottom",
+            "batter": "손아섭",
+            "result": "중견수 앞 1루타",
+            "detail": null,
+            "runners": [],
+            "isScoring": false,
+            "contact": "batted",
+            "battedBall": {
+              "zone": "center",
+              "kind": "single",
+              "isBunt": false,
+              "isFoul": false,
+              "isDoublePlay": false,
+              "distanceMeters": null
+            }
+          },
+          {
+            "id": "7-top-substitution-투수 정우주 → 투수 김서현-1",
+            "kind": "substitution",
+            "inning": 7,
+            "half": "top",
+            "batter": null,
+            "result": "투수 정우주 → 투수 김서현",
+            "detail": null,
+            "runners": [],
+            "isScoring": false,
+            "contact": null,
+            "battedBall": null
+          },
+          {
+            "id": "7-top-atBat-레이예스-1",
+            "kind": "atBat",
+            "inning": 7,
+            "half": "top",
+            "batter": "레이예스",
+            "result": "유격수 땅볼 아웃",
+            "detail": "유격수->1루수 송구아웃",
+            "runners": [],
+            "isScoring": false,
+            "contact": "batted",
+            "battedBall": {
+              "zone": "short",
+              "kind": "groundBall",
+              "isBunt": false,
+              "isFoul": false,
+              "isDoublePlay": false,
+              "distanceMeters": null
+            }
+          }
+        ]
+      },
       "teamRecords": {
         "away": {
           "wins": 32,

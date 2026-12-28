@@ -17,14 +17,14 @@ struct TeamClearSelectionCard: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .fill(KboSurfaceToken.glassControl)
+                    RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
+                        .fill(KboSurfaceToken.contentBackground)
 
                     Image(systemName: "slash.circle")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(KboTheme.secondaryText)
                 }
-                .frame(width: 36, height: 36)
+                .frame(width: 48, height: 48)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("선택 안 함")
@@ -40,16 +40,14 @@ struct TeamClearSelectionCard: View {
 
                 selectionMark
             }
-            .padding(13)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-            .background(
-                isSelected
-                    ? KboSemanticColorToken.accentBlue.opacity(0.12)
-                    : KboSurfaceToken.card.opacity(0.64)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .background(isSelected ? KboSemanticColorToken.accentBlue.opacity(0.12) : Color.clear)
+            .background(KboSurfaceToken.card)
+            .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                     .stroke(
                         isSelected ? KboSurfaceToken.focusBorder : KboSurfaceToken.cardBorder.opacity(0.82),
                         lineWidth: isSelected ? 1.5 : 1
@@ -70,6 +68,7 @@ struct TeamSelectionCard: View {
     let team: KboTeamOption
     let isSelected: Bool
     let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     private var accentColor: Color {
         TeamColorResolver.color(forTeamID: team.id)
@@ -93,22 +92,27 @@ struct TeamSelectionCard: View {
 
                 selectionMark
             }
-            .padding(13)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-            .background(cardBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .background(teamTint)
+            .background(KboSurfaceToken.card)
+            .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                     .stroke(isSelected ? accentColor.opacity(0.78) : KboSurfaceToken.cardBorder.opacity(0.82), lineWidth: isSelected ? 1.5 : 1)
+                if isSelected {
+                    RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
+                        .stroke(KboColorToken.teamBorderLift, lineWidth: 1.5)
+                }
             }
-            .shadow(color: isSelected ? accentColor.opacity(0.14) : .clear, radius: 8, x: 0, y: 4)
         }
         .buttonStyle(.plain)
     }
 
     private var teamLogo: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
                 .fill(accentColor.opacity(isSelected ? 0.22 : 0.10))
 
             TeamLogoImage(teamID: team.id)
@@ -116,16 +120,18 @@ struct TeamSelectionCard: View {
         }
         .frame(width: 48, height: 48)
         .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
                 .stroke(accentColor.opacity(isSelected ? 0.72 : 0.38), lineWidth: isSelected ? 1.5 : 1)
+            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
+                .stroke(KboColorToken.teamBorderLift, lineWidth: isSelected ? 1.5 : 1)
         }
     }
 
-    private var cardBackground: some View {
+    private var teamTint: some View {
         LinearGradient(
             colors: [
-                accentColor.opacity(isSelected ? 0.18 : 0.04),
-                KboSurfaceToken.card.opacity(isSelected ? 0.94 : 0.70)
+                accentColor.opacity(isSelected ? 0.18 : 0.05),
+                accentColor.opacity(isSelected ? 0.06 : 0)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
@@ -135,7 +141,7 @@ struct TeamSelectionCard: View {
     private var selectionMark: some View {
         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
             .font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(isSelected ? accentColor : KboTheme.secondaryText.opacity(0.72))
+            .foregroundStyle(isSelected ? TeamColorResolver.foregroundColor(forTeamID: team.id, in: colorScheme) : KboTheme.secondaryText.opacity(0.72))
     }
 }
 
@@ -143,6 +149,6 @@ private struct TeamLogoImage: View {
     let teamID: String
 
     var body: some View {
-        TeamLogoTokenView(teamID: teamID, fallbackName: teamID, cornerRadius: 7)
+        TeamLogoTokenView(teamID: teamID, fallbackName: teamID, cornerRadius: KboRadiusToken.xSmall)
     }
 }

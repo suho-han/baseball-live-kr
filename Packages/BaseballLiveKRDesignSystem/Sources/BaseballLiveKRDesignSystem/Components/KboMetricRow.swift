@@ -80,6 +80,6 @@ public struct KboMetricRow: View {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
+        RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
     }
 }

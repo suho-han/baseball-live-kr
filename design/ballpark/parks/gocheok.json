@@ -1,0 +1,198 @@
+{
+  "key": "gocheok",
+  "name": "고척",
+  "venues": [
+    "고척"
+  ],
+  "homeSide": "first",
+  "fence": {
+    "points": [
+      [
+        -45,
+        99
+      ],
+      [
+        0,
+        122
+      ],
+      [
+        45,
+        99
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 4.0
+  },
+  "foulTerritory": {
+    "atPlate": 16.0,
+    "atPole": 4.0,
+    "backstop": 14.0,
+    "net": {
+      "height": 8.0,
+      "until": 36
+    }
+  },
+  "turf": {
+    "type": "artificial",
+    "mowing": "stripes",
+    "dirtColor": "#b5793f",
+    "trackColor": "#8a4a36"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 30.0,
+      "lowerRise": 15.0,
+      "upperDepth": 22.0,
+      "suites": true
+    },
+    "outfield": {
+      "lowerDepth": 9.0,
+      "lowerRise": 4.5,
+      "upperDepth": 9.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -5,
+        "to": 5,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#8fa9c2",
+    "upper": "#8fa9c2",
+    "outfield": "#8fa9c2",
+    "crowd": 0.94
+  },
+  "roof": {
+    "type": "dome",
+    "apexHeight": 68.0,
+    "rimHeight": 24.0
+  },
+  "board": {
+    "angle": 0.0,
+    "width": 22.4,
+    "height": 7.68,
+    "setback": 20.0,
+    "base": 17.0,
+    "layout": "lineups",
+    "support": "none",
+    "words": null
+  },
+  "extraBoards": [
+    {
+      "angle": -36.0,
+      "width": 28.32,
+      "height": 12.0,
+      "setback": 22.0,
+      "base": 16.0,
+      "layout": "lineupLeft",
+      "support": "none",
+      "words": "PLAY BALL"
+    },
+    {
+      "angle": 36.0,
+      "width": 28.32,
+      "height": 12.0,
+      "setback": 22.0,
+      "base": 16.0,
+      "layout": "lineupRight",
+      "support": "none",
+      "words": "PLAY BALL"
+    }
+  ],
+  "ribbonBoard": false,
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#1f58b5"
+  },
+  "wall": {
+    "color": "#14254a",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#14254a"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "lightTowers": false,
+  "backdrop": "none",
+  "sources": [
+    "https://news.seoul.go.kr/citybuild/archives/229225",
+    "https://ko.wikipedia.org/wiki/고척_스카이돔",
+    "https://www.sisul.or.kr/open_content/skydome/introduce/facility.jsp",
+    "https://commons.wikimedia.org/wiki/File:Gocheok_Sky_Dome_inside_WBSC_Premier_12_2019.jpg",
+    "https://nol.yanolja.com/ticket/genre/sports/heroes (키움 2026 좌석 안내, 열람만 함)",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진 열람과 위키백과·기사 수치(나무위키는 열람하지 못함)",
+    "https://mediahub.seoul.go.kr/archives/915463",
+    "https://www.hankookilbo.com/news/article/201603151083072430"
+  ],
+  "approximate": [
+    "좌우중간 거리: 공개 수치를 찾지 못해 좌우 99m와 중앙 122m 사이를 곡선으로 이음",
+    "좌우 전광판의 각도(약 ±36도)와 설치 높이는 사진을 보고 추정",
+    "지붕 트러스는 방사형 리브와 고리로 단순화, 조명 배치와 개수는 임의",
+    "관중석 깊이와 높이, 파울 지역 넓이, 외야 2층석 크기",
+    "좌석 색은 2019·2024년 사진 기준의 연한 회청색",
+    "좌석 구역: 2026 좌석 안내도의 배치(홈 1루, 포수 뒤 그라운드석과 1·2층 테이블석, 좌우 스카이박스, 외야 2개 층 좌석)를 따랐으나 줄 수와 경계 각도는 추정",
+    "외야 2층의 패밀리석·커플석 띠, 내야 커플 테이블석은 넣지 않음",
+    "실제 좌석 색은 사진으로 확인하지 못함(등급명이 버건디 계열이라 내야 하단은 버건디일 수 있음)",
+    "좌우 전광판(28.32×12m)이 주 전광판, 중앙(22.4×7.68m)은 보조. 화면 내용은 임의의 빈 라인업 표와 색 띠",
+    "전광판 사이 외야 상단 벽의 세로 현수막: 장수와 색(흰색·자주·남색)은 사진을 보고 추정, 글자와 그림은 넣지 않음",
+    "파울 지역: 포수 뒤 다이아몬드석까지 약 14m(서울시 자료), 내야 그물 8m(2016년 보도). 그물이 이어지는 범위와 옆쪽 파울 지역 폭은 추정",
+    "불펜은 더그아웃 아래 지하라 보이지 않음(넣지 않음)"
+  ],
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        1,
+        9
+      ],
+      "halfWidth": 15
+    }
+  ],
+  "ribbonPalette": [
+    "#6f1f33",
+    "#161a22",
+    "#f1f1ee"
+  ],
+  "features": [
+    {
+      "type": "banners",
+      "from": -27,
+      "to": -9,
+      "setback": 20,
+      "count": 5,
+      "height": 9,
+      "width": 3.2,
+      "base": 15,
+      "colors": [
+        "#f1f1ee",
+        "#8c1d2f",
+        "#14254a"
+      ],
+      "glow": 0.25
+    },
+    {
+      "type": "banners",
+      "from": 9,
+      "to": 27,
+      "setback": 20,
+      "count": 5,
+      "height": 9,
+      "width": 3.2,
+      "base": 15,
+      "colors": [
+        "#14254a",
+        "#f1f1ee",
+        "#8c1d2f"
+      ],
+      "glow": 0.25
+    }
+  ]
+}

@@ -48,3 +48,10 @@ final class BackendSettingsModelTests: XCTestCase {
         return (defaults, { defaults.removePersistentDomain(forName: name) })
     }
 }
+
+@MainActor
+final class AppSettingsTabTests: XCTestCase {
+    func testTeamComesFirstAndServerLast() {
+        XCTAssertEqual(AppSettingsTab.available.map(\.title), ["응원팀", "표시", "메뉴바", "업데이트", "서버"])
+    }
+}

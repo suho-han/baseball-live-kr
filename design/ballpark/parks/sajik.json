@@ -1,0 +1,574 @@
+{
+  "key": "sajik",
+  "name": "사직",
+  "venues": [
+    "사직"
+  ],
+  "homeSide": "first",
+  "fence": {
+    "points": [
+      [
+        -45,
+        95.8
+      ],
+      [
+        -22.5,
+        113
+      ],
+      [
+        0,
+        120.5
+      ],
+      [
+        22.5,
+        113
+      ],
+      [
+        45,
+        95.8
+      ]
+    ],
+    "interpolation": "curve",
+    "height": 4.8
+  },
+  "foulTerritory": {
+    "atPlate": 20.0,
+    "atPole": 5.0,
+    "backstop": 18.0,
+    "profile": [
+      [
+        0,
+        20.0
+      ],
+      [
+        34,
+        19.0
+      ],
+      [
+        60,
+        15.0
+      ],
+      [
+        95.8,
+        5.0
+      ]
+    ],
+    "bullpens": [
+      {
+        "side": -1,
+        "from": 38,
+        "to": 56,
+        "width": 5
+      },
+      {
+        "side": 1,
+        "from": 38,
+        "to": 56,
+        "width": 5
+      }
+    ]
+  },
+  "turf": {
+    "type": "natural",
+    "mowing": "stripes",
+    "dirtColor": "#7a4630",
+    "trackColor": "#8c4f3a"
+  },
+  "stands": {
+    "infield": {
+      "lowerDepth": 44.0,
+      "lowerRise": 24.0,
+      "upperDepth": 0.0
+    },
+    "outfield": {
+      "lowerDepth": 22.0,
+      "lowerRise": 10.0,
+      "upperDepth": 0.0,
+      "style": "seats"
+    },
+    "outfieldSections": [
+      {
+        "from": -5,
+        "to": 10,
+        "style": "none"
+      }
+    ]
+  },
+  "seats": {
+    "lower": "#5f7f6c",
+    "upper": "#5f7f6c",
+    "outfield": "#5f7f6c",
+    "crowd": 0.94
+  },
+  "board": {
+    "angle": 0.0,
+    "width": 35.0,
+    "height": 15.0,
+    "setback": 30.0,
+    "base": 20.0,
+    "layout": "lineups",
+    "support": "legs",
+    "legs": 2,
+    "sidePanels": [
+      {
+        "side": -1,
+        "width": 5,
+        "color": "#c8102e"
+      },
+      {
+        "side": 1,
+        "width": 5,
+        "color": "#1f4fa3"
+      }
+    ],
+    "underPanels": {
+      "colors": [
+        "#14161b",
+        "#e8b21e",
+        "#0e5a3a"
+      ],
+      "height": 3.0
+    },
+    "toppers": [
+      {
+        "type": "bridge",
+        "width": 33,
+        "height": 6.5,
+        "color": "#d2232a",
+        "glow": 1.2
+      }
+    ]
+  },
+  "wall": {
+    "color": "#0f3a28",
+    "capColor": "#e8c32a",
+    "ads": {
+      "enabled": true,
+      "panelWidth": 9.0,
+      "palette": [
+        "#0f3a28"
+      ],
+      "gapEvery": 0
+    }
+  },
+  "dugouts": {
+    "enabled": true,
+    "roofColor": "#1d3f2e"
+  },
+  "lightTowers": true,
+  "surroundings": {
+    "cityLights": 0.8,
+    "ridges": [
+      {
+        "distance": 1185,
+        "profile": [
+          [
+            -6,
+            30
+          ],
+          [
+            2,
+            110
+          ],
+          [
+            9,
+            168
+          ],
+          [
+            20,
+            140
+          ],
+          [
+            34,
+            95
+          ],
+          [
+            50,
+            60
+          ]
+        ],
+        "color": "#0b1512"
+      }
+    ],
+    "buildings": [
+      {
+        "angle": -44,
+        "distance": 620,
+        "width": 46,
+        "depth": 14,
+        "height": 102.0,
+        "color": "#c2b79f",
+        "lit": true
+      },
+      {
+        "angle": -41,
+        "distance": 700,
+        "width": 46,
+        "depth": 14,
+        "height": 105.0,
+        "color": "#c8bea8",
+        "lit": true
+      },
+      {
+        "angle": -38,
+        "distance": 640,
+        "width": 46,
+        "depth": 14,
+        "height": 99.0,
+        "color": "#c2b79f",
+        "lit": true
+      },
+      {
+        "angle": -35,
+        "distance": 760,
+        "width": 46,
+        "depth": 14,
+        "height": 105.0,
+        "color": "#c8bea8",
+        "lit": true
+      },
+      {
+        "angle": -32,
+        "distance": 610,
+        "width": 46,
+        "depth": 14,
+        "height": 102.0,
+        "color": "#c2b79f",
+        "lit": true
+      },
+      {
+        "angle": -29,
+        "distance": 820,
+        "width": 46,
+        "depth": 14,
+        "height": 105.0,
+        "color": "#c8bea8",
+        "lit": true
+      },
+      {
+        "angle": -26,
+        "distance": 680,
+        "width": 46,
+        "depth": 14,
+        "height": 99.0,
+        "color": "#c2b79f",
+        "lit": true
+      },
+      {
+        "angle": -23,
+        "distance": 860,
+        "width": 46,
+        "depth": 14,
+        "height": 105.0,
+        "color": "#c8bea8",
+        "lit": true
+      },
+      {
+        "angle": -20,
+        "distance": 650,
+        "width": 46,
+        "depth": 14,
+        "height": 102.0,
+        "color": "#c2b79f",
+        "lit": true
+      },
+      {
+        "angle": -17,
+        "distance": 790,
+        "width": 46,
+        "depth": 14,
+        "height": 99.0,
+        "color": "#c8bea8",
+        "lit": true
+      },
+      {
+        "angle": -14,
+        "distance": 720,
+        "width": 46,
+        "depth": 14,
+        "height": 105.0,
+        "color": "#c2b79f",
+        "lit": true
+      },
+      {
+        "angle": -11,
+        "distance": 840,
+        "width": 46,
+        "depth": 14,
+        "height": 102.0,
+        "color": "#c8bea8",
+        "lit": true
+      },
+      {
+        "angle": -42,
+        "distance": 1050,
+        "width": 46,
+        "depth": 14,
+        "height": 84.0,
+        "color": "#b0a893",
+        "lit": true
+      },
+      {
+        "angle": -33,
+        "distance": 1200,
+        "width": 46,
+        "depth": 14,
+        "height": 90.0,
+        "color": "#b0a893",
+        "lit": true
+      },
+      {
+        "angle": -24,
+        "distance": 1100,
+        "width": 46,
+        "depth": 14,
+        "height": 78.0,
+        "color": "#b0a893",
+        "lit": true
+      },
+      {
+        "angle": -15,
+        "distance": 1250,
+        "width": 46,
+        "depth": 14,
+        "height": 96.0,
+        "color": "#b0a893",
+        "lit": true
+      },
+      {
+        "angle": -7,
+        "distance": 660,
+        "width": 46,
+        "depth": 14,
+        "height": 57.0,
+        "color": "#bfc0bb",
+        "lit": true
+      },
+      {
+        "angle": -3,
+        "distance": 740,
+        "width": 46,
+        "depth": 14,
+        "height": 63.0,
+        "color": "#bfc0bb",
+        "lit": true
+      },
+      {
+        "angle": 1,
+        "distance": 680,
+        "width": 46,
+        "depth": 14,
+        "height": 51.0,
+        "color": "#bfc0bb",
+        "lit": true
+      },
+      {
+        "angle": 4,
+        "distance": 760,
+        "width": 46,
+        "depth": 14,
+        "height": 60.0,
+        "color": "#bfc0bb",
+        "lit": true
+      },
+      {
+        "angle": 7,
+        "distance": 700,
+        "width": 46,
+        "depth": 14,
+        "height": 54.0,
+        "color": "#bfc0bb",
+        "lit": true
+      },
+      {
+        "angle": 10,
+        "distance": 650,
+        "width": 46,
+        "depth": 14,
+        "height": 57.0,
+        "color": "#bfc0bb",
+        "lit": true
+      },
+      {
+        "angle": 22,
+        "distance": 253,
+        "width": 95,
+        "depth": 80,
+        "height": 27,
+        "color": "#9aa3ab",
+        "lit": false,
+        "plain": true
+      },
+      {
+        "angle": 22,
+        "distance": 830,
+        "width": 130,
+        "depth": 30,
+        "height": 30,
+        "color": "#c7bda6",
+        "lit": true
+      },
+      {
+        "angle": 37,
+        "distance": 568,
+        "width": 170,
+        "depth": 60,
+        "height": 44,
+        "color": "#d9dcde",
+        "lit": false,
+        "plain": true
+      },
+      {
+        "angle": -37,
+        "distance": 277,
+        "width": 60,
+        "depth": 40,
+        "height": 13,
+        "color": "#3d6fa8",
+        "lit": false,
+        "plain": true
+      }
+    ]
+  },
+  "sources": [
+    "https://ko.wikipedia.org/wiki/사직_야구장",
+    "https://www.busan.com/view/busan/view.php?code=20220307000032",
+    "https://osen.co.kr/article/G1112469398",
+    "https://commons.wikimedia.org/wiki/File:釜山社稷野球場.jpg",
+    "OpenStreetMap (© OpenStreetMap contributors, ODbL): 구장 방위, 주변 건물 층수와 거리, 산 위치",
+    "https://myseatcheck.com/부산-사직야구장/ (자리어때 26시즌 배치도, 구단 사이트가 시즌 준비 중이라 대신 열람)",
+    "전광판·조명탑·외야 구조물 모양: 2026-12 보도사진 열람과 위키백과·기사 수치(나무위키는 열람하지 못함)",
+    "https://www.sisain.co.kr/news/articleView.html?idxno=46874",
+    "https://v.daum.net/v/20220113070602339"
+  ],
+  "approximate": [
+    "중앙 거리: 121m와 120.5m로 출처마다 달라 120.5m로 둠",
+    "주변 아파트: 방향, 거리대, 층수대는 OpenStreetMap 기준이고 개별 동의 위치와 모양은 임의",
+    "화지산 능선의 좌우 윤곽, 실내체육관·주경기장 지붕·수영장의 크기와 모양(상자 형태로 단순화)",
+    "관중석 깊이와 높이, 좌석 색(사진상 녹회색), 파울 지역 넓이",
+    "좌석 구역: 서드파티 배치도 기준(홈 1루, 포수 뒤 그라운드석과 중앙탁자석 3겹, 좌측 폴 쪽 단체·글램핑존, 우측 폴 쪽 특화존). 구단 공식 2026 안내도는 열람하지 못함",
+    "내야 탁자석(응원탁자석, 와이드탁자석)의 정확한 위치, 줄 수와 경계 각도는 추정",
+    "실제 좌석 색은 사진으로 확인하지 못함(이전 조사 사진상 녹회색)",
+    "담장: 2025 시즌부터 상단 철망을 없애 전 구간 4.8m(2024-12 공사 보도 기준)",
+    "전광판(35×15m): 위의 현수교(광안대교) 모양 장식은 빨간 선 윤곽으로만 그리고 가운데 엠블럼과 글자는 넣지 않음. 좌 빨강·우 파랑 세로 패널과 아래 3칸 패널은 색 면",
+    "조명탑: 둥근 머리 탑. 외야 2기(중견선 좌우 약 20도)는 사진 기준, 내야 4기와 높이는 추정",
+    "외야석 맨 위 광고판 줄은 색 면으로만 그림(개수 추정)",
+    "파울 지역: 백스톱 18m(2021년 축소 뒤 2022년 홈플레이트 2.884m 이동), 익사이팅존을 없앤 자리의 더그아웃 옆 불펜은 위키백과·보도 기준. 옆쪽 폭과 불펜 길이는 추정"
+  ],
+  "specialSeats": [
+    {
+      "type": "tables",
+      "where": "behindPlate",
+      "rows": [
+        1,
+        13
+      ],
+      "halfWidth": 17
+    },
+    {
+      "type": "tables",
+      "where": "outfield",
+      "deck": "outfield",
+      "from": -45,
+      "to": -33
+    },
+    {
+      "type": "tables",
+      "where": "outfield",
+      "deck": "outfield",
+      "from": 32,
+      "to": 38
+    }
+  ],
+  "towers": [
+    {
+      "x": -78,
+      "y": 2,
+      "height": 62,
+      "onRoof": false,
+      "head": "round",
+      "radius": 6.0,
+      "poleColor": "#e6e8ea"
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "height": 62,
+      "onRoof": false,
+      "head": "round",
+      "radius": 6.0,
+      "poleColor": "#e6e8ea"
+    },
+    {
+      "x": -112,
+      "y": 92,
+      "height": 58,
+      "onRoof": false,
+      "head": "round",
+      "radius": 6.0,
+      "poleColor": "#e6e8ea"
+    },
+    {
+      "x": 112,
+      "y": 92,
+      "height": 58,
+      "onRoof": false,
+      "head": "round",
+      "radius": 6.0,
+      "poleColor": "#e6e8ea"
+    },
+    {
+      "angle": -20,
+      "distance": 172,
+      "height": 52,
+      "head": "round",
+      "radius": 6.0,
+      "poleColor": "#e6e8ea"
+    },
+    {
+      "angle": 20,
+      "distance": 172,
+      "height": 52,
+      "head": "round",
+      "radius": 6.0,
+      "poleColor": "#e6e8ea"
+    }
+  ],
+  "features": [
+    {
+      "type": "banners",
+      "from": -42,
+      "to": -9,
+      "setback": 27,
+      "count": 9,
+      "height": 2.2,
+      "width": 8.5,
+      "base": 13.5,
+      "colors": [
+        "#f1f1ee",
+        "#12305c",
+        "#b3261e",
+        "#e8b21e",
+        "#0e5a3a"
+      ],
+      "glow": 0.4
+    },
+    {
+      "type": "banners",
+      "from": 12,
+      "to": 42,
+      "setback": 27,
+      "count": 8,
+      "height": 2.2,
+      "width": 8.5,
+      "base": 13.5,
+      "colors": [
+        "#12305c",
+        "#f1f1ee",
+        "#0e5a3a",
+        "#b3261e"
+      ],
+      "glow": 0.4
+    }
+  ]
+}
