@@ -514,16 +514,18 @@ struct ParkScreenBoard: View {
     }
 
     private func pitcherLine(width: CGFloat, height: CGFloat) -> some View {
-        HStack(spacing: 8) {
+        // The seven lamps and their gaps are nine lamps wide. They shrink on a narrow board so the names keep their room.
+        let lamp = min(height * 0.32, width * 0.4 / 9)
+        let textWidth = width - 28 - lamp * 9
+        return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
-                label("투수 \(pitcher.name)", height * 0.44, .heavy, width: width * 0.5)
+                label("투수 \(pitcher.name)", height * 0.44, .heavy, width: textWidth)
                 label(
                     pitcher.stats.prefix(2).map { "\($0.label) \($0.value)" }.joined(separator: "  "),
-                    height * 0.36, .semibold, palette.today, width: width * 0.5
+                    height * 0.36, .semibold, palette.today, width: textWidth
                 )
             }
-            countLamps(size: height * 0.32)
-                .frame(maxWidth: .infinity)
+            countLamps(size: lamp)
         }
         .padding(.horizontal, 10)
         .frame(width: width, height: height)
