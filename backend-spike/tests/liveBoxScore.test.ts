@@ -56,6 +56,11 @@ describe('mapLiveBoxScore', () => {
     expect(mapLiveBoxScore(PAGE, game(3, 'bottom', 2, 3))?.linescore.at(-1)).toEqual({ inning: 3, away: 0, home: null })
   })
 
+  it('gives no linescore when a run is missing and the page has not reached the current half-inning', () => {
+    // The page ends in the third inning, so the run may have scored there or later.
+    expect(mapLiveBoxScore(PAGE, game(4, 'top', 3, 2))?.linescore).toEqual([])
+  })
+
   it('leaves the bottom half empty until it is played', () => {
     const top = PAGE.replace(/<br \/>3회말[\s\S]*$|하주석[\s\S]*?3회말 한화 공격<br \/>/, '')
     expect(mapLiveBoxScore(top, game(3, 'top', 2, 1))?.linescore.at(-1)).toEqual({ inning: 3, away: 0, home: null })

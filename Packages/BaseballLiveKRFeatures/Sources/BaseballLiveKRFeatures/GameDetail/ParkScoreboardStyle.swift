@@ -51,6 +51,17 @@ struct ParkScoreboardStyle: Equatable {
         case statTable
     }
 
+    /// How the board standing in the ballpark picture is composed.
+    enum Screen: Equatable {
+        case standard
+        /// 대전: a large portrait, the next batters, the field, and at-bat diamonds.
+        case poster
+        /// 문학: one very wide record panel with a portrait at its end.
+        case widePanel
+        /// 광주: the batter's record as a grid, no portrait.
+        case recordGrid
+    }
+
     let palette: KboScoreboardPalette
     var linescore: LinescorePlace = .bottom
     var left: Side = .awayLineup
@@ -60,6 +71,7 @@ struct ParkScoreboardStyle: Equatable {
     var center: Center = .batterOverPitcher
     /// Both lineups sit under a short linescore and the batter's record fills the right third.
     var hasRecordPanel = false
+    var screen: Screen = .standard
     /// Characters like an old lamp board.
     var usesLampType = false
 
@@ -78,12 +90,15 @@ struct ParkScoreboardStyle: Equatable {
         case "gocheok":
             return ParkScoreboardStyle(palette: .gocheok, left: .awayBattingOrField, right: .homeBattingOrField, count: .tiles)
         case "incheon":
-            return ParkScoreboardStyle(palette: .incheon, left: .battingLineup, right: .field, count: .digits, countPlace: .linescore)
+            return ParkScoreboardStyle(
+                palette: .incheon, left: .battingLineup, right: .field, count: .digits, countPlace: .linescore, screen: .widePanel
+            )
         case "suwon":
             return ParkScoreboardStyle(palette: .suwon, left: .field, right: .battingLineup, count: .whiteTiles, countPlace: .linescore)
         case "daejeon":
             return ParkScoreboardStyle(
-                palette: .daejeon, left: .battingLineup, right: .field, count: .digits, countPlace: .linescore, center: .pitcherOverBatter
+                palette: .daejeon, left: .battingLineup, right: .field, count: .digits, countPlace: .linescore, center: .pitcherOverBatter,
+                screen: .poster
             )
         case "daegu":
             return ParkScoreboardStyle(
@@ -91,7 +106,8 @@ struct ParkScoreboardStyle: Equatable {
             )
         case "gwangju":
             return ParkScoreboardStyle(
-                palette: .gwangju, linescore: .top, left: .homeLineup, right: .awayLineup, count: .lamps, countPlace: .strip, center: .statTable
+                palette: .gwangju, linescore: .top, left: .homeLineup, right: .awayLineup, count: .lamps, countPlace: .strip, center: .statTable,
+                screen: .recordGrid
             )
         case "changwon":
             return ParkScoreboardStyle(palette: .changwon, left: .battingLineup, right: .field, count: .digits, countPlace: .center)

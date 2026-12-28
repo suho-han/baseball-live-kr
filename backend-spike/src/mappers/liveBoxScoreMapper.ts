@@ -66,6 +66,7 @@ function mapLinescore(plays: readonly PlayDraft[], game: NormalizedGame): LiveBo
   const played = (half: PlayHalf) => (
     half === 'bottom' && current.half === 'top' ? current.number - 1 : current.number
   )
+  const reachedCurrentHalf = plays.some((play) => play.inning === current.number && play.half === current.half)
   const values = { top: [] as Array<number | null>, bottom: [] as Array<number | null> }
 
   for (const half of HALVES) {
@@ -73,7 +74,8 @@ function mapLinescore(plays: readonly PlayDraft[], game: NormalizedGame): LiveBo
     const sum = counted.reduce((lhs, rhs) => lhs + rhs, 0)
     const score = half === 'top' ? game.score.away : game.score.home
     if (sum !== score) {
-      if (half !== current.half || sum > score) {
+      // The missing run belongs to the current half-inning only if the page already covers that far.
+      if (half !== current.half || sum > score || !reachedCurrentHalf) {
         return []
       }
       values[half] = [...counted.slice(0, -1), null]
