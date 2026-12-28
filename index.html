@@ -24,8 +24,6 @@ h1{font-size:40px;line-height:1.12;margin:0;letter-spacing:-1px}
 .track-group{display:flex;gap:12px;padding-right:12px}
 @keyframes scroll{to{transform:translateX(-50%)}}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:99px;background:color-mix(in srgb,var(--c) 14%,#101827);color:#e8eefb;white-space:nowrap;font-size:14px;font-weight:600}
-.chip .dots{display:inline-flex;gap:3px}
-.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--d);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .chip .team{font-size:11px;font-weight:700;letter-spacing:.2px;color:color-mix(in srgb,var(--c) 65%,#c6d4f2)}
 @media(prefers-reduced-motion:reduce){.track{animation:none}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
@@ -113,8 +111,8 @@ h1{font-size:27px;line-height:1.18;letter-spacing:-.5px;word-break:keep-all}
 <footer>비공식 개인 프로젝트입니다. KBO 및 구단과 관련이 없습니다.<br>화면의 경기는 예시 데이터입니다.</footer>
 </div>
 <script>
-const s=[["잠실","LG·두산",["#C60C30","#4d6fff"]],["고척","키움",["#b03060"]],["인천","SSG",["#CE0E2D"]],["수원","KT",["#e8e8e8","#E60012"]],["대전","한화",["#F37321"]],["대구","삼성",["#2f7de1"]],["광주","KIA",["#EA0029"]],["창원","NC",["#315288","#C7A252"]],["사직","롯데",["#3a6bc5","#D00F31"]],["울산","롯데",["#3a6bc5","#D00F31"]],["포항","삼성",["#2f7de1"]]];
-const chip=([n,t,cs])=>`<span class="chip" style="--c:${cs[0]}"><span class="dots">${cs.map(c=>`<i class="dot" style="--d:${c}"></i>`).join("")}</span>${n}<span class="team">${t}</span></span>`;
+const s=[["잠실","LG·두산","#C60C30"],["고척","키움","#b03060"],["인천","SSG","#CE0E2D"],["수원","KT","#E60012"],["대전","한화","#F37321"],["대구","삼성","#2f7de1"],["광주","KIA","#EA0029"],["창원","NC","#315288"],["사직","롯데","#3a6bc5"],["울산","롯데","#3a6bc5"],["포항","삼성","#2f7de1"]];
+const chip=([n,t,c])=>`<span class="chip" style="--c:${c}">${n}<span class="team">${t}</span></span>`;
 const group=`<div class="track-group">${s.map(chip).join("")}</div>`;
 document.getElementById("track").innerHTML=group+group;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.2});
