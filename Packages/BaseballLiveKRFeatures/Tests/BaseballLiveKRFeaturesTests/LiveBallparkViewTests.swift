@@ -111,6 +111,9 @@ struct LiveBallparkViewTests {
             ("cheongju", makeParkGame(.cheongju, weather: weather(.clear, .night)), .none, 840),
             ("cheongju-day", makeParkGame(.cheongju, weather: weather(.clear, .day)), .none, 840),
             ("gwangju", makeParkGame(.gwangju, weather: weather(.clear, .night)), .none, 840),
+            ("daejeon-away", makeAwayBatting(.daejeon), .none, 840),
+            ("incheon-away", makeAwayBatting(.incheon), .none, 840),
+            ("changwon-away", makeAwayBatting(.changwon), .none, 840),
             ("gwangju-day", makeParkGame(.gwangju, weather: weather(.clear, .day)), .none, 840)
         ]
 
@@ -285,7 +288,7 @@ struct LiveBallparkViewTests {
                 batter: sample.batter,
                 pitcher: field[0],
                 batterSeason: BatterSeason(
-                    season: 2026, asOf: "20260612", atBats: 230, hits: 66, homeRuns: 14, rbi: 51, avg: 0.287, obp: 0.358, slg: 0.513, ops: 0.871
+                    season: 2026, asOf: "20260612", games: 61, atBats: 230, hits: 66, homeRuns: 14, rbi: 51, avg: 0.287, obp: 0.358, slg: 0.513, ops: 0.871
                 ),
                 pitcherSeason: PitcherSeason(
                     season: 2026, asOf: "20260614", wins: 7, losses: 3, inningsPitchedOuts: 247, strikeouts: 88, era: 2.84, whip: 1.09,
@@ -319,6 +322,38 @@ struct LiveBallparkViewTests {
                     + [InningScore(inning: 6, away: 0, home: nil)]
             ),
             sourceMeta: SourceMeta(rawStatusCode: "1", rawTopBottomCode: "B", fetchedAt: "2026-06-14T19:42:00.000+09:00")
+        )
+    }
+
+    /// The same game in the top of the sixth: the visitors' fourth batter against the home starter.
+    private func makeAwayBatting(_ sample: ParkSample) -> Game {
+        let game = makeParkGame(sample)
+        let top6 = InningState(number: 6, half: .top)
+        let order = sample.homeOrder
+        return Game(
+            id: game.id, date: game.date, venue: game.venue, startTime: nil, status: .live,
+            awayTeam: game.awayTeam, homeTeam: game.homeTeam, score: game.score, inning: top6, count: game.count,
+            bases: BasesState(first: false, second: false, third: false),
+            defense: Defense(
+                teamId: game.homeTeam.id, pitcher: sample.homeStarter, catcher: order[7], first: order[4], second: "고은성", third: order[3],
+                short: order[8], left: order[6], center: order[0], right: order[2]
+            ),
+            lineups: game.lineups,
+            current: CurrentMatchup(
+                batter: "한지훈", pitcher: sample.homeStarter,
+                batterSeason: game.current?.batterSeason, pitcherSeason: game.current?.pitcherSeason
+            ),
+            probablePitchers: game.probablePitchers,
+            recentPlay: nil,
+            playLog: PlayLog(source: "kbo-official", plays: [
+                Play(id: "4t-1", kind: .atBat, inning: InningState(number: 4, half: .top), batter: "한지훈", result: "우중간 2루타"),
+                Play(id: "2t-1", kind: .atBat, inning: InningState(number: 2, half: .top), batter: "한지훈", result: "우익수 플라이 아웃")
+            ]),
+            boxScore: BoxScore(
+                away: TeamBoxScore(runs: 3, hits: 7, errors: 0, walks: 2), home: TeamBoxScore(runs: 4, hits: 8, errors: 1, walks: 3),
+                linescore: game.boxScore?.linescore.filter { $0.inning < 6 } ?? []
+            ),
+            sourceMeta: game.sourceMeta
         )
     }
 
@@ -439,9 +474,22 @@ struct LiveBallparkViewTests {
         #expect(ParkScreenBoard.layout(for: CGSize(width: 118, height: 65), hasLineups: true) == .full)
         // An older server sends no lineups.
         #expect(ParkScreenBoard.layout(for: CGSize(width: 118, height: 65), hasLineups: false) == .brief)
-        #expect(ParkScreenBoard.layout(for: CGSize(width: 92, height: 29), hasLineups: true) == .brief)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 92, height: 29), hasLineups: true) == .full)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 57, height: 18), hasLineups: true) == .brief)
         #expect(ParkScreenBoard.layout(for: CGSize(width: 28, height: 24), hasLineups: true) == .portrait)
         #expect(ParkScreenBoard.layout(for: CGSize(width: 93, height: 14), hasLineups: true) == .linescore)
+    }
+
+    @Test func parkBoardSwapsFieldersWithTheHalfInning() {
+        let game = makeAwayBatting(.changwon)
+        let columns = ParkScoreboardColumn.pair(for: .style(for: game), in: game)
+        guard case let .lineup(batting, _) = columns.left, case let .field(fielding, names) = columns.right else {
+            Issue.record("unexpected columns")
+            return
+        }
+        #expect(batting.id == "SS")
+        #expect(fielding.id == "NC")
+        #expect(names[.centerField] == "김민준")
     }
 
     @Test func parkScreenShortensResults() {

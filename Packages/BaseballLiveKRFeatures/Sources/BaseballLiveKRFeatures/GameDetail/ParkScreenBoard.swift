@@ -31,7 +31,7 @@ struct ParkScreenBoard: View {
     static func layout(for size: CGSize, hasLineups: Bool) -> Layout {
         if size.width > size.height * 4.5 { return .linescore }
         if size.width < size.height * 1.6 { return .portrait }
-        return size.height >= 34 && hasLineups ? .full : .brief
+        return size.height >= 24 && hasLineups ? .full : .brief
     }
 
     var body: some View {
@@ -56,7 +56,7 @@ struct ParkScreenBoard: View {
         case .portrait:
             VStack(spacing: 0) {
                 portrait(of: batter, width: width, height: 214)
-                label(batter.name, 58, .heavy, width: width - 20)
+                label(batter.name, 58, .heavy, width: width - 20, alignment: .center)
                     .frame(width: width, height: 86)
                     .background(palette.batter)
             }
@@ -64,7 +64,7 @@ struct ParkScreenBoard: View {
             brief(width: width)
         case .full:
             switch style.screen {
-            case .standard: standard(width: width)
+            case .standard, .versus, .fieldBeside: standard(width: width)
             case .poster: poster(width: width)
             case .widePanel: widePanel(width: width)
             case .recordGrid: recordGrid(width: width)
@@ -97,6 +97,8 @@ struct ParkScreenBoard: View {
     private var battingTeam: Team { LiveSituation.battingTeam(in: game) ?? game.homeTeam }
     private var fieldingTeam: Team { battingTeam.id == game.awayTeam.id ? game.homeTeam : game.awayTeam }
 
+    private var isAwayBatting: Bool { battingTeam.id == game.awayTeam.id }
+
     private func lineup(of team: Team) -> TeamLineup? {
         team.id == game.awayTeam.id ? game.lineups?.away : game.lineups?.home
     }
@@ -125,7 +127,8 @@ struct ParkScreenBoard: View {
             Stat("안타", season?.hits.map(String.init)),
             Stat("타수", season?.atBats.map(String.init)),
             Stat("출루율", season?.obp.map(GameProjectionFormatter.rate)),
-            Stat("장타율", season?.slg.map(GameProjectionFormatter.rate))
+            Stat("장타율", season?.slg.map(GameProjectionFormatter.rate)),
+            Stat("경기", season?.games.map(String.init))
         ]
         return Player(
             role: batterSlot.map { "\($0.battingOrder)번 \($0.positionLabel)" } ?? "타자",
@@ -153,6 +156,12 @@ struct ParkScreenBoard: View {
             isBatter: false,
             stats: stats.compactMap { $0 }
         )
+    }
+
+    /// The player shown large, and the one facing them.
+    private var featuredPlayers: (large: Player, other: Player) {
+        let showsBatter = style.featuresHomePlayer == false || battingTeam.id == game.homeTeam.id
+        return showsBatter ? (batter, pitcher) : (pitcher, batter)
     }
 
     /// The batter's results today, first at-bat first.
@@ -206,97 +215,146 @@ struct ParkScreenBoard: View {
         }
     }
 
-    /// The layout most parks share: a column on either side, the player in the middle.
+    /// The layout most parks share: a column on either side, the players in the middle.
     private func standard(width: CGFloat) -> some View {
         let columns = ParkScoreboardColumn.pair(for: style, in: game)
-        let lineHeight: CGFloat = 92
+        // A far-off screen gives the runs more of its height.
+        let lineHeight: CGFloat = size.height < 34 ? 116 : 92
         let middle = height - lineHeight
-        let columnWidth = min(width * 0.24, 170)
-        let centerWidth = width - columnWidth * 2
+        let columnWidth = min(width * 0.22, 170)
         return VStack(spacing: 0) {
             if style.linescore == .top {
-                linescore(width: width, height: lineHeight, totals: 4)
+                linescoreRow(width: width, height: lineHeight)
             }
             HStack(spacing: 0) {
                 side(columns.left, width: columnWidth, height: middle)
-                VStack(spacing: 0) {
-                    featured(batter, width: centerWidth, height: middle - 62)
-                    pitcherLine(width: centerWidth, height: 62)
-                }
+                center(width: width - columnWidth * 2, height: middle)
                 side(columns.right, width: columnWidth, height: middle)
             }
             if style.linescore == .bottom {
-                linescore(width: width, height: lineHeight, totals: 4)
+                linescoreRow(width: width, height: lineHeight)
             }
         }
     }
 
-    /// 대전: a large portrait of the home player over the at-bat diamonds, the next batters on the right.
+    @ViewBuilder
+    private func center(width: CGFloat, height: CGFloat) -> some View {
+        let players = featuredPlayers
+        switch style.screen {
+        case .versus:
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 4) {
+                    label(players.other.role, 20, .bold, palette.accent, width: width * 0.32)
+                    label(players.other.name, 34, .heavy, width: width * 0.32)
+                    statTable(Array(players.other.stats.prefix(4)), columns: 1, width: width * 0.32, height: height - 78)
+                }
+                .frame(width: width * 0.36, height: height)
+                .background(palette.column)
+                featured(players.large, width: width * 0.64, height: height)
+            }
+        case .fieldBeside:
+            HStack(spacing: 0) {
+                portrait(of: players.large, width: width * 0.48, height: height)
+                VStack(spacing: 2) {
+                    label(players.large.name, 32, .heavy, width: width * 0.48)
+                    statTable(Array(players.large.stats.prefix(4)), columns: 2, width: width * 0.5, height: height * 0.32)
+                    fieldDiagram(width: width * 0.52, height: height * 0.68 - 44)
+                }
+                .frame(width: width * 0.52, height: height)
+            }
+        default:
+            let strip: CGFloat = 58
+            VStack(spacing: 0) {
+                featured(players.large, width: width, height: height - strip)
+                playerLine(players.other, width: width, height: strip)
+            }
+        }
+    }
+
+    private func linescoreRow(width: CGFloat, height: CGFloat) -> some View {
+        let countWidth = style.countPlace == .linescore ? height * 1.45 : 0
+        return HStack(spacing: 0) {
+            linescore(width: width - countWidth, height: height, totals: 4)
+            if countWidth > 0 {
+                if style.count == .lamps {
+                    countRows(width: countWidth, height: height)
+                } else {
+                    countDigits(width: countWidth, height: height)
+                }
+            }
+        }
+    }
+
+    /// 대전: a large portrait of the home player over the at-bat diamonds. The side at bat has its lineup
+    /// there, the other side the next batters and the fielders.
     private func poster(width: CGFloat) -> some View {
         let lineHeight: CGFloat = 78
         let middle = height - lineHeight
-        let left = width * 0.27
-        let right = width * 0.25
-        let center = width - left - right
-        let home = battingTeam.id == game.homeTeam.id ? batter : pitcher
-        return HStack(spacing: 0) {
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    VStack(spacing: 0) {
-                        lineupColumn(battingTeam, width: left, height: middle - 44)
-                        statStrip(batter, width: left, height: 44)
-                    }
-                    VStack(spacing: 0) {
-                        featured(home, width: center, height: middle - 52)
-                        diamonds(width: center, height: 52)
-                    }
+        let lineupWidth = width * 0.27
+        let fieldWidth = width * 0.25
+        let center = width - lineupWidth - fieldWidth
+        let players = featuredPlayers
+        let batting = VStack(spacing: 0) {
+            lineupColumn(battingTeam, width: lineupWidth, height: middle - 44)
+            statStrip(players.other, width: lineupWidth, height: 44)
+        }
+        let fielding = VStack(spacing: 0) {
+            nextBatters(width: fieldWidth, height: 78)
+            teamBar(fieldingTeam, width: fieldWidth, height: 26)
+            fieldDiagram(width: fieldWidth, height: middle - 104)
+        }
+        return VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                if isAwayBatting { batting } else { fielding }
+                VStack(spacing: 0) {
+                    featured(players.large, width: center, height: middle - 52)
+                    diamonds(width: center, height: 52)
                 }
-                linescore(width: left + center, height: lineHeight, totals: 4)
+                if isAwayBatting { fielding } else { batting }
             }
-            VStack(spacing: 0) {
-                teamBar(fieldingTeam, width: right, height: 28)
-                nextBatters(width: right, height: 78)
-                fieldDiagram(width: right, height: middle - 106)
-                countDigits(width: right, height: lineHeight)
+            HStack(spacing: 0) {
+                linescore(width: width - fieldWidth, height: lineHeight, totals: 4)
+                countDigits(width: fieldWidth, height: lineHeight)
             }
         }
     }
 
-    /// 문학: one very wide panel with the player's record and portrait, lineup and count on the right.
+    /// 문학: one very wide panel with the batter's record and portrait between the two sides.
     private func widePanel(width: CGFloat) -> some View {
         let lineHeight: CGFloat = 84
         let middle = height - lineHeight
         let sideWidth = width * 0.2
         let center = width - sideWidth * 2
-        return HStack(spacing: 4) {
-            VStack(spacing: 0) {
-                teamBar(fieldingTeam, width: sideWidth, height: 34)
-                HStack(spacing: 0) {
-                    fieldDiagram(width: sideWidth * 0.6, height: middle - 34)
-                    statColumn(pitcher, width: sideWidth * 0.4, height: middle - 34)
-                }
-                teamBar(game.awayTeam, width: sideWidth, height: lineHeight / 2)
-                teamBar(game.homeTeam, width: sideWidth, height: lineHeight / 2)
+        let batting = VStack(spacing: 0) {
+            teamBar(battingTeam, width: sideWidth, height: 34)
+            lineupColumn(battingTeam, width: sideWidth, height: middle - 34, hasHeader: false)
+        }
+        let fielding = VStack(spacing: 0) {
+            teamBar(fieldingTeam, width: sideWidth, height: 34)
+            HStack(spacing: 0) {
+                fieldDiagram(width: sideWidth * 0.6, height: middle - 34)
+                statColumn(pitcher, width: sideWidth * 0.4, height: middle - 34)
             }
-            VStack(spacing: 0) {
+        }
+        return VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                if isAwayBatting { batting } else { fielding }
                 HStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 12) {
                             label(batter.role, 24, .bold, palette.runs, width: 78)
                             label(batter.name, 50, .heavy, width: center * 0.62 - 120)
                         }
-                        statTable(batter.stats, columns: 4, width: center * 0.62 - 30, height: middle - 92)
+                        statTable(Array(batter.stats.prefix(8)), columns: 4, width: center * 0.62 - 30, height: middle - 92)
                     }
                     .frame(width: center * 0.62, height: middle)
                     portrait(of: batter, width: center * 0.38, height: middle)
                 }
                 .background(palette.batter)
-                linescore(width: center - 8, height: lineHeight, totals: 4)
+                if isAwayBatting { fielding } else { batting }
             }
-            .frame(width: center - 8)
-            VStack(spacing: 0) {
-                teamBar(battingTeam, width: sideWidth, height: 34)
-                lineupColumn(battingTeam, width: sideWidth, height: middle - 34, hasHeader: false)
+            HStack(spacing: 0) {
+                linescore(width: width - sideWidth, height: lineHeight, totals: 4, nameWidth: sideWidth)
                 countDigits(width: sideWidth, height: lineHeight)
             }
         }
@@ -461,7 +519,7 @@ struct ParkScreenBoard: View {
             .frame(width: base.width, height: base.height)
             .scaleEffect(scale)
             .frame(width: width, height: height)
-            .background(palette.column)
+            .background(palette.board)
     }
 
     private func statTable(
@@ -470,19 +528,22 @@ struct ParkScreenBoard: View {
         let rows = max((stats.count + columns - 1) / columns, 1)
         let rowHeight = min(height / CGFloat(rows), 56)
         let cellWidth = width / CGFloat(columns)
+        // One size for every cell, small enough for four digits.
+        let valueSize = min(rowHeight * 0.74, cellWidth * 0.24)
+        let labelSize = min(rowHeight * 0.5, cellWidth * 0.15)
         return VStack(spacing: 0) {
             ForEach(0..<rows, id: \.self) { row in
                 HStack(spacing: 0) {
                     ForEach(row * columns..<(row + 1) * columns, id: \.self) { index in
                         HStack(spacing: 4) {
                             if index < stats.count {
-                                label(stats[index].label, rowHeight * 0.5, .semibold, palette.text.opacity(0.8), width: cellWidth * 0.36)
-                                label(stats[index].value, rowHeight * 0.74, .bold, palette.today, width: cellWidth * 0.52, alignment: .trailing)
+                                label(stats[index].label, labelSize, .semibold, palette.text.opacity(0.8), width: cellWidth * 0.36)
+                                label(stats[index].value, valueSize, .bold, palette.today, width: cellWidth * 0.52, alignment: .trailing)
                             }
                         }
                         .frame(width: cellWidth, height: rowHeight)
                         .background {
-                            if let cell, index < stats.count {
+                            if let cell {
                                 cell.padding(1.5)
                             }
                         }
@@ -513,19 +574,28 @@ struct ParkScreenBoard: View {
         .frame(width: width, height: height)
     }
 
-    private func pitcherLine(width: CGFloat, height: CGFloat) -> some View {
+    /// The player facing the featured one, with the count when it isn't beside the linescore.
+    private func playerLine(_ player: Player, width: CGFloat, height: CGFloat) -> some View {
+        let showsCount = style.countPlace != .linescore
         // The seven lamps and their gaps are nine lamps wide. They shrink on a narrow board so the names keep their room.
         let lamp = min(height * 0.32, width * 0.4 / 9)
-        let textWidth = width - 28 - lamp * 9
+        let countWidth = showsCount ? (style.count == .lamps ? lamp * 9 : height * 1.7) : 0
+        let textWidth = width - 28 - countWidth
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
-                label("투수 \(pitcher.name)", height * 0.44, .heavy, width: textWidth)
+                label("\(player.isBatter ? "타자" : "투수") \(player.name)", height * 0.44, .heavy, width: textWidth)
                 label(
-                    pitcher.stats.prefix(2).map { "\($0.label) \($0.value)" }.joined(separator: "  "),
+                    player.stats.prefix(2).map { "\($0.label) \($0.value)" }.joined(separator: "  "),
                     height * 0.36, .semibold, palette.today, width: textWidth
                 )
             }
-            countLamps(size: lamp)
+            if showsCount {
+                if style.count == .lamps {
+                    countLamps(size: lamp)
+                } else {
+                    countDigits(width: countWidth, height: height, hasLabels: false)
+                }
+            }
         }
         .padding(.horizontal, 10)
         .frame(width: width, height: height)
@@ -542,9 +612,9 @@ struct ParkScreenBoard: View {
                 ZStack {
                     Rectangle()
                         .stroke(palette.text.opacity(0.7), lineWidth: 2)
-                        .frame(width: height * 0.6, height: height * 0.6)
+                        .frame(width: height * 0.68, height: height * 0.68)
                         .rotationEffect(.degrees(45))
-                    label(index < results.count ? results[index] : "\(index + 1)", 19, .bold, index < results.count ? nil : palette.position, width: cell - 4, alignment: .center)
+                    label(index < results.count ? results[index] : "\(index + 1)", 17, .bold, index < results.count ? nil : palette.position, width: cell - 4, alignment: .center)
                 }
                 .frame(width: cell, height: height)
             }
@@ -614,15 +684,39 @@ struct ParkScreenBoard: View {
         .background(palette.column)
     }
 
-    private func countDigits(width: CGFloat, height: CGFloat) -> some View {
-        let items = countItems
+    /// Lamps in a row for each of B, S and O.
+    private func countRows(width: CGFloat, height: CGFloat) -> some View {
+        let row = height / 3
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(countItems, id: \.label) { item in
+                HStack(spacing: row * 0.16) {
+                    label(item.label, row * 0.8, .heavy, width: row * 0.8, alignment: .center)
+                    lamps(item.value, of: item.total, color: item.color, size: row * 0.6)
+                }
+                .frame(height: row)
+            }
+        }
+        .frame(width: width, height: height)
+        .background(palette.board)
+    }
+
+    private func countDigits(width: CGFloat, height: CGFloat, hasLabels: Bool = true) -> some View {
+        let digitHeight = hasLabels ? height * 0.7 : height
+        let isOnWhite = style.count == .whiteTiles
         return HStack(spacing: 0) {
-            ForEach(items, id: \.label) { item in
+            ForEach(countItems, id: \.label) { item in
                 VStack(spacing: 0) {
-                    label(item.label, height * 0.28, .heavy, palette.text.opacity(0.85), width: width / 3, alignment: .center)
-                        .frame(height: height * 0.3)
-                    label("\(item.value)", height * 0.68, .heavy, item.color, width: width / 3, alignment: .center)
-                        .frame(height: height * 0.7)
+                    if hasLabels {
+                        label(item.label, height * 0.28, .heavy, palette.text.opacity(0.85), width: width / 3, alignment: .center)
+                            .frame(height: height * 0.3)
+                    }
+                    label("\(item.value)", digitHeight * 0.96, .heavy, isOnWhite ? .black : item.color, width: width / 3, alignment: .center)
+                        .frame(height: digitHeight)
+                        .background {
+                            if isOnWhite {
+                                Color.white.padding(2)
+                            }
+                        }
                 }
             }
         }
@@ -633,12 +727,12 @@ struct ParkScreenBoard: View {
     // MARK: Linescore
 
     /// - Parameter totals: How many of R, H, E and B to show.
-    private func linescore(width: CGFloat, height: CGFloat, totals: Int, hasHeader: Bool = true) -> some View {
+    private func linescore(width: CGFloat, height: CGFloat, totals: Int, hasHeader: Bool = true, nameWidth: CGFloat? = nil) -> some View {
         let scores = game.boxScore?.linescore ?? []
         let last = max(9, scores.map(\.inning).max() ?? 0, game.inning?.number ?? 0)
         let header = hasHeader ? height * 0.24 : 0
         let row = (height - header) / 2
-        let nameWidth = min(width * 0.17, row * 2.6)
+        let nameWidth = nameWidth ?? min(width * 0.17, row * 2.6)
         let totalWidth = min(width * 0.075, row * 1.3)
         let cell = (width - nameWidth - totalWidth * CGFloat(totals)) / CGFloat(last)
 
