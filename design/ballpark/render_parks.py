@@ -21,7 +21,7 @@ images can be re-encoded later without rendering again.
 
 Images taken out of the app are kept in design/ballpark/renders/unbundled.
 
-`ballparks.json` lists, per park, its venue names, fence, home side, and which of these exist.
+`ballparks.json` lists, per park, its venue names, fence, scoreboard screens, home side, and which of these exist.
 """
 
 import json
@@ -87,6 +87,33 @@ def render(config: pathlib.Path, day: bool) -> None:
     print("rendered", key)
 
 
+# Size and place of the main scoreboard when a park's file leaves them out; the same as in build_ballpark.py.
+DEFAULT_BOARD = {"angle": 0.0, "width": 54.0, "height": 16.5, "setback": 32.0, "base": 15.75}
+
+
+def live_screens(park: dict, fence: list[list[float]]) -> list[dict[str, float]]:
+    """Where the park's scoreboard screens stand, for the app to draw the game on. In meters from home plate.
+
+    A board's "live" is the share of its height the camera sees, from the top down (default all of it):
+    seats or the batter's eye can hide the bottom. 0 leaves the rendered picture as it is.
+    """
+    screens = []
+    for board in [{**DEFAULT_BOARD, **park.get("board", {})}, *park.get("extraBoards", [])]:
+        live = board.get("live", 1.0)
+        if live <= 0:
+            continue
+        angle = board["angle"]
+        after = next((i for i, point in enumerate(fence) if point[0] >= angle and i > 0), len(fence) - 1)
+        (a0, d0, _), (a1, d1, _) = fence[after - 1], fence[after]
+        distance = d0 + (d1 - d0) * (angle - a0) / (a1 - a0) + board["setback"]
+        top = board["base"] + board["height"]
+        screens.append({
+            "angle": angle, "distance": round(distance, 2), "width": board["width"],
+            "bottom": round(top - board["height"] * live, 2), "top": round(top, 2)
+        })
+    return screens
+
+
 def write_manifest() -> None:
     fences = json.loads(FENCES.read_text()) if FENCES.exists() else {}
     parks = []
@@ -111,6 +138,7 @@ def write_manifest() -> None:
         if key in fences:
             entry["dome"] = fences[key]["dome"]
             entry["fence"] = fences[key]["fence"]      # [[angle, distance, wallHeight], ...]
+            entry["screens"] = live_screens(park, entry["fence"])
         parks.append(entry)
     (RESOURCES / "ballparks.json").write_text(json.dumps({"parks": parks}, ensure_ascii=False, indent=1) + "\n")
     print("manifest:", ", ".join(park["key"] for park in parks))
