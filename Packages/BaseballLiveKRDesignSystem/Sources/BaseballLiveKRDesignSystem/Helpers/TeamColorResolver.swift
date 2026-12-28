@@ -87,6 +87,21 @@ public enum TeamColorResolver {
         }
     }
 
+    /// Team color for large soft gradients. Navy, maroon and black team colors are brightened within
+    /// the same hue, because at their own brightness they only darken the surface.
+    public static func glowColor(forTeamID teamID: String) -> Color {
+        let resolved = color(forTeamID: teamID).resolve(in: EnvironmentValues())
+        let channels = [Double(resolved.red), Double(resolved.green), Double(resolved.blue)]
+        let brightness = channels.max() ?? 0
+        guard brightness > 0 else { return Color(white: 0.46) }
+
+        let saturation = (brightness - (channels.min() ?? 0)) / brightness
+        // Near-neutral colors such as KT's black become a silver gray, not a vivid tint.
+        let minimumBrightness = saturation > 0.3 ? 0.62 : 0.46
+        let scale = max(1, minimumBrightness / brightness)
+        return Color(red: channels[0] * scale, green: channels[1] * scale, blue: channels[2] * scale)
+    }
+
     /// Color for text and icons in the team's color. Most team colors are too dark to read on dark surfaces.
     public static func foregroundColor(forTeamID teamID: String, in colorScheme: ColorScheme) -> Color {
         colorScheme == .dark && usesLightForeground(forTeamID: teamID)

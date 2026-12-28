@@ -161,9 +161,9 @@ struct AppSettingsView: View {
         }
         .padding(KboSpacingToken.xSmall)
         .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                 .stroke(KboSurfaceToken.glassBorder.opacity(0.7), lineWidth: 1)
         }
         .padding(.horizontal, KboSpacingToken.large)
@@ -301,10 +301,10 @@ struct AppSettingsView: View {
         let accentColor = selectedTeam.map { TeamColorResolver.color(forTeamID: $0.id) } ?? KboSemanticColorToken.accentBlue
         let foregroundColor = selectedTeam.map { TeamColorResolver.foregroundColor(forTeamID: $0.id, in: colorScheme) } ?? accentColor
 
-        return KboGlassPanel(style: .navigation, cornerRadius: 22) {
+        return KboGlassPanel(style: .navigation) {
             HStack(spacing: KboSpacingToken.medium) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
                         .fill(accentColor.opacity(0.16))
 
                     Image(systemName: selectedTeam == nil ? "star" : "star.fill")
@@ -342,15 +342,15 @@ struct AppSettingsView: View {
                 .font(KboTypographyToken.caption)
                 .lineLimit(1)
         }
-        .foregroundStyle(selectedTeam == nil ? KboTheme.secondaryText : foregroundColor)
+        .foregroundStyle(selectedTeam == nil ? KboTheme.secondaryText : foregroundColor.mix(with: KboTheme.primaryText, by: 0.45))
         .padding(.horizontal, KboSpacingToken.medium)
         .padding(.vertical, KboSpacingToken.small)
         .background(accentColor.opacity(selectedTeam == nil ? 0.08 : 0.14))
-        .clipShape(Capsule())
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(accentColor.opacity(selectedTeam == nil ? 0.18 : 0.38), lineWidth: 1)
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(selectedTeam == nil ? Color.clear : KboColorToken.teamBorderLift, lineWidth: 1)
         }
     }

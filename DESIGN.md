@@ -10,15 +10,16 @@ Baseball LIVE KR feels like a compact game-day command center: glassy, live, and
 
 | Role | Token | Light | Dark | Usage |
 |------|-------|-------|------|-------|
-| Surface/primary | `KboColorToken.backgroundPrimary` | rgb(240, 247, 252) | rgb(10, 18, 26) | Main app background |
-| Surface/app top | `KboColorToken.appBackgroundTop` | rgb(230, 247, 250) | rgb(13, 33, 41) | Top of app gradient |
-| Surface/app primary | `KboColorToken.appBackgroundPrimary` | rgb(245, 250, 252) | rgb(10, 20, 28) | Main app gradient |
-| Surface/app secondary | `KboColorToken.appBackgroundSecondary` | rgb(219, 232, 242) | rgb(8, 13, 20) | Bottom/deep background |
+| Surface/primary | `KboColorToken.backgroundPrimary` | #F0F0F0 | #171717 | Main app background |
+| Surface/app top | `KboColorToken.appBackgroundTop` | #F5F5F5 | #1A1A1A | Top of app gradient |
+| Surface/app primary | `KboColorToken.appBackgroundPrimary` | #F0F0F0 | #171717 | Main app gradient |
+| Surface/app secondary | `KboColorToken.appBackgroundSecondary` | #EBEBEB | #141414 | Bottom/deep background |
 | Surface/scoreboard spotlight | `KboColorToken.scoreboardSpotlightSurface` | white | white | Game detail scoreboard center band |
-| Surface/card | `KboColorToken.surfaceCard` | white | rgb(28, 38, 46) | Cards and panels |
-| Surface/elevated | `KboColorToken.surfaceElevated` | rgb(247, 252, 255) | rgb(38, 48, 59) | Elevated panels |
+| Surface/card | `KboColorToken.surfaceCard` | #FFFFFF | #242424 | Cards and panels |
+| Surface/elevated | `KboColorToken.surfaceElevated` | #FFFFFF | #2C2C2C | Elevated panels |
+| Surface/featured game | `KboColorToken.featuredGameBase` | #1B1E26 | #14161C | Opaque base under the featured game's team lights |
 | Text/primary | `KboColorToken.textPrimary` | rgb(13, 23, 33) | white | Headlines and high-emphasis labels |
-| Text/secondary | `KboColorToken.textSecondary` | rgb(69, 87, 107) 76% | white 76% | Supporting labels |
+| Text/secondary | `KboColorToken.textSecondary` | #696969 | #A3A3A3 | Supporting labels |
 | Text/muted | `KboColorToken.textMuted` | rgb(115, 130, 150) 58% | white 58% | Muted metadata |
 | Text/scoreboard primary | `KboColorToken.scoreboardSpotlightTextPrimary` | rgb(13, 23, 33) | rgb(13, 23, 33) | Text on the scoreboard spotlight band |
 | Text/scoreboard secondary | `KboColorToken.scoreboardSpotlightTextSecondary` | rgb(69, 87, 107) 82% | rgb(69, 87, 107) 82% | Supporting text on the scoreboard spotlight band |
@@ -39,6 +40,7 @@ Baseball LIVE KR feels like a compact game-day command center: glassy, live, and
 - Team colors may be used as badge fill, stroke, text, or gradients. If a team primary color is dark, place white text on it for contrast.
 - Fixed white or black is allowed only as an intentional contrast color on saturated accent/team/status fills, not as app background or body text.
 - The game detail scoreboard may use `KboColorToken.scoreboardSpotlightSurface` as an intentional white center band, but text on that band must use the paired scoreboard spotlight text tokens rather than adaptive body text tokens.
+- Surfaces step up from the page: page, card, then elevated. Keep the page gradient shallow so a card stands out equally at the top and the bottom. Use opaque card fills, not card colors with reduced opacity.
 - New colors belong in Swift token files first, then this document.
 
 ## 3. Typography
@@ -90,11 +92,23 @@ All spacing derives from a 4pt base.
 - Use spacing tokens for reusable components.
 - One-off layout constants must stay multiples of 4pt unless they match a platform control metric.
 
+### Corner Radius
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `KboRadiusToken.xSmall` | 4pt | Marks inside a tile |
+| `KboRadiusToken.small` | 6pt | Status tags, chips, small buttons, tiles inside a card |
+| `KboRadiusToken.medium` | 8pt | Standalone buttons, team badges, icon tiles |
+| `KboRadiusToken.large` | 10pt | Cards, panels, tables, the ballpark block |
+
+- Follows Apple's guidance for dense Mac layouts: compact controls are rounded rectangles, not capsules, and a nested shape has a smaller radius than its container (parent radius minus padding where the padding is small, as in the settings tab bar: 10 - 4 = 6).
+- Always use `style: .continuous`. Do not write radius numbers in views.
+
 ## 5. Components
 
 ### TeamBadgeView
 
-- Structure: white team logo token plus short team name in a pill.
+- Structure: white team logo token plus short team name in a rounded rectangle (`KboRadiusToken.medium`). The token radius scales with its size (22%).
 - Variants: normal and highlighted.
 - Spacing: `KboSpacingToken.small` horizontal/inline spacing, 6pt vertical compact padding.
 - States: normal and highlighted differ by fill opacity and stroke width.
@@ -128,13 +142,12 @@ All spacing derives from a 4pt base.
 - Wording: plain Korean for app users. Preset names, URLs, and "backend" stay out of the screen.
 - States: status uses `SettingsStatusText` (icon plus words), and failures explain the next step in the row detail.
 
-### Team Matchup Gradient
+### Team Glow
 
-- Structure: four-stop team color gradient from away team to home team, with a separate five-stop transparent page tint variant for screen backgrounds.
-- Usage: featured game cards, game detail scoreboards, and game detail page tint.
-- Direction: `topLeading` to `bottomTrailing` so the away color leads and the home color resolves.
-- Color strength: team colors stay translucent enough to read as atmosphere, not a full saturated fill.
-- Accessibility: text-bearing card and scoreboard gradients include a dark readability scrim and use high-contrast white text rather than scoreboard spotlight text tokens.
+- Structure: `TeamGlow` is a radial light in the team color that fades from one corner with an eased falloff. `TeamMatchupBackground` puts the away team at the top left and the home team at the bottom right over opaque `featuredGameBase`, with a faint highlight on top and a darker bottom.
+- Usage: featured game card (strength 0.85), my-team card (0.34, one corner), and game detail page tint (`TeamMatchupPageTint`, 0.20).
+- Color: always `TeamColorResolver.glowColor(forTeamID:)`. It brightens navy, maroon, and black team colors within the same hue so they read as light. Borders and badges keep the plain team color.
+- Accessibility: text on the featured card is white at 78% or more in both appearances. Do not raise the strengths without checking the red teams.
 
 ## 6. Motion & Interaction
 

@@ -16,9 +16,9 @@ public struct InningStateView: View {
             .padding(.horizontal, KboSpacingToken.medium)
             .padding(.vertical, KboSpacingToken.xSmall + 2)
             .background(KboSurfaceToken.glassControl)
-            .clipShape(Capsule())
+            .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
             .overlay {
-                Capsule()
+                RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                     .stroke(KboSurfaceToken.glassBorder.opacity(0.58), lineWidth: 1)
             }
     }

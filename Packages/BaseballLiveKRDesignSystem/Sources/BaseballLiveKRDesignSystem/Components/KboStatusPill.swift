@@ -41,9 +41,9 @@ public struct KboStatusPill: View {
         .padding(.vertical, KboSpacingToken.xSmall)
         .frame(minHeight: KboControlToken.pillHeight)
         .background(backgroundColor)
-        .clipShape(Capsule())
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(borderColor, lineWidth: 1)
         }
         .onAppear {

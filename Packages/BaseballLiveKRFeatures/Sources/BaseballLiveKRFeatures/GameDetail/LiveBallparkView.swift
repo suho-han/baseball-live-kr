@@ -98,7 +98,7 @@ struct BallparkCreditsLine: View {
 // MARK: - Style
 
 enum LiveBallparkStyle {
-    static let blockRadius: CGFloat = 8
+    static let blockRadius: CGFloat = KboRadiusToken.large
     static let tagRadius: CGFloat = 2
     /// Opaque board color shared by the score bug, the field tags, and the linescore.
     static let board = KboColorToken.broadcastBoard

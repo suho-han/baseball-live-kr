@@ -136,7 +136,7 @@ public struct TodayGamesView: View {
                 .foregroundStyle(KboSemanticColorToken.statusScheduled)
                 .frame(width: 44, height: 44)
                 .background(KboSemanticColorToken.statusScheduled.opacity(0.14))
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
         } actions: {
             HStack(spacing: 8) {
                 Button {
@@ -312,7 +312,7 @@ public struct TodayGamesView: View {
             case .failed(let message) where viewModel.standings.isEmpty:
                 standingsFailureView(message: message)
             default:
-                KboGlassPanel(style: .card, cornerRadius: 20) {
+                KboGlassPanel(style: .card) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         VStack(spacing: 0) {
                             TeamStandingHeaderRowView()
@@ -409,9 +409,9 @@ public struct TodayGamesView: View {
         .foregroundStyle(KboTheme.primaryText)
         .frame(width: 58, height: 48)
         .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 15, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous)
                 .stroke(KboSurfaceToken.glassBorder.opacity(0.72), lineWidth: 1)
         }
     }
@@ -432,7 +432,7 @@ public struct TodayGamesView: View {
     private var favoriteSectionHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 12) {
-                Text("오늘의 초점")
+                Text("응원팀")
                     .font(KboTypographyToken.headline(scaledBy: fontScale))
                     .foregroundStyle(KboTheme.primaryText)
 
@@ -465,10 +465,10 @@ public struct TodayGamesView: View {
         }
 
         if viewModel.favoriteGame == nil {
-            return "응원팀 현황"
+            return "시즌 성적"
         }
 
-        return "응원팀 현황 · 대표 경기"
+        return "시즌 성적 · 대표 경기"
     }
 
     private var filterPicker: some View {
@@ -545,8 +545,8 @@ public struct TodayGamesView: View {
                 .foregroundStyle(KboTheme.secondaryText)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(KboTheme.cardBackground.opacity(0.65))
-                .clipShape(Capsule())
+                .background(KboTheme.cardBackground)
+                .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -658,8 +658,8 @@ public struct TodayGamesView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .padding(.horizontal, 16)
-        .background(KboTheme.cardBackground.opacity(0.84))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(KboTheme.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
     }
 
     private func standingsFailureView(message: String) -> some View {
@@ -769,15 +769,15 @@ private struct MyTeamSummaryCardView: View {
     @Environment(\.kboFontScale) private var fontScale
 
     var body: some View {
-        KboGlassPanel(style: .elevated, cornerRadius: 24) {
+        KboGlassPanel(style: .elevated) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 7) {
                     Text("응원팀 현황")
                         .font(KboTypographyToken.caption(scaledBy: fontScale))
-                        .foregroundStyle(KboTheme.secondaryText)
+                        .foregroundStyle(KboTheme.primaryText.opacity(0.78))
 
                     HStack(spacing: 8) {
-                        TeamLogoTokenView(teamID: team.id, fallbackName: team.name, cornerRadius: 7)
+                        TeamLogoTokenView(teamID: team.id, fallbackName: team.name)
                             .frame(width: 28, height: 28)
 
                         Text(team.koreanFullName)
@@ -797,16 +797,9 @@ private struct MyTeamSummaryCardView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(14)
-            .background(
-                LinearGradient(
-                    colors: [
-                        accentColor.opacity(0.22),
-                        Color.clear
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
+            .background {
+                TeamGlow(teamID: team.id, corner: .topLeading, strength: 0.34, reach: 1)
+            }
         }
     }
 
@@ -979,7 +972,7 @@ private struct TeamStandingTableRowLayout: View {
             valueCell(losses, width: 44)
             valueCell(winRate, width: 66)
             valueCell(gamesBack, width: 60)
-            cell(recentTen, width: 112, alignment: .center, color: isHeader ? KboTheme.secondaryText : valueColor)
+            cell(recentTen, width: 100, alignment: .center, color: isHeader ? KboTheme.secondaryText : valueColor)
             cell(streak, width: 112, alignment: .center, color: streakColor)
         }
         .padding(.vertical, isHeader ? 9 : 10)
@@ -1014,7 +1007,7 @@ private struct TeamStandingLogoCellView: View {
             if isHeader {
                 Color.clear
             } else {
-                TeamLogoTokenView(teamID: teamID, fallbackName: "", cornerRadius: 6)
+                TeamLogoTokenView(teamID: teamID, fallbackName: "")
             }
         }
         .frame(width: 26, height: 26)
@@ -1131,12 +1124,11 @@ private struct FeaturedGameCardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .background {
-            cardGradient
-            TeamMatchupGradient.readabilityScrim
+            TeamMatchupBackground(awayTeamID: game.awayTeam.id, homeTeamID: game.homeTeam.id)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                 .stroke(KboSurfaceToken.cardBorder, lineWidth: 1)
         }
     }
@@ -1144,6 +1136,11 @@ private struct FeaturedGameCardView: View {
     private var featuredHeader: some View {
         HStack(alignment: .center, spacing: 9) {
             LiveBadgeView(text: statusPillText, style: badgeStyle)
+                .overlay {
+                    // Keeps the red LIVE badge apart from a red team's light.
+                    RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
+                        .stroke(Color.white.opacity(0.45), lineWidth: 1)
+                }
 
             Text(gameDateTimeText)
                 .font(KboTypographyToken.caption(scaledBy: fontScale))
@@ -1171,13 +1168,6 @@ private struct FeaturedGameCardView: View {
         return "\(date) · \(time)"
     }
 
-    private var cardGradient: LinearGradient {
-        TeamMatchupGradient.background(
-            awayTeamID: game.awayTeam.id,
-            homeTeamID: game.homeTeam.id
-        )
-    }
-
     private var cardAccent: Color {
         switch game.status {
         case .live:
@@ -1202,11 +1192,7 @@ private struct FeaturedGameCardView: View {
     }
 
     private var cardSecondaryText: Color {
-        Color.white.opacity(0.68)
-    }
-
-    private var cardChipText: Color {
-        Color(red: 0.06, green: 0.10, blue: 0.14)
+        Color.white.opacity(0.78)
     }
 
     private var statusPillText: String {
@@ -1445,11 +1431,11 @@ private struct FeaturedGameCardView: View {
 
             Text(title)
                 .font(KboTypographyToken.system(size: 9, weight: .black, scaledBy: fontScale))
-                .foregroundStyle(cardChipText.opacity(0.62))
+                .foregroundStyle(cardSecondaryText)
 
             Text(value)
                 .font(KboTypographyToken.system(size: 11, weight: .semibold, scaledBy: fontScale))
-                .foregroundStyle(cardChipText)
+                .foregroundStyle(cardPrimaryText)
                 .lineLimit(allowMultilineValue ? 2 : 1)
                 .fixedSize(horizontal: false, vertical: allowMultilineValue)
                 .minimumScaleFactor(allowMultilineValue ? 1.0 : 0.72)
@@ -1457,10 +1443,10 @@ private struct FeaturedGameCardView: View {
         .frame(maxWidth: allowMultilineValue ? .infinity : nil, alignment: .leading)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Color.white.opacity(0.52))
-        .clipShape(Capsule())
+        .background(Color.white.opacity(0.14))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            Capsule()
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
                 .stroke(Color.white.opacity(0.18), lineWidth: 1)
         }
     }
@@ -1522,8 +1508,8 @@ private struct FeaturedGameCardView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .frame(maxWidth: Layout.badgeWidth, minHeight: 32)
-        .background(Color.white.opacity(0.16))
-        .clipShape(Capsule())
+        .background(Color.white.opacity(0.14))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.medium, style: .continuous))
     }
 }
 
@@ -1575,13 +1561,15 @@ private struct FeaturedGameStateBlockView: View {
         .padding(.horizontal, 13)
         .padding(.vertical, 10)
         .frame(width: 104)
-        .background(KboSurfaceToken.glassControl)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.white.opacity(0.10))
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(KboSurfaceToken.cardBorder, lineWidth: 1)
+            RoundedRectangle(cornerRadius: KboRadiusToken.small, style: .continuous)
+                .stroke(Color.white.opacity(0.18), lineWidth: 1)
         }
         .fixedSize(horizontal: true, vertical: true)
+        // The featured card is dark in both appearances, so the lamps and bases use their dark colors.
+        .environment(\.colorScheme, .dark)
     }
 
     private func inningIndicator(_ inning: InningState) -> some View {
@@ -1616,7 +1604,7 @@ private struct CountLampsView: View {
         HStack(spacing: 4) {
             Text(label)
                 .font(.system(size: 9, weight: .black))
-                .foregroundStyle(KboTheme.secondaryText)
+                .foregroundStyle(KboTheme.primaryText.opacity(0.78))
                 .frame(width: 8, alignment: .leading)
 
             ForEach(0..<total, id: \.self) { index in
@@ -1642,7 +1630,7 @@ private struct TodayGameCardView: View {
     @Environment(\.kboFontScale) private var fontScale
 
     private enum Layout {
-        static let badgeWidth: CGFloat = 100
+        static let badgeWidth: CGFloat = 92
         static let nameWidth: CGFloat = 44
         static let scoreWidth: CGFloat = 46
         static let logoSize: CGFloat = 20
@@ -1682,17 +1670,17 @@ private struct TodayGameCardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(KboTheme.cardBackground.opacity(0.95))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(KboTheme.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                 .stroke(borderColor, lineWidth: 1)
             if game.involves(teamID: favoriteTeamID ?? "") {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: KboRadiusToken.large, style: .continuous)
                     .stroke(KboColorToken.teamBorderLift, lineWidth: 1)
             }
         }
-        .shadow(color: KboColorToken.shadow.opacity(0.12), radius: 10, x: 0, y: 6)
+        .shadow(color: KboColorToken.shadow.opacity(0.06), radius: 3, x: 0, y: 1)
     }
 
     private var borderColor: Color {
@@ -1787,7 +1775,7 @@ private struct TodayGameCardView: View {
                     secondOccupied: bases.second,
                     thirdOccupied: bases.third
                 )
-                .frame(width: 34, height: 34)
+                .frame(width: 40, height: 32)
             }
         }
     }

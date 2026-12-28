@@ -44,7 +44,7 @@ struct SettingsSection<Content: View>: View {
                 .padding(.horizontal, KboSpacingToken.xSmall)
                 .accessibilityAddTraits(.isHeader)
 
-            KboGlassPanel(style: .card, cornerRadius: KboRadiusToken.large) {
+            KboGlassPanel(style: .card) {
                 VStack(spacing: 0) {
                     content
                 }

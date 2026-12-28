@@ -26,7 +26,7 @@ public struct KboEmptyStateView: View {
     }
 
     public var body: some View {
-        KboGlassPanel(style: style, cornerRadius: KboRadiusToken.xLarge) {
+        KboGlassPanel(style: style, cornerRadius: KboRadiusToken.large) {
             HStack(alignment: .top, spacing: KboSpacingToken.large) {
                 Image(systemName: systemImage)
                     .font(KboTypographyToken.system(size: 18, weight: .semibold, scaledBy: fontScale))
