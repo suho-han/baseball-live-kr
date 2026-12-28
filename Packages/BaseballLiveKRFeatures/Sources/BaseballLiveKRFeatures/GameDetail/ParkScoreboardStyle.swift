@@ -15,7 +15,6 @@ struct ParkScoreboardStyle: Equatable {
         /// The team's batting order while it bats, its fielders while it is in the field.
         case awayBattingOrField
         case homeBattingOrField
-        case battingLineup
         case field
     }
 
@@ -53,7 +52,12 @@ struct ParkScoreboardStyle: Equatable {
 
     /// How the board standing in the ballpark picture is composed.
     enum Screen: Equatable {
+        /// A portrait with the record beside it, over a line for the other player.
         case standard
+        /// 잠실: the visitors' player in a small panel, the home player large beside it.
+        case versus
+        /// 청주: a portrait next to the record and the field.
+        case fieldBeside
         /// 대전: a large portrait, the next batters, the field, and at-bat diamonds.
         case poster
         /// 문학: one very wide record panel with a portrait at its end.
@@ -72,8 +76,8 @@ struct ParkScoreboardStyle: Equatable {
     /// Both lineups sit under a short linescore and the batter's record fills the right third.
     var hasRecordPanel = false
     var screen: Screen = .standard
-    /// Characters like an old lamp board.
-    var usesLampType = false
+    /// The screen shows the home club's batter or pitcher large. Otherwise it is always the batter.
+    var featuresHomePlayer = true
 
     @MainActor
     static func style(for game: Game) -> ParkScoreboardStyle {
@@ -85,24 +89,27 @@ struct ParkScoreboardStyle: Equatable {
         case "jamsil", "jamsilmain":
             // The two clubs that share 잠실 run the board in their own colors and layouts.
             return homeTeamID == "LG"
-                ? ParkScoreboardStyle(palette: .jamsilLG, linescore: .top, count: .lamps, countPlace: .linescore)
-                : ParkScoreboardStyle(palette: .jamsilOB, count: .digits, countPlace: .linescore, center: .sideBySide)
+                ? ParkScoreboardStyle(palette: .jamsilLG, linescore: .top, count: .lamps, countPlace: .linescore, screen: .versus)
+                : ParkScoreboardStyle(palette: .jamsilOB, count: .digits, countPlace: .linescore, center: .sideBySide, screen: .versus)
         case "gocheok":
             return ParkScoreboardStyle(palette: .gocheok, left: .awayBattingOrField, right: .homeBattingOrField, count: .tiles)
         case "incheon":
             return ParkScoreboardStyle(
-                palette: .incheon, left: .battingLineup, right: .field, count: .digits, countPlace: .linescore, screen: .widePanel
+                palette: .incheon, left: .awayBattingOrField, right: .homeBattingOrField, count: .digits, countPlace: .linescore,
+                screen: .widePanel
             )
         case "suwon":
-            return ParkScoreboardStyle(palette: .suwon, left: .field, right: .battingLineup, count: .whiteTiles, countPlace: .linescore)
+            return ParkScoreboardStyle(
+                palette: .suwon, left: .awayBattingOrField, right: .homeBattingOrField, count: .whiteTiles, countPlace: .linescore
+            )
         case "daejeon":
             return ParkScoreboardStyle(
-                palette: .daejeon, left: .battingLineup, right: .field, count: .digits, countPlace: .linescore, center: .pitcherOverBatter,
+                palette: .daejeon, left: .awayBattingOrField, right: .homeBattingOrField, count: .digits, countPlace: .linescore, center: .pitcherOverBatter,
                 screen: .poster
             )
         case "daegu":
             return ParkScoreboardStyle(
-                palette: .daegu, left: .homeLineup, right: .awayLineup, count: .lamps, countPlace: .linescore, center: .pitcherOverBatter
+                palette: .daegu, linescore: .top, left: .homeLineup, right: .awayLineup, count: .lamps, countPlace: .linescore, center: .pitcherOverBatter
             )
         case "gwangju":
             return ParkScoreboardStyle(
@@ -110,23 +117,23 @@ struct ParkScoreboardStyle: Equatable {
                 screen: .recordGrid
             )
         case "changwon":
-            return ParkScoreboardStyle(palette: .changwon, left: .battingLineup, right: .field, count: .digits, countPlace: .center)
+            return ParkScoreboardStyle(
+                palette: .changwon, left: .awayBattingOrField, right: .homeBattingOrField, count: .digits, countPlace: .linescore
+            )
         case "sajik":
-            return ParkScoreboardStyle(palette: .sajik, count: .lamps, center: .sideBySide)
+            return ParkScoreboardStyle(palette: .sajik, count: .lamps, center: .sideBySide, featuresHomePlayer: false)
         case "pohang":
             return ParkScoreboardStyle(palette: .pohang, linescore: .top, count: .lamps, countPlace: .strip, center: .statTable, hasRecordPanel: true)
         case "ulsan":
-            return ParkScoreboardStyle(palette: .ulsan, count: .lamps, countPlace: .linescore, center: .batterOverPitcher)
+            return ParkScoreboardStyle(palette: .ulsan, count: .lamps, countPlace: .linescore, center: .batterOverPitcher, featuresHomePlayer: false)
         case "cheongju":
-            return ParkScoreboardStyle(palette: .cheongju, linescore: .top, count: .lamps, countPlace: .linescore, usesLampType: true)
+            return ParkScoreboardStyle(palette: .cheongju, count: .digits, countPlace: .linescore, screen: .fieldBeside)
         default:
             return ParkScoreboardStyle(palette: .neutral)
         }
     }
 
     func font(_ size: CGFloat, _ weight: Font.Weight) -> Font {
-        usesLampType
-            ? .system(size: size * 0.92, weight: weight, design: .monospaced)
-            : LiveBallparkStyle.condensed(size, weight)
+        LiveBallparkStyle.condensed(size, weight)
     }
 }

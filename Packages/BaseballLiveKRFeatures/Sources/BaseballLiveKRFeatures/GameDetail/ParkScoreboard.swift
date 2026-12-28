@@ -50,7 +50,6 @@ enum ParkScoreboardColumn: Equatable {
         case .homeLineup: return lineup(game.homeTeam)
         case .awayBattingOrField: return battingOrField(game.awayTeam)
         case .homeBattingOrField: return battingOrField(game.homeTeam)
-        case .battingLineup: return lineup(LiveSituation.battingTeam(in: game))
         case .field: return field() ?? lineup(LiveSituation.fieldingTeam(in: game))
         }
     }

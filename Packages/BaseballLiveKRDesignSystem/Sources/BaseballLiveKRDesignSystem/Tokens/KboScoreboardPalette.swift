@@ -103,9 +103,9 @@ extension KboScoreboardPalette {
         board: 0x0A0A0C, column: 0x131316, header: 0xB3141F, batter: 0x7F1119, accent: 0xFF5A4F, number: 0xFFB4AE,
         position: 0xA9A9B0, today: 0xFFFFFF, line: 0x0A0A0C, inning: 0xA9A9B0, runs: 0xFF6A5F
     )
-    /// 수원: black, with the batting order in red number boxes.
+    /// 수원: black, with the batting order in red number boxes and the batter's row in green.
     public static let suwon = KboScoreboardPalette(
-        board: 0x0B0B0B, column: 0x151515, header: 0x2A2A2A, batter: 0x5A1014, accent: 0xFF4A46, number: 0xFFFFFF,
+        board: 0x0B0B0B, column: 0x151515, header: 0x2A2A2A, batter: 0x1F7A2A, accent: 0xFF4A46, number: 0xFFFFFF,
         numberBox: 0xC8161D, position: 0xB5B5B5, today: 0xFFD75E, line: 0x101010, inning: 0xB5B5B5, runs: 0xFFFFFF
     )
     /// 대전: black, with the batter's row and the current inning in red and orange runs.
@@ -113,9 +113,9 @@ extension KboScoreboardPalette {
         board: 0x0E0C0B, column: 0x181412, header: 0x3A2A1F, batter: 0xCF2E20, accent: 0xFF5A3C, number: 0xFFB37A,
         position: 0xB8A89C, today: 0xFFFFFF, line: 0x0E0C0B, inning: 0xB8A89C, runs: 0xFFA02E
     )
-    /// 대구: blue panels, white digits, yellow runs.
+    /// 대구: blue panels, the batter's row in red, white digits, yellow runs.
     public static let daegu = KboScoreboardPalette(
-        board: 0x04163F, column: 0x07225E, header: 0x0B4DB8, batter: 0x1262DA, accent: 0x6EC1FF, number: 0xA9D4FF,
+        board: 0x04163F, column: 0x07225E, header: 0x0B4DB8, batter: 0xB01E33, accent: 0x6EC1FF, number: 0xA9D4FF,
         position: 0x8FBEF2, today: 0xFFFFFF, line: 0x061029, inning: 0xA9C4EA, runs: 0xFFE14A
     )
     /// 광주: near black, blue number boxes, the batter's row in red, yellow innings, magenta runs.
@@ -145,10 +145,9 @@ extension KboScoreboardPalette {
         board: 0x081027, column: 0x0C1838, header: 0x1C4FA8, trailingHeader: 0xB01C2A, batter: 0x23418A, accent: 0xFFD93B,
         number: 0xFFFFFF, position: 0x5FDD8C, today: 0xFFE14A, line: 0x15181F, inning: 0xAEB6C4, runs: 0xFFE14A
     )
-    /// 청주: the old lamp board, green and amber on black.
+    /// 청주: red lineup columns on black, yellow positions.
     public static let cheongju = KboScoreboardPalette(
-        board: 0x050705, column: 0x090C09, header: 0x10190F, headerText: 0xFFC93C, batter: 0x2A2A08, text: 0x9CF09F,
-        accent: 0xFFC93C, number: 0xFFC93C, position: 0x5BE36B, today: 0xFFC93C, line: 0x050705, inning: 0xFFC93C,
-        runs: 0xFF6B3D
+        board: 0x0A0B0F, column: 0x9E2318, header: 0x14235C, batter: 0x4A0D08, accent: 0xFFD93B, number: 0xFFFFFF,
+        position: 0xFFE14A, today: 0xFFE14A, line: 0x171B24, inning: 0xDDE3EE, runs: 0xFFFFFF
     )
 }
