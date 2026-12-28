@@ -410,6 +410,26 @@ struct LiveBallparkViewTests {
         }
     }
 
+    @Test func parkScreensLieInsideThePicture() {
+        let picture = CGSize(width: 800, height: 450)
+        for park in LiveBallparkArt.manifest.parks {
+            // The seats hide nearly all of the board at 잠실(임시), so its picture keeps the rendered one.
+            #expect((park.screens ?? []).isEmpty == (park.key == "jamsilmain"), "\(park.key)")
+            for screen in park.screens ?? [] {
+                let placement = ParkScreenPlacement(screen: screen, in: picture)
+                #expect(placement.corners.allSatisfy { CGRect(origin: .zero, size: picture).contains($0) }, "\(park.key)")
+                // The text box stays within two points of every corner.
+                let box = [
+                    CGPoint.zero, CGPoint(x: placement.size.width, y: 0),
+                    CGPoint(x: placement.size.width, y: placement.size.height), CGPoint(x: 0, y: placement.size.height)
+                ].map { $0.applying(placement.transform) }
+                for (corner, text) in zip(placement.corners, box) {
+                    #expect(hypot(corner.x - text.x, corner.y - text.y) < 2, "\(park.key)")
+                }
+            }
+        }
+    }
+
     @Test func scoreboardFollowsTheParkAndAtJamsilTheHomeTeam() {
         #expect(ParkScoreboardStyle.style(for: makeParkGame(.jamsil)).palette == .jamsilOB)
         #expect(ParkScoreboardStyle.style(for: makeParkGame(.jamsilLG)).palette == .jamsilLG)

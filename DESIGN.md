@@ -132,6 +132,7 @@ All spacing derives from a 4pt base.
 - Typography: system font, condensed width with tabular digits for scores, innings, and counts.
 - Color: team color only as narrow bars; near-black team colors switch to an off-white mark on the board. Amber marks runners, the side at bat, and the current inning.
 - Scoreboard: `ParkScoreboardStyle` picks the layout and `KboScoreboardPalette` the colors per park, following photos of the real boards: where the linescore sits, which side each lineup is on, lineup or fielders, and lamps, digits or tiles for the count. 잠실 follows the home club. 청주 and 잠실(임시) are estimates, and 수원 follows an older photo. Parks without a style use `neutral`.
+- Screens in the picture: `ParkScreensOverlay` draws the score, inning, and count on the park's own scoreboard screens, at the corners listed in `ballparks.json`. Batting orders and innings join only when the screen is at least 42pt tall. 잠실(임시) keeps the rendered board, since seats hide it.
 - Scoreboard limits: no club logos, photos, advertisements or sponsor names. Side columns need 680pt; narrower windows show the linescore and the middle only. A value the feed doesn't have is left out, never filled in.
 - Count: `B-S` in the score bug, and B/S/O in that order on the scoreboard. It is not repeated below.
 - Artwork: generated per park from `design/ballpark/parks/*.json`; the image is chosen by the game venue through `ballparks.json`, with a generic park as fallback. See `design/ballpark/README.md`.

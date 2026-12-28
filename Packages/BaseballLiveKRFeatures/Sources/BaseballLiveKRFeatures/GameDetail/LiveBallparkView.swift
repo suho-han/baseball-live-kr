@@ -918,6 +918,8 @@ enum LiveBallparkArt {
             var usesOpenStreetMap: Bool?
             /// `[angle, distance, wallHeight]` rows from the left pole to the right pole.
             var fence: [[Double]]?
+            /// Scoreboard screens in the picture that show the game.
+            var screens: [Screen]?
 
             func covers(_ date: String?) -> Bool {
                 guard let date else { return validFrom == nil && validUntil == nil }

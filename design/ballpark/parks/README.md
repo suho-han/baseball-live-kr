@@ -77,6 +77,7 @@ Updated: 2026-12-26
   - `sidePanels[]`: 화면 옆 고정 패널(`side` -1 왼쪽·1 오른쪽, `width`, `rows`, `colors`)
   - `underPanels`: 화면 아래 패널 줄(`colors`, `height`)
   - `housing`: `{"type": "diamond"}` 화면 뒤 다각형 외곽(대구)
+  - `live`: 앱이 실제 경기 화면을 덧그릴 높이 비율. 화면 위쪽부터 카메라에 보이는 만큼(기본 1.0)이고, 0이면 그림 그대로 둠. 바꾼 뒤 인자 없이 `render_parks.py`를 실행해 `ballparks.json`을 갱신함
   - `toppers[]`: `sign`, `homeplate`, `arc`, `wave`, `gables`, `battlement`(+`pavilion`), `bridge`, `clock`, `flags`, `rack`
 - `battersEye`: 백스크린 크기와 색
 - `structures[]`: 광고탑. `color`, `palette`, `panelRows`, `lightRack`
