@@ -113,7 +113,12 @@
      "distance": 138.19,
      "width": 33.0,
      "bottom": 14.32,
-     "top": 28.0
+     "top": 28.0,
+     "corner": {
+      "left": -16.5,
+      "right": -13.53,
+      "bottom": 10.0
+     }
     },
     {
      "angle": -42.0,
