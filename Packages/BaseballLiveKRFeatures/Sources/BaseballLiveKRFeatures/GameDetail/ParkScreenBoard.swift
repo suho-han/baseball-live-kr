@@ -256,8 +256,8 @@ struct ParkScreenBoard: View {
                 portrait(of: players.large, width: width * 0.48, height: height)
                 VStack(spacing: 2) {
                     label(players.large.name, 32, .heavy, width: width * 0.48)
-                    statTable(Array(players.large.stats.prefix(4)), columns: 2, width: width * 0.5, height: height * 0.32)
-                    fieldDiagram(width: width * 0.52, height: height * 0.68 - 44)
+                    statTable(Array(players.large.stats.prefix(2)), columns: 2, width: width * 0.5, height: height * 0.18)
+                    fieldDiagram(width: width * 0.52, height: height * 0.82 - 44)
                 }
                 .frame(width: width * 0.52, height: height)
             }
@@ -423,12 +423,15 @@ struct ParkScreenBoard: View {
     private func featured(_ player: Player, width: CGFloat, height: CGFloat) -> some View {
         let figure = min(height * 1.05, width * 0.5)
         let textWidth = width - figure - 20
+        let statHeight = max(height - 88, 20)
+        // A far-off board has room for one row of record that can still be read.
+        let stats = Array(player.stats.prefix(statHeight < 60 ? 2 : 4))
         return HStack(spacing: 0) {
             portrait(of: player, width: figure, height: height)
             VStack(alignment: .leading, spacing: 4) {
                 label(player.role, 20, .bold, palette.accent, width: textWidth)
                 label(player.name, 42, .heavy, width: textWidth)
-                statTable(Array(player.stats.prefix(4)), columns: 2, width: textWidth, height: max(height - 88, 20))
+                statTable(stats, columns: 2, width: min(textWidth, statHeight * 9), height: statHeight)
             }
             .padding(.leading, 12)
             .frame(width: width - figure, height: height, alignment: .leading)
@@ -591,7 +594,7 @@ struct ParkScreenBoard: View {
                 if style.count == .lamps {
                     countLamps(size: lamp)
                 } else {
-                    countDigits(width: countWidth, height: height, hasLabels: false)
+                    countDigits(width: countWidth, height: height)
                 }
             }
         }
@@ -707,16 +710,14 @@ struct ParkScreenBoard: View {
         .background(palette.board)
     }
 
-    private func countDigits(width: CGFloat, height: CGFloat, hasLabels: Bool = true) -> some View {
-        let digitHeight = hasLabels ? height * 0.7 : height
+    private func countDigits(width: CGFloat, height: CGFloat) -> some View {
+        let digitHeight = height * 0.7
         let isOnWhite = style.count == .whiteTiles
         return HStack(spacing: 0) {
             ForEach(countItems, id: \.label) { item in
                 VStack(spacing: 0) {
-                    if hasLabels {
-                        label(item.label, height * 0.28, .heavy, palette.text.opacity(0.85), width: width / 3, alignment: .center)
-                            .frame(height: height * 0.3)
-                    }
+                    label(item.label, height * 0.28, .heavy, palette.text.opacity(0.85), width: width / 3, alignment: .center)
+                        .frame(height: height * 0.3)
                     label("\(item.value)", digitHeight * 0.96, .heavy, isOnWhite ? .black : item.color, width: width / 3, alignment: .center)
                         .frame(height: digitHeight)
                         .background {
