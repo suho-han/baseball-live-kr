@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baseball LIVE KR — 다운로드</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;background:#070b12;color:#eef2f8}
+.wrap{max-width:720px;margin:auto;padding:56px 24px 70px}
+nav{display:flex;justify-content:space-between;align-items:center;font-weight:700}nav a{color:#9ec1ff;text-decoration:none;font-size:14px}
+.badge{display:inline-block;margin:56px 0 16px;padding:5px 12px;border:1px solid #2a3a5f;border-radius:99px;color:#9ec1ff;font-size:13px;background:rgba(59,91,219,.12)}
+h1{font-size:36px;line-height:1.2;margin:0;letter-spacing:-1px}
+.sub{color:#a8b3c7;font-size:16px;line-height:1.65;margin:16px 0 30px}
+.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:24px}
+.card h2{margin:0 0 6px;font-size:19px}.card p{color:#9aa7bd;margin:0 0 20px;font-size:14px;line-height:1.6}
+.btn{display:inline-block;padding:14px 30px;border-radius:14px;color:#fff;font-weight:800;text-decoration:none;background:linear-gradient(110deg,#2b4acb 35%,#74c0fc 50%,#2b4acb 65%);background-size:200% 100%;animation:shimmer 4.5s ease-in-out infinite;box-shadow:0 8px 32px rgba(59,91,219,.45)}
+@keyframes shimmer{0%{background-position:120% 0}28%,100%{background-position:-120% 0}}
+.note{margin-top:18px;color:#77839a;font-size:13px;line-height:1.7}
+footer{margin-top:40px;color:#77839a;font-size:13px;text-align:center;line-height:1.7}
+@media(max-width:640px){h1{font-size:28px}.btn{display:block;text-align:center}}
+</style></head><body><div class="wrap">
+<nav><span>⚾ Baseball LIVE KR</span><a href="index.html">홈으로</a></nav>
+<span class="badge">macOS 메뉴바 앱 · 개발 중</span>
+<h1>다운로드</h1>
+<p class="sub">메뉴바에서 계속 볼 수 있는 야구 경기 점수.<br>최신 버전 0.1.2 · macOS 15 이상</p>
+<div class="card"><h2>macOS</h2><p>아직 개발 중인 비공식 앱입니다. DMG를 내려받아 바로 설치하세요. (약 25MB)</p>
+<a class="btn" href="https://github.com/suho-han/baseball-live-kr/releases/download/v0.1.2/BaseballLiveKR-0.1.2-macOS.dmg">BaseballLiveKR 0.1.2 DMG 다운로드</a>
+<p class="note"><a href="https://github.com/suho-han/baseball-live-kr/releases/tag/v0.1.2" style="color:#9ec1ff">릴리즈 노트</a> · <a href="https://github.com/suho-han/baseball-live-kr/releases/download/v0.1.2/BaseballLiveKR-0.1.2-macOS.dmg.sha256" style="color:#9ec1ff">SHA-256 체크섬</a></p></div>
+<div class="card" style="margin-top:16px"><h2>설치 방법</h2>
+<ol style="color:#c6d4f2;font-size:14px;line-height:1.9;margin:0;padding-left:20px">
+<li><code>.dmg</code>를 열고, <b>BaseballLiveKR.app</b>을 <b>Applications</b> 폴더로 드래그합니다.</li>
+<li>Applications에서 앱을 엽니다. 처음 열 때 보안 경고가 나오면 <b>완료</b>를 누릅니다. (아직 Apple 공증 전 빌드라 나오는 안내입니다.)</li>
+<li><b>시스템 설정 &gt; 개인정보 보호 및 보안</b>에서 <b>그래도 열기</b>를 누르고 인증합니다.</li>
+<li>메뉴바 아이콘을 눌러 오늘 경기를 확인합니다.</li>
+</ol>
+<p class="note">터미널이 편하면: <code>xattr -d com.apple.quarantine /Applications/BaseballLiveKR.app</code><br>0.1.1 이상 사용 중이면 앱의 설정 &gt; 업데이트에서도 설치할 수 있습니다.</p></div>
+<p class="note">개발 중인 개인 프로젝트라 동작이 불안정할 수 있습니다.</p>
+<footer>비공식 개인 프로젝트입니다. KBO 및 구단과 관련이 없습니다.</footer>
+</div></body></html>
