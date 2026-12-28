@@ -407,6 +407,7 @@ struct CurrentPlayerStatTests {
         let current = try #require(GameDTOMapper.mapCurrentMatchup(JSONDecoder().decode(CurrentMatchupDTO.self, from: Data(json.utf8))))
         #expect(GameProjectionFormatter.seasonLine(for: current.batterSeason) == "타율 .287 · 14홈런 · 51타점 · OPS .871")
         #expect(GameProjectionFormatter.seasonLine(for: current.pitcherSeason) == "7승 3패 · ERA 2.84 · WHIP 1.09 · 52⅓이닝 · 88K")
+        #expect(GameProjectionFormatter.seasonLine(for: current.pitcherSeason, includesRates: false) == "7승 3패 · 52⅓이닝 · 88K")
         #expect(GameProjectionFormatter.rateLine(for: current.pitcherSeason) == "K/9 9.6 · BB/9 2.1 · 피OPS .640")
         #expect(GameProjectionFormatter.matchupLine(for: current.matchup) == "5타석 4타수 2안타 1홈런 1볼넷 1삼진 · .500")
         let matchup = try #require(current.matchup)

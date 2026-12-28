@@ -127,13 +127,13 @@ All spacing derives from a 4pt base.
 
 ### LiveBallparkView
 
-- Structure: rendered night ballpark (2:1) with a score bug top-left, runner rings and player tags placed on the field through `LiveBallparkAnchors`, and the park's own scoreboard (`ParkScoreboard`) attached directly underneath. Matchup and recent play follow as ruled tables, not cards.
+- Structure: rendered night ballpark (2:1) with a score bug top-left, runner rings and player tags placed on the field through `LiveBallparkAnchors`, and the park's own scoreboard (`ParkScoreboard`) attached directly underneath. Matchup and recent play follow as ruled tables, not cards. The matchup table shows only what the board does not: no count, ERA, WHIP, average, home runs, RBI or OPS.
 - Surfaces: opaque `broadcastBoard` fills with 2-3pt corners and 1pt rules. No glass, gradient fills, or capsules in this panel.
 - Typography: system font, condensed width with tabular digits for scores, innings, and counts.
 - Color: team color only as narrow bars; near-black team colors switch to an off-white mark on the board. Amber marks runners, the side at bat, and the current inning.
 - Scoreboard: `ParkScoreboardStyle` picks the layout and `KboScoreboardPalette` the colors per park, following photos of the real boards: where the linescore sits, which side each lineup is on, lineup or fielders, and lamps, digits or tiles for the count. 잠실 follows the home club. 청주 and 잠실(임시) are estimates, and 수원 follows an older photo. Parks without a style use `neutral`.
 - Scoreboard limits: no club logos, photos, advertisements or sponsor names. Side columns need 680pt; narrower windows show the linescore and the middle only. A value the feed doesn't have is left out, never filled in.
-- Count: `B-S` as numbers plus B(3)/S(2)/O(2) lamps in that order.
+- Count: `B-S` in the score bug, and B/S/O in that order on the scoreboard. It is not repeated below.
 - Artwork: generated per park from `design/ballpark/parks/*.json`; the image is chosen by the game venue through `ballparks.json`, with a generic park as fallback. See `design/ballpark/README.md`.
 - Other states: scheduled and final games reuse the same hero and bug (start time and starters, or final score and decisions) with `PregameBoard` or `ParkLinescore` in the park's colors attached. Supporting detail uses `RuledKeyValueSection`, `RuledListSection`, and `RuledTextSection` instead of cards.
 - Motion: no intrinsic motion.

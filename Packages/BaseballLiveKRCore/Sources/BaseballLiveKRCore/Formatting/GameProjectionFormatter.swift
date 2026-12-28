@@ -141,7 +141,8 @@ public enum GameProjectionFormatter {
     }
 
     /// "5승 4패 · ERA 3.41 · WHIP 1.18 · 52⅓이닝 · 61K"; nil when the line has nothing to show.
-    public static func seasonLine(for season: PitcherSeason?) -> String? {
+    /// Pass `includesRates: false` next to a board that already shows ERA and WHIP.
+    public static func seasonLine(for season: PitcherSeason?, includesRates: Bool = true) -> String? {
         guard let season else { return nil }
         var record: String?
         if let wins = season.wins, let losses = season.losses {
@@ -151,8 +152,8 @@ public enum GameProjectionFormatter {
         }
         let parts = [
             record,
-            season.era.map { "ERA \(String(format: "%.2f", $0))" },
-            season.whip.map { "WHIP \(String(format: "%.2f", $0))" },
+            (includesRates ? season.era : nil).map { "ERA \(String(format: "%.2f", $0))" },
+            (includesRates ? season.whip : nil).map { "WHIP \(String(format: "%.2f", $0))" },
             season.inningsPitchedOuts.map { "\(inningsText(outs: $0))이닝" },
             season.strikeouts.map { "\($0)K" }
         ].compactMap { $0 }

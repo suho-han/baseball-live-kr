@@ -440,6 +440,16 @@ struct LiveBallparkViewTests {
         }
     }
 
+    @Test func matchupSectionLeavesOutWhatTheBoardShows() {
+        let details = LiveMatchupDetails(game: makeParkGame(.sajik))
+        #expect(details.pitcherLines == ["7승 3패 · 82⅓이닝 · 88K", "K/9 9.6 · BB/9 2.1 · 피OPS .640"])
+        #expect(details.batterLines == ["시즌 기록 6.12 기준"])
+        #expect(details.scoringPosition?.avg == 0.345)
+
+        // Names and the count alone are on the board, so the section goes away.
+        #expect(LiveMatchupDetails(game: makeGame()).isEmpty)
+    }
+
     @Test func lastBattedBallOnlyComesFromTheHalfInningBeingPlayed() {
         let game = makeDaejeonGame()
         #expect(LiveSituation.lastBattedBall(in: game)?.kind == .double)
