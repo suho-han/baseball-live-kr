@@ -284,7 +284,9 @@ struct LiveBallparkViewTests {
             current: CurrentMatchup(
                 batter: sample.batter,
                 pitcher: field[0],
-                batterSeason: BatterSeason(season: 2026, asOf: "20260612", homeRuns: 14, rbi: 51, avg: 0.287, ops: 0.871),
+                batterSeason: BatterSeason(
+                    season: 2026, asOf: "20260612", atBats: 230, hits: 66, homeRuns: 14, rbi: 51, avg: 0.287, obp: 0.358, slg: 0.513, ops: 0.871
+                ),
                 pitcherSeason: PitcherSeason(
                     season: 2026, asOf: "20260614", wins: 7, losses: 3, inningsPitchedOuts: 247, strikeouts: 88, era: 2.84, whip: 1.09,
                     strikeoutsPerNine: 9.6, walksPerNine: 2.1, opponentOps: 0.64
@@ -305,7 +307,9 @@ struct LiveBallparkViewTests {
                 Play(id: "6b-2", kind: .atBat, inning: bottom6, batter: sample.doubled, result: "좌중간 2루타",
                      runners: [PlayRunner(name: sample.walked, fromBase: 1, text: "3루까지 진루", scored: false)],
                      contact: .batted, battedBall: BattedBall(zone: .leftCenter, kind: .double)),
-                Play(id: "6b-1", kind: .atBat, inning: bottom6, batter: sample.walked, result: "볼넷", contact: Play.Contact.none)
+                Play(id: "6b-1", kind: .atBat, inning: bottom6, batter: sample.walked, result: "볼넷", contact: Play.Contact.none),
+                Play(id: "4b-1", kind: .atBat, inning: InningState(number: 4, half: .bottom), batter: sample.batter, result: "중견수 앞 1루타"),
+                Play(id: "1b-1", kind: .atBat, inning: InningState(number: 1, half: .bottom), batter: sample.batter, result: "유격수 땅볼 아웃")
             ]),
             boxScore: BoxScore(
                 away: TeamBoxScore(runs: 3, hits: 7, errors: 0, walks: 2),
@@ -428,6 +432,23 @@ struct LiveBallparkViewTests {
                 }
             }
         }
+    }
+
+    @Test func parkScreenLayoutFollowsItsSizeAndData() {
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 118, height: 65), hasLineups: true) == .full)
+        // An older server sends no lineups.
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 118, height: 65), hasLineups: false) == .brief)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 92, height: 29), hasLineups: true) == .brief)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 28, height: 24), hasLineups: true) == .portrait)
+        #expect(ParkScreenBoard.layout(for: CGSize(width: 93, height: 14), hasLineups: true) == .linescore)
+    }
+
+    @Test func parkScreenShortensResults() {
+        #expect(ParkScreenBoard.shortResult("유격수 땅볼 아웃") == "땅볼")
+        #expect(ParkScreenBoard.shortResult("중견수 앞 1루타") == "안타")
+        #expect(ParkScreenBoard.shortResult("좌월 홈런 (홈런거리:120M)") == "홈런")
+        #expect(ParkScreenBoard.shortResult("우익수 플라이 아웃") == "뜬공")
+        #expect(ParkScreenBoard.shortResult("삼진 아웃") == "삼진")
     }
 
     @Test func scoreboardFollowsTheParkAndAtJamsilTheHomeTeam() {

@@ -63,6 +63,11 @@ public struct KboScoreboardPalette: Sendable, Equatable {
         self.trailingEdge = trailing.map(Self.color)
     }
 
+    /// The made-up player drawn where a real board shows a photo.
+    public static let playerJersey = color(0xF2F0EC)
+    public static let playerSkin = color(0xC1967A)
+    public static let playerShade = color(0x8F6B55)
+
     private static func color(_ value: Int) -> Color {
         Color(
             red: Double((value >> 16) & 0xFF) / 255,
@@ -103,19 +108,19 @@ extension KboScoreboardPalette {
         board: 0x0B0B0B, column: 0x151515, header: 0x2A2A2A, batter: 0x5A1014, accent: 0xFF4A46, number: 0xFFFFFF,
         numberBox: 0xC8161D, position: 0xB5B5B5, today: 0xFFD75E, line: 0x101010, inning: 0xB5B5B5, runs: 0xFFFFFF
     )
-    /// 대전: black, with the batter's row and the current inning in orange.
+    /// 대전: black, with the batter's row and the current inning in red and orange runs.
     public static let daejeon = KboScoreboardPalette(
-        board: 0x0E0C0B, column: 0x181412, header: 0x3A2A1F, batter: 0xE8590C, accent: 0xFF7A1A, number: 0xFFB37A,
-        position: 0xB8A89C, today: 0xFFFFFF, line: 0x0E0C0B, inning: 0xB8A89C, runs: 0xFF8A33
+        board: 0x0E0C0B, column: 0x181412, header: 0x3A2A1F, batter: 0xCF2E20, accent: 0xFF5A3C, number: 0xFFB37A,
+        position: 0xB8A89C, today: 0xFFFFFF, line: 0x0E0C0B, inning: 0xB8A89C, runs: 0xFFA02E
     )
     /// 대구: blue panels, white digits, yellow runs.
     public static let daegu = KboScoreboardPalette(
         board: 0x04163F, column: 0x07225E, header: 0x0B4DB8, batter: 0x1262DA, accent: 0x6EC1FF, number: 0xA9D4FF,
         position: 0x8FBEF2, today: 0xFFFFFF, line: 0x061029, inning: 0xA9C4EA, runs: 0xFFE14A
     )
-    /// 광주: near black, blue number boxes, yellow innings, magenta runs.
+    /// 광주: near black, blue number boxes, the batter's row in red, yellow innings, magenta runs.
     public static let gwangju = KboScoreboardPalette(
-        board: 0x07090F, column: 0x0D111C, header: 0x1A2A55, batter: 0x1F3F8F, accent: 0x59A2FF, number: 0xFFFFFF,
+        board: 0x07090F, column: 0x0D111C, header: 0x1A2A55, batter: 0xB3141F, accent: 0x59A2FF, number: 0xFFFFFF,
         numberBox: 0x1D4FC4, position: 0xA6B4CE, today: 0xFFFFFF, line: 0x05070C, inning: 0xFFE14A, runs: 0xFF5CC8,
         pitcher: 0x8F1420
     )

@@ -98,9 +98,15 @@ struct ParkScreensOverlay: View {
                     let placement = ParkScreenPlacement(screen: screen, in: proxy.size)
                     ZStack(alignment: .topLeading) {
                         style.palette.board
-                        ParkScreenContent(game: game, style: style, size: placement.size)
-                            .frame(width: placement.size.width, height: placement.size.height)
-                            .transformEffect(placement.transform)
+                        Group {
+                            if game.status == .live {
+                                ParkScreenBoard(game: game, style: style, size: placement.size)
+                            } else {
+                                ParkScreenContent(game: game, style: style, size: placement.size)
+                            }
+                        }
+                        .frame(width: placement.size.width, height: placement.size.height)
+                        .transformEffect(placement.transform)
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                     .clipShape(ScreenShape(areas: placement.areas(grownBy: proxy.size.width / 1000)))
@@ -124,69 +130,31 @@ struct ParkScreensOverlay: View {
     }
 }
 
-/// A far-off version of `ParkScoreboard`: the score as large as the screen allows, with the batting
-/// orders and innings around it only when their letters would be big enough to make out.
+/// The screen when no inning is being played: the two teams, the score once there is one, and the state.
 private struct ParkScreenContent: View {
     let game: Game
     let style: ParkScoreboardStyle
     let size: CGSize
 
-    /// Smallest screen height with room for ten rows of names.
-    private static let detailHeight: CGFloat = 50
-
     private var palette: KboScoreboardPalette { style.palette }
-    private var showsScore: Bool { game.status == .live || game.status == .final }
 
     var body: some View {
         if size.width > size.height * 4.5 {
             strip
-        } else if size.height >= Self.detailHeight, game.status == .live || game.status == .final {
-            detailed
         } else {
-            scores(in: size)
+            scores
         }
     }
 
-    // MARK: Layouts
-
-    private var detailed: some View {
-        let lineHeight = size.height * 0.24
-        let middle = size.height - lineHeight
-        let isSwapped = style.left == .homeLineup
-        let columnWidth = min(size.width * 0.23, middle * 0.72)
-        let left = isSwapped ? game.lineups?.home : game.lineups?.away
-        let right = isSwapped ? game.lineups?.away : game.lineups?.home
-        let hasColumns = left != nil && right != nil
-
-        return VStack(spacing: 0) {
-            if style.linescore == .top {
-                innings(height: lineHeight)
-            }
-            HStack(spacing: 0) {
-                if hasColumns, let left {
-                    names(left, isBatting: isBatting(isSwapped ? .bottom : .top), height: middle)
-                        .frame(width: columnWidth)
-                }
-                scores(in: CGSize(width: size.width - (hasColumns ? columnWidth * 2 : 0), height: middle))
-                if hasColumns, let right {
-                    names(right, isBatting: isBatting(isSwapped ? .top : .bottom), height: middle)
-                        .frame(width: columnWidth)
-                }
-            }
-            if style.linescore == .bottom {
-                innings(height: lineHeight)
-            }
-        }
-    }
-
-    private func scores(in area: CGSize) -> some View {
-        let row = min(area.height * 0.33, area.width * 0.2)
+    private var scores: some View {
+        let row = min(size.height * 0.33, size.width * 0.2)
         return VStack(spacing: row * 0.1) {
             teamRow(game.awayTeam, score: game.score.away, height: row)
             teamRow(game.homeTeam, score: game.score.home, height: row)
-            status(height: row * 0.62)
+            status(size: row * 0.53)
+                .frame(height: row * 0.62)
         }
-        .frame(width: area.width, height: area.height)
+        .frame(width: size.width, height: size.height)
     }
 
     /// One line, for a screen with only its top edge in view.
@@ -195,18 +163,9 @@ private struct ParkScreenContent: View {
         return HStack(spacing: height * 0.4) {
             teamRow(game.awayTeam, score: game.score.away, height: height)
             teamRow(game.homeTeam, score: game.score.home, height: height)
-            Text(statusText)
-                .font(style.font(height * 0.66, .bold))
-                .foregroundStyle(palette.accent)
-                .fixedSize()
+            status(size: height * 0.66)
         }
         .frame(width: size.width, height: size.height)
-    }
-
-    // MARK: Parts
-
-    private func isBatting(_ half: InningHalf) -> Bool {
-        game.status == .live && game.inning?.half == half
     }
 
     private func teamRow(_ team: Team, score: Int, height: CGFloat) -> some View {
@@ -223,7 +182,7 @@ private struct ParkScreenContent: View {
                     Rectangle()
                         .strokeBorder(Color.white.opacity(0.3), lineWidth: max(height * 0.03, 0.4))
                 }
-            if showsScore {
+            if game.status == .final {
                 Text("\(score)")
                     .font(style.font(height * 0.98, .heavy))
                     .monospacedDigit()
@@ -235,109 +194,21 @@ private struct ParkScreenContent: View {
         .frame(height: height)
     }
 
-    private func status(height: CGFloat) -> some View {
-        HStack(spacing: height * 0.45) {
-            Text(statusText)
-                .font(style.font(height * 0.86, .bold))
-                .foregroundStyle(palette.accent)
-                .fixedSize()
-            if game.status == .live, let count = game.count {
-                HStack(spacing: height * 0.16) {
-                    lamps(count.balls, of: 3, color: KboColorToken.broadcastBall, size: height * 0.42)
-                    lamps(count.strikes, of: 2, color: KboColorToken.broadcastStrike, size: height * 0.42)
-                    lamps(count.outs, of: 2, color: KboColorToken.broadcastOut, size: height * 0.42)
-                }
-            }
-        }
-        .frame(height: height)
-    }
-
-    private func lamps(_ lit: Int, of total: Int, color: Color, size: CGFloat) -> some View {
-        ForEach(0..<total, id: \.self) { index in
-            Circle()
-                .fill(index < lit ? color : palette.text.opacity(0.18))
-                .frame(width: size, height: size)
-        }
+    private func status(size: CGFloat) -> some View {
+        Text(statusText)
+            .font(style.font(size, .bold))
+            .foregroundStyle(palette.accent)
+            .fixedSize()
     }
 
     private var statusText: String {
         switch game.status {
-        case .live:
-            return game.inning.map { "\($0.number)회\($0.half == .top ? "초" : "말")" } ?? "LIVE"
-        case .final:
-            return "경기 종료"
-        case .scheduled:
-            return "경기 예정"
-        case .delayed:
-            return "경기 지연"
-        case .cancelled:
-            return "경기 취소"
-        case .unknown:
-            return "BALLPARK"
+        case .live: "LIVE"
+        case .final: "경기 종료"
+        case .scheduled: "경기 예정"
+        case .delayed: "경기 지연"
+        case .cancelled: "경기 취소"
+        case .unknown: "BALLPARK"
         }
-    }
-
-    private func names(_ lineup: TeamLineup, isBatting: Bool, height: CGFloat) -> some View {
-        let row = height / 9.4
-        return VStack(spacing: 0) {
-            ForEach(lineup.batters, id: \.battingOrder) { batter in
-                let isUp = isBatting && batter.name == game.current?.batter
-                HStack(spacing: row * 0.3) {
-                    Text("\(batter.battingOrder)")
-                        .font(style.font(row * 0.76, .bold))
-                        .foregroundStyle(isUp ? palette.text : palette.number)
-                    Text(batter.name)
-                        .font(.system(size: row * 0.74, weight: .bold))
-                        .foregroundStyle(palette.text)
-                        .fixedSize()
-                    Spacer(minLength: 0)
-                }
-                .padding(.leading, row * 0.4)
-                .frame(height: row)
-                .background(isUp ? palette.batter : .clear)
-            }
-        }
-        .frame(height: height)
-        .clipped()
-        .background(palette.column)
-    }
-
-    private func innings(height: CGFloat) -> some View {
-        let scores = game.boxScore?.linescore ?? []
-        let last = max(9, scores.map(\.inning).max() ?? 0, game.inning?.number ?? 0)
-        let row = height * 0.44
-        func line(_ team: Team, runs: Int, half: InningHalf, value: @escaping (InningScore) -> Int?) -> some View {
-            HStack(spacing: 0) {
-                Text(team.name)
-                    .font(.system(size: row * 0.7, weight: .bold))
-                    .foregroundStyle(palette.lineText)
-                    .fixedSize()
-                    .frame(width: size.width * 0.14)
-                ForEach(1...last, id: \.self) { inning in
-                    let isAtBat = isBatting(half) && inning == game.inning?.number
-                    Text(scores.first { $0.inning == inning }.flatMap(value).map(String.init) ?? "")
-                        .font(style.font(row * 0.84, .bold))
-                        .foregroundStyle(palette.lineText)
-                        .fixedSize()
-                        // A fixed height: an empty inning's text is taller than the row and would cover the other team.
-                        .frame(maxWidth: .infinity)
-                        .frame(height: row)
-                        .background(isAtBat ? palette.accent : .clear)
-                }
-                Text("\(runs)")
-                    .font(style.font(row * 0.84, .heavy))
-                    .foregroundStyle(palette.runs)
-                    .fixedSize()
-                    .frame(width: size.width * 0.1)
-            }
-            .monospacedDigit()
-            .frame(height: row)
-        }
-        return VStack(spacing: 0) {
-            line(game.awayTeam, runs: game.score.away, half: .top) { $0.away }
-            line(game.homeTeam, runs: game.score.home, half: .bottom) { $0.home }
-        }
-        .frame(width: size.width, height: height)
-        .background(palette.line)
     }
 }

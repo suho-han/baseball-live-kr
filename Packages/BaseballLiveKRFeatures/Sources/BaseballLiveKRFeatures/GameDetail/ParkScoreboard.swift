@@ -262,7 +262,7 @@ private struct ParkScoreboardContent {
                 style: style
             )
             // The foul lines pass through first and third only at this shape.
-            .aspectRatio(190.0 / 202.0, contentMode: .fit)
+            .aspectRatio(ParkFieldDiagram.baseSize, contentMode: .fit)
             .frame(maxHeight: .infinity)
         }
     }
@@ -549,7 +549,10 @@ private struct ParkScoreboardContent {
 // MARK: - Field diagram
 
 /// The fielders on a small field, as several boards show for the team that is not batting.
-private struct ParkFieldDiagram: View {
+struct ParkFieldDiagram: View {
+    /// The size its labels are drawn for.
+    static let baseSize = CGSize(width: 190, height: 202)
+
     let names: [FieldPosition: String]
     let pitcher: String?
     let bases: BasesState?
