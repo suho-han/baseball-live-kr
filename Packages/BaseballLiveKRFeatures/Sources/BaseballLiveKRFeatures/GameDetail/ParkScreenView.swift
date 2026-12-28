@@ -15,6 +15,15 @@ extension LiveBallparkArt.Manifest {
         let width: Double
         let bottom: Double
         let top: Double
+        /// One end that shows further down than the rest. It takes the board's color only.
+        var corner: Corner?
+
+        struct Corner: Decodable, Equatable {
+            /// Meters across from the middle of the screen.
+            let left: Double
+            let right: Double
+            let bottom: Double
+        }
     }
 }
 
@@ -23,34 +32,40 @@ extension LiveBallparkArt.Manifest {
 struct ParkScreenPlacement {
     /// Top left, top right, bottom right, bottom left.
     let corners: [CGPoint]
+    /// The same four points for the end that shows further down.
+    let lowerEnd: [CGPoint]?
     let size: CGSize
     let transform: CGAffineTransform
 
     init(screen: LiveBallparkArt.Manifest.Screen, in picture: CGSize) {
         let angle = screen.angle * .pi / 180
-        func corner(_ side: Double, _ height: Double) -> CGPoint {
+        func point(_ across: Double, _ height: Double) -> CGPoint {
             LiveBallparkProjection.point(
-                x: screen.distance * sin(angle) + cos(angle) * side * screen.width / 2,
-                y: screen.distance * cos(angle) - sin(angle) * side * screen.width / 2,
+                x: screen.distance * sin(angle) + cos(angle) * across,
+                y: screen.distance * cos(angle) - sin(angle) * across,
                 z: height,
                 in: picture
             )
         }
-        let corners = [corner(-1, screen.top), corner(1, screen.top), corner(1, screen.bottom), corner(-1, screen.bottom)]
+        func corners(_ left: Double, _ right: Double, bottom: Double) -> [CGPoint] {
+            [point(left, screen.top), point(right, screen.top), point(right, bottom), point(left, bottom)]
+        }
+        let main = corners(-screen.width / 2, screen.width / 2, bottom: screen.bottom)
+        lowerEnd = screen.corner.map { corners($0.left, $0.right, bottom: $0.bottom) }
         // The camera turns the screen into a slightly uneven quadrilateral. The text uses the
         // parallelogram through the middles of its sides, which is under two points off.
         let across = CGVector(
-            dx: (corners[1].x - corners[0].x + corners[2].x - corners[3].x) / 2,
-            dy: (corners[1].y - corners[0].y + corners[2].y - corners[3].y) / 2
+            dx: (main[1].x - main[0].x + main[2].x - main[3].x) / 2,
+            dy: (main[1].y - main[0].y + main[2].y - main[3].y) / 2
         )
         let down = CGVector(
-            dx: (corners[3].x - corners[0].x + corners[2].x - corners[1].x) / 2,
-            dy: (corners[3].y - corners[0].y + corners[2].y - corners[1].y) / 2
+            dx: (main[3].x - main[0].x + main[2].x - main[1].x) / 2,
+            dy: (main[3].y - main[0].y + main[2].y - main[1].y) / 2
         )
-        let middle = CGPoint(x: corners.map(\.x).reduce(0, +) / 4, y: corners.map(\.y).reduce(0, +) / 4)
+        let middle = CGPoint(x: main.map(\.x).reduce(0, +) / 4, y: main.map(\.y).reduce(0, +) / 4)
         let width = max(hypot(across.dx, across.dy), 1)
         let height = max(hypot(down.dx, down.dy), 1)
-        self.corners = corners
+        self.corners = main
         size = CGSize(width: width, height: height)
         transform = CGAffineTransform(
             a: across.dx / width, b: across.dy / width, c: down.dx / height, d: down.dy / height,
@@ -60,10 +75,12 @@ struct ParkScreenPlacement {
 }
 
 extension ParkScreenPlacement {
-    /// The corners moved out a little, so no line of the rendered screen shows along the edges.
-    func corners(grownBy margin: CGFloat) -> [CGPoint] {
-        zip(corners, [(-1, -1), (1, -1), (1, 1), (-1, 1)]).map { corner, side in
-            CGPoint(x: corner.x + margin * CGFloat(side.0), y: corner.y + margin * CGFloat(side.1))
+    /// The visible areas moved out a little, so no line of the rendered screen shows along the edges.
+    func areas(grownBy margin: CGFloat) -> [[CGPoint]] {
+        [corners, lowerEnd].compactMap { $0 }.map { area in
+            zip(area, [(-1, -1), (1, -1), (1, 1), (-1, 1)]).map { corner, side in
+                CGPoint(x: corner.x + margin * CGFloat(side.0), y: corner.y + margin * CGFloat(side.1))
+            }
         }
     }
 }
@@ -86,20 +103,22 @@ struct ParkScreensOverlay: View {
                             .transformEffect(placement.transform)
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-                    .clipShape(Quadrilateral(corners: placement.corners(grownBy: proxy.size.width / 1000)))
+                    .clipShape(ScreenShape(areas: placement.areas(grownBy: proxy.size.width / 1000)))
                 }
             }
         }
         .accessibilityHidden(true)
     }
 
-    private struct Quadrilateral: Shape {
-        let corners: [CGPoint]
+    private struct ScreenShape: Shape {
+        let areas: [[CGPoint]]
 
         func path(in rect: CGRect) -> Path {
             var path = Path()
-            path.addLines(corners)
-            path.closeSubpath()
+            for area in areas {
+                path.addLines(area)
+                path.closeSubpath()
+            }
             return path
         }
     }
@@ -113,7 +132,7 @@ private struct ParkScreenContent: View {
     let size: CGSize
 
     /// Smallest screen height with room for ten rows of names.
-    private static let detailHeight: CGFloat = 42
+    private static let detailHeight: CGFloat = 50
 
     private var palette: KboScoreboardPalette { style.palette }
     private var showsScore: Bool { game.status == .live || game.status == .final }
