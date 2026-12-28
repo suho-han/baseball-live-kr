@@ -10,6 +10,8 @@ import BaseballLiveKRDesignSystem
 struct PregameBoard: View {
     let game: Game
 
+    private var palette: KboScoreboardPalette { ParkScoreboardStyle.style(for: game).palette }
+
     private enum Column {
         static let rank: CGFloat = 40
         static let record: CGFloat = 104
@@ -27,14 +29,14 @@ struct PregameBoard: View {
                 isHeader: true
             )
             Rectangle()
-                .fill(LiveBallparkStyle.boardRule)
+                .fill(palette.rule)
                 .frame(height: 1)
             row(team: game.awayTeam, record: game.teamRecords?.away, pitcher: game.probablePitchers.away, isHeader: false)
             row(team: game.homeTeam, record: game.teamRecords?.home, pitcher: game.probablePitchers.home, isHeader: false)
         }
         .padding(.vertical, 6)
         .padding(.trailing, 8)
-        .background(LiveBallparkStyle.board)
+        .background(palette.board)
     }
 
     private func row(team: Team?, record: TeamRecordSummary?, pitcher: ProbablePitcher?, isHeader: Bool) -> some View {
@@ -45,7 +47,7 @@ struct PregameBoard: View {
                     .frame(width: 4, height: 14)
                 Text(team?.name ?? "")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(LiveBallparkStyle.boardText)
+                    .foregroundStyle(palette.text)
                     .lineLimit(1)
             }
             .frame(width: 76, alignment: .leading)
@@ -56,13 +58,13 @@ struct PregameBoard: View {
             cell(isHeader ? "연속" : record?.streak ?? "-", width: Column.streak, isHeader: isHeader, isKorean: true)
 
             Rectangle()
-                .fill(LiveBallparkStyle.boardRule)
+                .fill(palette.rule)
                 .frame(width: 1, height: isHeader ? 20 : 26)
                 .padding(.horizontal, 8)
 
             Text(isHeader ? "선발" : pitcher?.name ?? "미정")
                 .font(isHeader ? LiveBallparkStyle.label(10) : .system(size: 14, weight: .bold))
-                .foregroundStyle(isHeader ? LiveBallparkStyle.boardSecondaryText : LiveBallparkStyle.boardText)
+                .foregroundStyle(isHeader ? palette.text.opacity(0.66) : palette.text)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, 4)
@@ -82,7 +84,7 @@ struct PregameBoard: View {
                     : (isKorean ? .system(size: 13, weight: .medium) : LiveBallparkStyle.condensed(15, .medium))
             )
             .monospacedDigit()
-            .foregroundStyle(isHeader ? LiveBallparkStyle.boardSecondaryText : LiveBallparkStyle.boardText)
+            .foregroundStyle(isHeader ? palette.text.opacity(0.66) : palette.text)
             .lineLimit(1)
             .frame(width: width)
     }

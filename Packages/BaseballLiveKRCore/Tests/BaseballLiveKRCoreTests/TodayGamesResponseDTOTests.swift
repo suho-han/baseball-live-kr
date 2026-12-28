@@ -76,6 +76,11 @@ struct TodayGamesResponseDTOTests {
         #expect(mapped.defense?.second == nil)
         #expect(mapped.defense?.right == "윤동희")
 
+        #expect(mapped.lineups?.home?.batters.count == 9)
+        #expect(mapped.lineups?.home?.batters[3] == LineupBatter(battingOrder: 4, position: "5", name: "노시환", atBats: 3, hits: 1))
+        #expect(mapped.lineups?.home?.batters[3].positionLabel == "3B")
+        #expect(mapped.lineups?.away?.pitcher == LineupPitcher(name: "김원중", pitches: 18, strikeouts: 2))
+
         let log = try #require(mapped.playLog)
         #expect(log.sections.map(\.inning) == [
             InningState(number: 7, half: .bottom),

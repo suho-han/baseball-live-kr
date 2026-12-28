@@ -12,7 +12,7 @@ import BaseballLiveKRDesignSystem
 #endif
 
 /// Live game panel: a rendered ballpark with the game state drawn onto it,
-/// the inning-by-inning board attached underneath, and the matchup below.
+/// the park's own scoreboard attached underneath, and the matchup below.
 struct LiveBallparkView: View {
     let game: Game
     var extras: LiveBallparkExtras = .none
@@ -20,7 +20,7 @@ struct LiveBallparkView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             BallparkBlock(game: game, extras: extras) {
-                LiveLinescoreBoard(game: game)
+                ParkScoreboard(game: game)
             }
 
             HStack(alignment: .top, spacing: 24) {
@@ -675,134 +675,6 @@ struct LiveScoreBug: View {
             .fill(occupied ? LiveBallparkStyle.runner : Color.white.opacity(0.18))
             .frame(width: 9, height: 9)
             .rotationEffect(.degrees(45))
-    }
-}
-
-// MARK: - Linescore board
-
-struct LiveLinescoreBoard: View {
-    let game: Game
-
-    private var innings: [Int] {
-        let last = max(9, game.boxScore?.linescore.map(\.inning).max() ?? 0, game.inning?.number ?? 0)
-        return Array(1...last)
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            row(
-                label: nil,
-                team: nil,
-                cells: innings.map { "\($0)" },
-                totals: ["R", "H", "E", "B"],
-                isHeader: true,
-                half: nil
-            )
-            Rectangle()
-                .fill(LiveBallparkStyle.boardRule)
-                .frame(height: 1)
-            row(
-                label: game.awayTeam.name,
-                team: game.awayTeam,
-                cells: innings.map { text(for: $0, keyPath: \.away) },
-                totals: totals(game.boxScore?.away, runs: game.score.away),
-                isHeader: false,
-                half: .top
-            )
-            row(
-                label: game.homeTeam.name,
-                team: game.homeTeam,
-                cells: innings.map { text(for: $0, keyPath: \.home) },
-                totals: totals(game.boxScore?.home, runs: game.score.home),
-                isHeader: false,
-                half: .bottom
-            )
-        }
-        .padding(.vertical, 6)
-        .background(LiveBallparkStyle.board)
-    }
-
-    private func row(
-        label: String?,
-        team: Team?,
-        cells: [String],
-        totals: [String],
-        isHeader: Bool,
-        half: InningHalf?
-    ) -> some View {
-        HStack(spacing: 0) {
-            Text(label ?? "")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(paint(for: team)?.text ?? LiveBallparkStyle.boardText)
-                .lineLimit(1)
-                .padding(.horizontal, 8)
-                .frame(width: 64, height: isHeader ? 20 : 22, alignment: .leading)
-                .background(paint(for: team)?.fill ?? Color.clear)
-                .overlay(alignment: .leading) {
-                    Rectangle()
-                        .fill(paint(for: team)?.accent ?? Color.clear)
-                        .frame(width: 4)
-                }
-                .padding(.leading, 12)
-                .padding(.trailing, 12)
-
-            ForEach(Array(cells.enumerated()), id: \.offset) { index, value in
-                let inningNumber = innings[index]
-                let isCurrentInning = game.status == .live && inningNumber == game.inning?.number
-                let isAtBat = isCurrentInning && half != nil && half == game.inning?.half
-
-                Text(isAtBat && value.isEmpty ? "·" : value)
-                    .font(isHeader ? LiveBallparkStyle.label(10) : LiveBallparkStyle.condensed(15, .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(cellColor(isHeader: isHeader, isCurrentInning: isCurrentInning, isAtBat: isAtBat))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: isHeader ? 20 : 26)
-                    .background(isCurrentInning ? Color.white.opacity(0.07) : Color.clear)
-            }
-
-            Rectangle()
-                .fill(LiveBallparkStyle.boardRule)
-                .frame(width: 1, height: isHeader ? 20 : 26)
-
-            ForEach(Array(totals.enumerated()), id: \.offset) { index, value in
-                Text(value)
-                    .font(isHeader ? LiveBallparkStyle.label(10) : LiveBallparkStyle.condensed(15, index == 0 ? .heavy : .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(
-                        isHeader || index > 0 ? LiveBallparkStyle.boardSecondaryText : LiveBallparkStyle.boardText
-                    )
-                    .frame(width: 30)
-            }
-            .padding(.trailing, 0)
-        }
-        .padding(.trailing, 8)
-    }
-
-    private func paint(for team: Team?) -> TeamPaint? {
-        guard let team else { return nil }
-        let paints = TeamPaintResolver.paints(away: game.awayTeam, home: game.homeTeam)
-        return team.id == game.awayTeam.id ? paints.away : paints.home
-    }
-
-    private func cellColor(isHeader: Bool, isCurrentInning: Bool, isAtBat: Bool) -> Color {
-        if isAtBat || (isHeader && isCurrentInning) {
-            return LiveBallparkStyle.runner
-        }
-        return isHeader ? LiveBallparkStyle.boardSecondaryText : LiveBallparkStyle.boardText
-    }
-
-    private func text(for inning: Int, keyPath: KeyPath<InningScore, Int?>) -> String {
-        guard let score = game.boxScore?.linescore.first(where: { $0.inning == inning }) else { return "" }
-        return score[keyPath: keyPath].map(String.init) ?? ""
-    }
-
-    private func totals(_ box: TeamBoxScore?, runs: Int) -> [String] {
-        [
-            "\(runs)",
-            box?.hits.map(String.init) ?? "-",
-            box?.errors.map(String.init) ?? "-",
-            box?.walks.map(String.init) ?? "-"
-        ]
     }
 }
 

@@ -182,7 +182,7 @@ public struct GameDetailView: View {
     private func finalScoreboardView(game: Game) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             BallparkBlock(game: game) {
-                LiveLinescoreBoard(game: game)
+                ParkLinescore(game: game)
             }
 
             HStack(alignment: .top, spacing: 24) {

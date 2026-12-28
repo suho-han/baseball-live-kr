@@ -7,7 +7,11 @@ export type BoxScoreSlot = {
   /** 1-9 are fielding positions, D is the designated hitter, H is a pinch hitter not yet in the field. */
   readonly position: string
   readonly name: string
+  readonly atBats: number | null
+  readonly hits: number | null
 }
+
+export type StatTable = { readonly columns: string[], readonly rows: string[][] }
 
 const INNING_HEADER = /^([0-9]+)회([초말])\s+\S.*\s공격$/
 
@@ -97,13 +101,37 @@ export function parseBoxScoreSlots(html: string, teamName: string): BoxScoreSlot
   }
 
   const rows = table.matchAll(
-    /<th scope="row">\s*([1-9])\s*<\/th>\s*<td[^>]*>\s*([^<\s]+)\s*<\/td>\s*<td[^>]*>([^<]+)<\/td>/g
+    // Order, position, name, then at-bats, runs, hits, and runs batted in.
+    /<th scope="row">\s*([1-9])\s*<\/th>\s*<td[^>]*>\s*([^<\s]+)\s*<\/td>\s*<td[^>]*>([^<]+)<\/td>(?:\s*<td[^>]*>\s*(\d+)\s*<\/td>\s*<td[^>]*>\s*\d+\s*<\/td>\s*<td[^>]*>\s*(\d+)\s*<\/td>)?/g
   )
   const slots = [...rows].map((row) => ({
     battingOrder: Number(row[1]),
     position: row[2] ?? '',
-    name: decodeHtmlEntities(row[3] ?? '').trim()
+    name: decodeHtmlEntities(row[3] ?? '').trim(),
+    atBats: row[4] === undefined ? null : Number(row[4]),
+    hits: row[5] === undefined ? null : Number(row[5])
   }))
 
   return slots.length === 9 && new Set(slots.map((slot) => slot.battingOrder)).size === 9 ? slots : null
+}
+
+/**
+ * The full batting or pitching tables, which list everyone who has played. KBO gives them unreliable captions,
+ * so they are found by their columns. The away team comes first.
+ */
+export function parseStatTables(html: string, kind: '타자' | '투수'): StatTable[] {
+  const cells = (row: string, tag: 'th' | 'td') => (
+    [...row.matchAll(new RegExp(`<${tag}\\b[^>]*>([^<]*)</${tag}>`, 'g'))]
+      .map((cell) => decodeHtmlEntities(cell[1] ?? '').trim())
+  )
+
+  return html.split(/<table\b/).slice(1).flatMap((part) => {
+    const [head = '', body = ''] = (part.split('</table>')[0] ?? '').split('</thead>')
+    const columns = cells(head, 'th')
+    if (columns[0] !== kind || !columns.includes('희타')) {
+      return []
+    }
+    const rows = body.split(/<tr\b/).map((row) => cells(row, 'td')).filter((row) => row.length === columns.length)
+    return [{ columns, rows }]
+  })
 }

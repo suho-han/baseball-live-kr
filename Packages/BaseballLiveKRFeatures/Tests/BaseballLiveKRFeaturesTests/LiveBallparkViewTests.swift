@@ -101,6 +101,8 @@ struct LiveBallparkViewTests {
             ("incheon", makeParkGame(.incheon, weather: weather(.clear, .night)), .none, 840),
             ("incheon-day", makeParkGame(.incheon, weather: weather(.clear, .day)), .none, 840),
             ("jamsil", makeParkGame(.jamsil, weather: weather(.clear, .night)), .none, 840),
+            ("jamsil-lg", makeParkGame(.jamsilLG, weather: weather(.clear, .night)), .none, 840),
+            ("sajik-no-lineups", makeParkGame(.sajik, hasLineups: false), .none, 840),
             ("jamsil-day", makeParkGame(.jamsil, weather: weather(.clear, .day)), .none, 840),
             ("pohang", makeParkGame(.pohang, weather: weather(.clear, .night)), .none, 840),
             ("pohang-day", makeParkGame(.pohang, weather: weather(.clear, .day)), .none, 840),
@@ -160,6 +162,10 @@ struct LiveBallparkViewTests {
         /// Pitcher, catcher, first, second, third, short, left, center, right.
         let fielders: [String]
         let homeStarter: String
+        /// Batting order of the home team. The batter is up fourth; made-up names fill the rest.
+        var homeOrder: [String] {
+            ["김민준", walked, doubled, batter, "이서준", "박도윤", "최하준", "정지호", "강우진"]
+        }
         var date = "20260614"
 
         static let daejeon = ParkSample(
@@ -222,13 +228,38 @@ struct LiveBallparkViewTests {
             batter: "김도영", doubled: "김선빈", walked: "김호령",
             fielders: ["김광현", "이지영", "고명준", "정준재", "최정", "박성한", "에레디아", "최지훈", "한유섬"], homeStarter: "양현종"
         )
+        static let jamsilLG = ParkSample(
+            venue: "잠실", away: Team(id: "WO", name: "키움"), home: Team(id: "LG", name: "LG"),
+            batter: "문보경", doubled: "오스틴", walked: "신민재",
+            fielders: ["하영민", "김건희", "최주환", "송성문", "여동욱", "어준서", "이주형", "박주홍", "임지열"], homeStarter: "임찬규"
+        )
+
+        var lineups: TeamLineups {
+            func batters(_ names: [String], _ positions: [String], _ hits: [Int]) -> [LineupBatter] {
+                names.indices.map {
+                    LineupBatter(battingOrder: $0 + 1, position: positions[$0], name: names[$0], atBats: $0 < 4 ? 3 : 2, hits: hits[$0])
+                }
+            }
+            // The visitors' designated hitter bats fourth; their eight fielders fill the rest.
+            let visitors = [fielders[7], fielders[3], fielders[8], "한지훈", fielders[2], fielders[4], fielders[6], fielders[1], fielders[5]]
+            return TeamLineups(
+                away: TeamLineup(
+                    batters: batters(visitors, ["8", "4", "9", "D", "3", "5", "7", "2", "6"], [1, 1, 0, 2, 1, 0, 1, 1, 0]),
+                    pitcher: LineupPitcher(name: fielders[0], pitches: 84, strikeouts: 6)
+                ),
+                home: TeamLineup(
+                    batters: batters(homeOrder, ["8", "7", "9", "5", "3", "D", "4", "2", "6"], [1, 0, 2, 1, 1, 1, 0, 1, 1]),
+                    pitcher: LineupPitcher(name: homeStarter, pitches: 91, strikeouts: 4)
+                )
+            )
+        }
     }
 
     private func makeDaejeonGame(weather: GameWeather? = nil) -> Game {
         makeParkGame(.daejeon, weather: weather)
     }
 
-    private func makeParkGame(_ sample: ParkSample, weather: GameWeather? = nil) -> Game {
+    private func makeParkGame(_ sample: ParkSample, weather: GameWeather? = nil, hasLineups: Bool = true) -> Game {
         let bottom6 = InningState(number: 6, half: .bottom)
         let field = sample.fielders
         return Game(
@@ -249,6 +280,7 @@ struct LiveBallparkViewTests {
                 teamId: sample.away.id, pitcher: field[0], catcher: field[1], first: field[2], second: field[3], third: field[4],
                 short: field[5], left: field[6], center: field[7], right: field[8]
             ),
+            lineups: hasLineups ? sample.lineups : nil,
             current: CurrentMatchup(
                 batter: sample.batter,
                 pitcher: field[0],
@@ -375,6 +407,36 @@ struct LiveBallparkViewTests {
                 current: game.current, probablePitchers: game.probablePitchers, recentPlay: nil, sourceMeta: game.sourceMeta
             )
             #expect(LiveSituation.fielderNames(in: wrongSide).isEmpty)
+        }
+    }
+
+    @Test func scoreboardFollowsTheParkAndAtJamsilTheHomeTeam() {
+        #expect(ParkScoreboardStyle.style(for: makeParkGame(.jamsil)).palette == .jamsilOB)
+        #expect(ParkScoreboardStyle.style(for: makeParkGame(.jamsilLG)).palette == .jamsilLG)
+        #expect(ParkScoreboardStyle.style(for: makeParkGame(.daegu)).left == .homeLineup)
+        #expect(ParkScoreboardStyle.style(parkKey: "masan", homeTeamID: "NC").palette == .neutral)
+    }
+
+    @Test func scoreboardColumnsUseOnlyTheDataTheyHave() {
+        let game = makeParkGame(.gocheok)
+        let columns = ParkScoreboardColumn.pair(for: .style(for: game), in: game)
+        // Bottom of the sixth: the visitors field, the home team bats.
+        guard case let .field(fielding, names) = columns.left, case let .lineup(batting, lineup) = columns.right else {
+            Issue.record("unexpected columns")
+            return
+        }
+        #expect(fielding.id == "LG")
+        #expect(names[.catcher] == "박동원")
+        #expect(batting.id == "WO")
+        #expect(lineup.batters[3].name == game.current?.batter)
+
+        // An older server sends no lineups: the fielders alone are left.
+        let older = makeParkGame(.sajik, hasLineups: false)
+        let fallback = ParkScoreboardColumn.pair(for: .style(for: older), in: older)
+        #expect(fallback.left == nil)
+        guard case .field = fallback.right else {
+            Issue.record("expected the fielders")
+            return
         }
     }
 

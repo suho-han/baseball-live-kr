@@ -19,6 +19,7 @@ public struct Game: Identifiable, Sendable, Equatable, Hashable {
     public let bases: BasesState?
     public let runners: BaseRunners?
     public let defense: Defense?
+    public let lineups: TeamLineups?
     public let current: CurrentMatchup?
     public let probablePitchers: ProbablePitchers
     public let recentPlay: String?
@@ -48,6 +49,7 @@ public struct Game: Identifiable, Sendable, Equatable, Hashable {
         bases: BasesState?,
         runners: BaseRunners? = nil,
         defense: Defense? = nil,
+        lineups: TeamLineups? = nil,
         current: CurrentMatchup?,
         probablePitchers: ProbablePitchers,
         recentPlay: String?,
@@ -76,6 +78,7 @@ public struct Game: Identifiable, Sendable, Equatable, Hashable {
         self.bases = bases
         self.runners = runners
         self.defense = defense
+        self.lineups = lineups
         self.current = current
         self.probablePitchers = probablePitchers
         self.recentPlay = recentPlay
@@ -591,5 +594,76 @@ public struct Defense: Sendable, Equatable, Hashable {
         self.left = left
         self.center = center
         self.right = right
+    }
+}
+
+/// Batting orders as the official box score lists them right now. A side is `nil` when its table can't be read.
+public struct TeamLineups: Sendable, Equatable, Hashable {
+    public let away: TeamLineup?
+    public let home: TeamLineup?
+
+    public init(away: TeamLineup? = nil, home: TeamLineup? = nil) {
+        self.away = away
+        self.home = home
+    }
+}
+
+public struct TeamLineup: Sendable, Equatable, Hashable {
+    /// Nine batters, first to ninth.
+    public let batters: [LineupBatter]
+    public let pitcher: LineupPitcher?
+
+    public init(batters: [LineupBatter], pitcher: LineupPitcher? = nil) {
+        self.batters = batters
+        self.pitcher = pitcher
+    }
+}
+
+public struct LineupBatter: Sendable, Equatable, Hashable {
+    public let battingOrder: Int
+    /// KBO's code: `1` to `9`, `D`, or `H`.
+    public let position: String
+    public let name: String
+    /// Today's at-bats and hits.
+    public let atBats: Int?
+    public let hits: Int?
+
+    public init(battingOrder: Int, position: String, name: String, atBats: Int? = nil, hits: Int? = nil) {
+        self.battingOrder = battingOrder
+        self.position = position
+        self.name = name
+        self.atBats = atBats
+        self.hits = hits
+    }
+
+    /// "SS", "DH". Codes KBO may add later are shown as they come.
+    public var positionLabel: String {
+        switch position {
+        case "1": "P"
+        case "2": "C"
+        case "3": "1B"
+        case "4": "2B"
+        case "5": "3B"
+        case "6": "SS"
+        case "7": "LF"
+        case "8": "CF"
+        case "9": "RF"
+        case "D": "DH"
+        case "H": "PH"
+        default: position
+        }
+    }
+}
+
+public struct LineupPitcher: Sendable, Equatable, Hashable {
+    public let name: String
+    /// Thrown today.
+    public let pitches: Int?
+    public let strikeouts: Int?
+
+    public init(name: String, pitches: Int? = nil, strikeouts: Int? = nil) {
+        self.name = name
+        self.pitches = pitches
+        self.strikeouts = strikeouts
     }
 }

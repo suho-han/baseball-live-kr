@@ -20,6 +20,8 @@ export async function enrichPreviousAtBatResult(
     ...game,
     recentPlay: loaded.recentPlay,
     ...(loaded.defense ? { defense: loaded.defense } : {}),
+    ...(loaded.lineups ? { lineups: loaded.lineups } : {}),
+    ...(loaded.boxScore ? { boxScore: loaded.boxScore } : {}),
     ...(loaded.runners ? { runners: loaded.runners } : {}),
     playLog: loaded.plays.length > 0 ? { source: loaded.source, plays: loaded.plays } : null
   }

@@ -227,7 +227,7 @@ public enum GameProjectionFormatter {
     }
 
     /// Batting rates drop the leading zero: 0.312 is ".312", 1.021 stays "1.021".
-    private static func rate(_ value: Double) -> String {
+    public static func rate(_ value: Double) -> String {
         let text = String(format: "%.3f", value)
         return text.hasPrefix("0") ? String(text.dropFirst()) : text
     }

@@ -51,6 +51,8 @@ export interface NormalizedGame {
   runners?: BaseRunners | null
   /** Team in the field. Live games only. */
   defense?: Defense | null
+  /** Current batting orders from the box score. Live games only. */
+  lineups?: Lineups | null
   current: {
     batter: string | null
     pitcher: string | null
@@ -164,6 +166,34 @@ export interface Defense {
   left: string | null
   center: string | null
   right: string | null
+}
+
+export interface LineupSlot {
+  battingOrder: number
+  /** KBO position code: 1-9 are fielding positions, D is the designated hitter, H is a pinch hitter. */
+  position: string
+  name: string
+  /** Today's at-bats and hits. */
+  atBats: number | null
+  hits: number | null
+}
+
+export interface LineupPitcher {
+  name: string
+  /** Thrown today. */
+  pitches: number | null
+  strikeouts: number | null
+}
+
+export interface TeamLineup {
+  batters: LineupSlot[]
+  pitcher: LineupPitcher | null
+}
+
+/** A team is null when its table is missing or incomplete. */
+export interface Lineups {
+  away: TeamLineup | null
+  home: TeamLineup | null
 }
 
 export interface BaseRunner {

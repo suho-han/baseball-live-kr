@@ -13,7 +13,7 @@ const RESULT_LINE = /^([가-힣A-Za-z0-9.·-]{1,25})\s*:\s*(\S.*)$/
 const NON_BATTER_LABEL = /^(?:승리투수|패전투수|무승부투수|세이브(?:투수)?|홀드(?:투수)?|주심|심판)$/
 const SCORING_TEXT = /홈인|홈런/
 
-type PlayDraft = Omit<Play, 'id'>
+export type PlayDraft = Omit<Play, 'id'>
 
 function splitDetail(text: string): Pick<Play, 'result' | 'detail'> {
   const match = /^(.+?)\s*\(([^()]+)\)$/.exec(text)
@@ -36,6 +36,11 @@ function withStableIds(plays: readonly PlayDraft[]): Play[] {
 
 /** Groups KBO LiveText lines into at-bats and substitutions, newest first. */
 export function parseKboPlays(html: string): Play[] {
+  return withStableIds(parsePlayDrafts(html)).reverse().slice(0, MAX_PLAYS_PER_GAME)
+}
+
+/** Every play of the game, oldest first. */
+export function parsePlayDrafts(html: string): PlayDraft[] {
   const plays: PlayDraft[] = []
   let section: InningHalf | null = null
   let atBat: PlayDraft | null = null
@@ -116,5 +121,5 @@ export function parseKboPlays(html: string): Play[] {
     }
   }
 
-  return withStableIds(plays).reverse().slice(0, MAX_PLAYS_PER_GAME)
+  return plays
 }
