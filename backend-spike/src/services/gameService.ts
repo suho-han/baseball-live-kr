@@ -5,6 +5,7 @@ import { parseKboTeamRankDaily } from '../mappers/teamRankMapper.js'
 import { recordCacheHit, recordCacheMiss, recordCacheStale, recordSourceFailure, recordSourceSuccess } from '../observability/metrics.js'
 import { listLatestGameSnapshots } from '../repositories/gameSnapshotRepository.js'
 import { listTeamSeasonRecords, upsertTeamSeasonRecords } from '../repositories/teamRecordRepository.js'
+import { attachGameOutlook } from './gameOutlook.js'
 import { announcedGamesAhead } from './announcedSchedule.js'
 import { attachMatchup } from './matchupEnrichment.js'
 import { enrichPreviousAtBatResult } from './liveTextEnrichment.js'
@@ -122,7 +123,7 @@ async function loadMonthGames(kboDate: string) {
 
   const teamRecords = teamRecordsById(await loadTeamStandingsEntries(kboDate))
   const games = enrichedGames
-    .map((game) => attachMatchup(enrichTeamRecords(game, teamRecords)))
+    .map((game) => attachGameOutlook(attachMatchup(enrichTeamRecords(game, teamRecords))))
     .sort((lhs, rhs) => {
       const lhsStart = lhs.startTime ?? lhs.date
       const rhsStart = rhs.startTime ?? rhs.date
@@ -153,7 +154,7 @@ export async function getTodayGames(date?: string) {
   if (dbGames.length > 0) {
     return {
       date: kboDate,
-      games: dbGames.map(attachMatchup)
+      games: dbGames.map((game) => attachGameOutlook(attachMatchup(game)))
     }
   }
 
@@ -176,7 +177,7 @@ export async function getTodayGames(date?: string) {
       const { games } = await loadMonthGames(kboDate)
       const value = {
         date: kboDate,
-        games: [...games, ...announcedGamesAhead(kboDate, games)]
+        games: [...games, ...announcedGamesAhead(kboDate, games).map(attachGameOutlook)]
       }
       recordSourceSuccess(Date.now() - sourceStartedAt)
       const cacheTtlMs = gameCacheTtlSeconds(games) * 1000

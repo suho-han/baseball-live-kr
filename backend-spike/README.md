@@ -177,6 +177,7 @@ npm run import:live-text -- ~/Downloads/문자중계 --write  # DB에 저장
 - 같은 경기를 다시 넣어도 두 번 세지 않음. 정규시즌이 아닌 경기는 넣지 않음
 
 ## 검증 팁
+- `analysis`는 예정 경기에만 기록으로 만든 전망 문구를 담음. KBO 공식 글이 아니며 `origin: "rule"`로 구분함. 규칙은 `context/game-outlook-plan.md` 참고
 - `current.matchup`은 저장된 타석만으로 계산한 타자와 투수의 상대 전적이며, 통산 기록이 아님. 저장된 타석이 없으면 `null`
 - 문자중계에는 선수 ID가 없어 이름과 팀으로 찾음. 저장된 명단에서 같은 해 같은 팀에 동명이인이 있으면 제외함
 - 경기 전 시간대에는 `changedGames: 0`이 정상일 수 있음

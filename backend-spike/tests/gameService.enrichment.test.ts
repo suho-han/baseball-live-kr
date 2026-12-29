@@ -64,6 +64,10 @@ describe('gameService enrichment', () => {
       name: '올러',
       record: { wins: 7, losses: 5, era: 2.58, whip: 0.95 }
     })
+    expect(result.games[0].analysis).toMatchObject({
+      origin: 'rule',
+      keyPoints: ['KIA 선발 올러는 평균자책점 2.58입니다.']
+    })
   })
 
   it('enriches requested-date live games with the previous at-bat result', async () => {

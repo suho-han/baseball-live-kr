@@ -45,6 +45,7 @@ describe('announced 2027 schedule', () => {
     expect(date).toBe('20261227')
     expect(games).toHaveLength(50)
     expect(games.every((game) => game.date.startsWith('202703') && game.status === 'scheduled' && game.teamRecords === null)).toBe(true)
+    expect(games.every((game) => game.analysis?.basis?.join() === 'previousSeason' && game.analysis.keyPoints.length === 1)).toBe(true)
     expect(mockGameList.mock.calls).toEqual([['20261227']])
     expect(mockScheduleList.mock.calls).toEqual([['2026', '12']])
   })

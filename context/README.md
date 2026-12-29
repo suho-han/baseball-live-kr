@@ -20,6 +20,8 @@
   - KBO 원천 데이터 fixture catalog, contract test, schema drift 회귀 기준
 - `official-source-field-inventory.md`
   - backend 공식 원천 필드 채택/보류 기준과 fixture/test evidence matrix
+- `game-outlook-plan.md`
+  - 경기 전망 문구의 규칙, 작년 상대전적 입력 기준, LLM 일 1회 실행 설계
 - `api-v2-cleanup-candidates.md`
   - v1 호환성을 깨는 API 정리 후보와 v2 분리 기준
 - `app-productization-roadmap.md`
